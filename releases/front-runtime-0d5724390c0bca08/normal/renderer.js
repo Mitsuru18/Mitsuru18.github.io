@@ -422,7 +422,120 @@ function paintHookContinuousHead(c,h,s,P,weight){const w=clamp(weight),oldPart=c
  c.save();c.globalAlpha*=1-w;c.translate(-3*w,0);c.scale(Math.max(.02,1-w),1);oval(c,-2,1,1.5,2,P.light);line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);c.restore();
  c.save();c.globalAlpha*=w;line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();c.contactPart=oldPart;
 }
-function sweepUntagged_head(c,h,s,P,turn,spinYaw=0,spinWeight=0){const oldHeadPart=c.contactPart;if(P.hookPreserveHair)c.contactPart='hookNeck';segment(c,pt(s.x,s.y+1),pt(h.x-1,h.y+5),3.1,2.8,P.skin,P.light);c.contactPart=oldHeadPart;c.save();c.translate(h.x,h.y);if(P.hookPreserveHair){paintHookContinuousHead(c,h,s,P,spinWeight);c.restore();return;}if(spinWeight>.5&&Math.cos(spinYaw)<-.25){path(c,[pt(-5,-5),pt(0,-8),pt(5,-5),pt(6,2),pt(3,7),pt(-3,7),pt(-6,2)],P.skin);path(c,P.hookPreserveHair&&hairShape(P.hairStyle)?hairShape(P.hairStyle).map(p=>pt(...p)):[pt(-6,2),pt(-6,-3),pt(-3,-7),pt(2,-8),pt(6,-4),pt(6,3),pt(3,5),pt(0,3),pt(-3,5)],P.hair);line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();return;}if(spinWeight>.5?Math.sin(spinYaw)>.3:turn>1.4)c.scale(-1,1);c.rotate(Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25);path(c,[pt(-5,-6),pt(1,-7),pt(5,-4),pt(5,0),pt(7,2),pt(5,3),pt(5,6),pt(1,8),pt(-3,6),pt(-5,2)],P.skin);path(c,(hairShape(P.hairStyle)||[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]]).map(p=>pt(...p)),P.hair);oval(c,-2,1,1.5,2,P.light);line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);c.restore();}
+function paintOrdinaryProfile(c,P){path(c,[pt(-5,-6),pt(1,-7),pt(5,-4),pt(5,0),pt(7,2),pt(5,3),pt(5,6),pt(1,8),pt(-3,6),pt(-5,2)],P.skin);path(c,(hairShape(P.hairStyle)||[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]]).map(p=>pt(...p)),P.hair);oval(c,-2,1,1.5,2,P.light);line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);}
+// rig29 restyle painter (inserted into renderer.js by make-rig29-renderer.py).
+// Production painter for the approved "rest" display routes: accepted-neutral,
+// accepted-knee (all phases), interrupted-knee and the targeted mid/low guards.
+// It repaints the shared approved-body operations with the ordinary palette,
+// the ordinary profile head, an ink band along each part's visible boundary
+// and a light plane along each limb segment. Everything is computed at paint
+// time from the game's own joints and operation list; no global canvas hooks,
+// no frame readback, no external state. The body itself is rasterised at full
+// frame resolution; only the soft ink/light overlay is computed on half-
+// resolution layers (the overlay bands are 1-3 frame pixels wide and the
+// arena is displayed well below its 1152px foreground resolution). Any
+// unexpected condition falls back to the original paintApprovedBody so a
+// paint can never fail or half-draw.
+const RESTYLE_WRAP_COLORS=new Set(['#e8e7cc','#e7e5c6','#e6e1bd','#d7d9bb']);
+const RESTYLE_INK='#293139';
+// Ink bands in frame pixels (outer to inner), approximating the approved
+// falloff alpha = clamp((2.35 - distance) * 0.9) of the reference look.
+const RESTYLE_INK_BANDS=[[2.35,.3],[1.24,1]];
+const RESTYLE_FX_SCALE=.5;
+const approvedBodyOperations=sweepCommonOperations;
+const restyleSurfaces=[];
+function restyleSurface(w,h){for(const s of restyleSurfaces){if(!s.used&&s.canvas.width>=w&&s.canvas.height>=h){s.used=true;const x=s.canvas.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);return s;}}const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const s={canvas,used:true};restyleSurfaces.push(s);return s;}
+function restyleShapePath(x,op){x.beginPath();if(op[0]==='poly'){op[1].forEach(([px,py],k)=>k?x.lineTo(px,py):x.moveTo(px,py));x.closePath();}else if(op[0]==='oval'){x.ellipse(op[1][0],op[1][1],op[2],op[3],op[5]||0,0,Math.PI*2);}else if(op[0]==='line'){x.moveTo(op[1][0],op[1][1]);x.lineTo(op[2][0],op[2][1]);}}
+function restyleDrawShape(x,op,color){restyleShapePath(x,op);x.fillStyle=x.strokeStyle=color;if(op[0]==='line'){x.lineWidth=op[3];x.lineCap='round';x.stroke();}else x.fill();}
+function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null){
+ try{
+  const M=c.getTransform();
+  if(!M||Math.abs(M.b)>1e-9||Math.abs(M.c)>1e-9||!M.a||!M.d)throw Error('restyle transform');
+  const ops=approvedBodyOperations(j,face,alt,appearance);
+  const hStart=ops.findIndex(o=>o[0]==='region'&&o[1]==='head');
+  const hEnd=ops.findIndex((o,k)=>k>hStart&&o[0]==='region');
+  if(hStart<0||hEnd!==hStart+6)throw Error('restyle head contract');
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(const p of Object.values(j)){if(Array.isArray(p)&&p.length>=2&&isFinite(p[0])&&isFinite(p[1])){const x=p[0]*2,y=-p[1]*2;if(x-30<minX)minX=x-30;if(y-36<minY)minY=y-36;if(x+30>maxX)maxX=x+30;if(y+30>maxY)maxY=y+30;}}
+  if(!isFinite(minX))throw Error('restyle joints');
+  const corners=[[minX,minY],[minX,maxY],[maxX,minY],[maxX,maxY]].map(([x,y])=>[M.a*x+M.e,M.d*y+M.f]);
+  const devMinX=Math.floor(Math.min(...corners.map(p=>p[0]))),devMinY=Math.floor(Math.min(...corners.map(p=>p[1])));
+  const devMaxX=Math.ceil(Math.max(...corners.map(p=>p[0]))),devMaxY=Math.ceil(Math.max(...corners.map(p=>p[1])));
+  const W=devMaxX-devMinX+2,H=devMaxY-devMinY+2;
+  if(W<4||H<4||W>1200||H>1200)throw Error('restyle size');
+  const Q=RESTYLE_FX_SCALE,LW=Math.max(2,Math.ceil(W*Q)),LH=Math.max(2,Math.ceil(H*Q));
+  const held=[];const layer=(w,h)=>{const s=restyleSurface(w,h);held.push(s);return s.canvas;};
+  const body=layer(W,H),fx=layer(LW,LH),fxFull=layer(W,H),protFull=layer(W,H),clipC=layer(W,H),maskC=layer(LW,LH),tmpC=layer(LW,LH),workC=layer(LW,LH),bandC=layer(LW,LH),aboveC=layer(LW,LH),protC=layer(LW,LH);
+  try{
+   const setOps=x=>x.setTransform(M.a,0,0,M.d,M.e-devMinX,M.f-devMinY);
+   const setOpsQ=x=>x.setTransform(M.a*Q,0,0,M.d*Q,(M.e-devMinX)*Q,(M.f-devMinY)*Q);
+   const setId=x=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;};
+   const blit=(x,src,w,h)=>x.drawImage(src,0,0,w,h,0,0,w,h);
+   const wipeQ=x=>{setId(x);x.clearRect(0,0,LW,LH);};
+   const bx=body.getContext('2d');setOps(bx);
+   const normalPal=appearancePalette(appearance,pal[alt?1:0],alt?1:0);
+   const commonPal=appearancePalette(appearance,alt?{skin:'#aa7458',light:'#d69a76',shade:'#794f41',cloth:'#773e43',bright:'#a95b58'}:{skin:'#ce956b',light:'#f0bb81',shade:'#9c684c',cloth:'#255660',bright:'#3f7d83'},alt?1:0);
+   const remap=new Map(['skin','light','shade','cloth','bright'].map(k=>[commonPal[k],normalPal[k]]));
+   const remapOps=list=>list.map(op=>{if(op[0]==='region')return op;const a=op.slice(),ci=op[0]==='poly'?2:4;if(remap.has(a[ci]))a[ci]=remap.get(a[ci]);Object.defineProperty(a,'contactPart',{value:op.contactPart});return a;});
+   paintApprovedOperations(bx,remapOps(ops.slice(0,hStart)),flashes);
+   bx.save();bx.translate(j.head[0]*2,-j.head[1]*2);bx.scale(2,2);paintOrdinaryProfile(bx,damagePalette(bx,normalPal,flashes,'head'));bx.restore();
+   paintApprovedOperations(bx,remapOps(ops.slice(hEnd)),flashes);
+   setId(bx);
+   const groups=[];for(const op of ops){if(op[0]==='region')continue;const part=op.contactPart;if(!part)continue;if(groups.length&&groups[groups.length-1].part===part)groups[groups.length-1].ops.push(op);else groups.push({part,ops:[op]});}
+   // Wrap-coloured shapes stay clean: no ink and no light plane on or beside
+   // them (the mask is dilated by one frame pixel, mirroring the AA guard).
+   const px=protC.getContext('2d');wipeQ(px);
+   const wrapOps=ops.filter(op=>op[0]!=='region'&&op.contactPart&&RESTYLE_WRAP_COLORS.has(op[0]==='poly'?op[2]:op[4]));
+   for(const[ox,oy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){px.setTransform(M.a*Q,0,0,M.d*Q,(M.e-devMinX+ox)*Q,(M.f-devMinY+oy)*Q);for(const op of wrapOps)restyleDrawShape(px,op,'#fff');}
+   setId(px);
+   const fxX=fx.getContext('2d');wipeQ(fxX);
+   const ax=aboveC.getContext('2d');wipeQ(ax);
+   const segFor=part=>{if(part==='body')return[['center','chest']];const side=part.startsWith('near')?'near':part.startsWith('far')?'far':part.startsWith('strike')?'strike':part.startsWith('support')?'support':null;if(!side)return[];if(part.endsWith('Arm'))return[[side+'_shoulder',side+'_elbow'],[side+'_elbow',side+'_wrist']];if(part.endsWith('Leg'))return[[side+'_hip',side+'_knee'],[side+'_knee',side+'_ankle']];return[];};
+   const erode=(src,dst,d)=>{const x=dst.getContext('2d');wipeQ(x);blit(x,src,LW,LH);x.globalCompositeOperation='source-in';const r=d*Math.SQRT1_2;for(const[dx,dy]of[[d,0],[-d,0],[0,d],[0,-d],[r,r],[r,-r],[-r,r],[-r,-r]])x.drawImage(src,0,0,LW,LH,dx,dy,LW,LH);x.globalCompositeOperation='source-over';};
+   for(let gi=groups.length-1;gi>=0;gi--){
+    const g=groups[gi];
+    const mx=maskC.getContext('2d');wipeQ(mx);setOpsQ(mx);for(const op of g.ops)restyleDrawShape(mx,op,'#fff');setId(mx);
+    const wx=workC.getContext('2d');wipeQ(wx);blit(wx,maskC,LW,LH);wx.globalCompositeOperation='destination-out';blit(wx,aboveC,LW,LH);wx.globalCompositeOperation='source-over';
+    if(g.part!=='head'){
+     const segs=segFor(g.part);
+     if(segs.length){
+      const lx=tmpC.getContext('2d');wipeQ(lx);setOpsQ(lx);lx.strokeStyle=normalPal.light;lx.lineCap='round';
+      for(const[a,b]of segs){const A=j[a],B=j[b];if(!A||!B)continue;const axp=A[0]*2,ayp=-A[1]*2,bxp=B[0]*2,byp=-B[1]*2,dx=bxp-axp,dy=byp-ayp,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,ox=-1.2*nx,oy=-1.2*ny;
+       lx.globalAlpha=.10;lx.lineWidth=2.8;lx.beginPath();lx.moveTo(axp+ox,ayp+oy);lx.lineTo(bxp+ox,byp+oy);lx.stroke();
+       lx.globalAlpha=.16;lx.lineWidth=1.4;lx.beginPath();lx.moveTo(axp+ox,ayp+oy);lx.lineTo(bxp+ox,byp+oy);lx.stroke();}
+      lx.globalAlpha=1;setId(lx);lx.globalCompositeOperation='destination-in';blit(lx,workC,LW,LH);lx.globalCompositeOperation='destination-out';blit(lx,protC,LW,LH);lx.globalCompositeOperation='source-over';
+      blit(fxX,tmpC,LW,LH);
+     }
+     for(const[d,alpha]of RESTYLE_INK_BANDS){
+      erode(workC,tmpC,d*Q);
+      const kx=bandC.getContext('2d');wipeQ(kx);blit(kx,workC,LW,LH);kx.globalCompositeOperation='destination-out';blit(kx,tmpC,LW,LH);kx.globalCompositeOperation='source-in';kx.fillStyle=RESTYLE_INK;kx.fillRect(0,0,LW,LH);kx.globalCompositeOperation='destination-out';blit(kx,protC,LW,LH);kx.globalCompositeOperation='source-over';
+      fxX.globalAlpha=alpha;blit(fxX,bandC,LW,LH);fxX.globalAlpha=1;
+     }
+    }
+    blit(ax,maskC,LW,LH);
+   }
+   setId(fxX);
+   // Re-apply the wrap protection at full frame resolution before the
+   // half-resolution overlay is composited, so no ink or light can bleed
+   // across a wrap boundary when the overlay is upscaled.
+   const ffx=fxFull.getContext('2d');setId(ffx);ffx.clearRect(0,0,W,H);ffx.drawImage(fx,0,0,LW,LH,0,0,W,H);
+   const pfx=protFull.getContext('2d');setId(pfx);pfx.clearRect(0,0,W,H);
+   for(const[ox,oy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){pfx.setTransform(M.a,0,0,M.d,M.e-devMinX+ox,M.f-devMinY+oy);for(const op of wrapOps)restyleDrawShape(pfx,op,'#fff');}
+   setId(pfx);
+   ffx.globalCompositeOperation='destination-out';ffx.drawImage(protFull,0,0,W,H,0,0,W,H);
+   // Clip the overlay to the fighter's own silhouette at full resolution:
+   // no ink or light may land outside the body (e.g. on the other fighter).
+   const ccx=clipC.getContext('2d');setId(ccx);ccx.clearRect(0,0,W,H);setOps(ccx);
+   for(const op of ops){if(op[0]!=='region'&&op.contactPart)restyleDrawShape(ccx,op,'#fff');}
+   setId(ccx);
+   ffx.globalCompositeOperation='destination-in';ffx.drawImage(clipC,0,0,W,H,0,0,W,H);ffx.globalCompositeOperation='source-over';
+   bx.drawImage(fxFull,0,0,W,H,0,0,W,H);
+   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0,W,H,devMinX,devMinY,W,H);c.restore();
+  }finally{for(const s of held)s.used=false;}
+ }catch(err){paintApprovedBody(c,j,face,alt,flashes,appearance);}
+}
+
+function sweepUntagged_head(c,h,s,P,turn,spinYaw=0,spinWeight=0){const oldHeadPart=c.contactPart;if(P.hookPreserveHair)c.contactPart='hookNeck';segment(c,pt(s.x,s.y+1),pt(h.x-1,h.y+5),3.1,2.8,P.skin,P.light);c.contactPart=oldHeadPart;c.save();c.translate(h.x,h.y);if(P.hookPreserveHair){paintHookContinuousHead(c,h,s,P,spinWeight);c.restore();return;}if(spinWeight>.5&&Math.cos(spinYaw)<-.25){path(c,[pt(-5,-5),pt(0,-8),pt(5,-5),pt(6,2),pt(3,7),pt(-3,7),pt(-6,2)],P.skin);path(c,P.hookPreserveHair&&hairShape(P.hairStyle)?hairShape(P.hairStyle).map(p=>pt(...p)):[pt(-6,2),pt(-6,-3),pt(-3,-7),pt(2,-8),pt(6,-4),pt(6,3),pt(3,5),pt(0,3),pt(-3,5)],P.hair);line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();return;}if(spinWeight>.5?Math.sin(spinYaw)>.3:turn>1.4)c.scale(-1,1);c.rotate(Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25);paintOrdinaryProfile(c,P);c.restore();}
 /** The original character, retargeted to measured projected segments. */
 function idleSpinRig(t){
  const o=poseFor({pose:'idle'},t),r=upperBodyRig(o),la=ik(r.nearShoulder,o.frontHand,18,17,1),ra=ik(r.farShoulder,o.rearHand,18,17,1),ll=ik(r.nearHip,o.frontFoot,26,25,-1),rl=ik(r.farHip,o.rearFoot,26,25,-1);
@@ -649,7 +762,7 @@ export function backfistTraceReceiverPaint(f,time=0,battle=null,index=0,postResu
  return {rig,branch:rest?'traceRestRig':'fourTraceInterrupted-jab',time,phase:f.action?.phase??null,
   drawX:clamp((Number(shownX)||0)/800)*800,facing:f.facing??(index?-1:1)};
 }
-function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=false,dutchPaintOperations=null,skipShadow=false,readOnlyFatigue=false){
+function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=false,dutchPaintOperations=null,skipShadow=false,readOnlyFatigue=false,restDisplay=false){
  const status=staminaStatus(f),breath=sampleFatigue(battle?.fighters?.[i]||f,t,breathingEligible(f,battle),Math.max(0,(status.required-status.current)/STAMINA_RULES.restRecovery),readOnlyFatigue);
  const newImpact=(battle?.events||[]).filter(e=>e.fighter===i&&e.type==='hit'&&(TECH_BY_ID[e.technique]?.postureKind||e.receiverPosture)).at(-1),hitAge=newImpact?(battle.tick-newImpact.tick)/60+(battle.done?Math.max(0,postResultSeconds):0):Infinity,hitEase=smooth(hitAge/.12);
  const shownX=Number.isFinite(f.finishFrozenRootX)?f.finishFrozenRootX:traceDisplayRoot(battle,f,i,postResultSeconds);
@@ -662,7 +775,7 @@ function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=
  if(f.backstep&&!f.finishFallJoints){paintFourTrace(c,backstepPose(f).rig,P,flash);c.restore();return;}
  if(f.reviewedThreeFall){const r=f.reviewedThreeFall,p=threePose(r.id,r.elapsed);c.save();c.scale(.5,.5);paintThreeCombat(c,r.id,{...p,joints:f.finishFallJoints,displayJoin:r.displayJoin,customWeight:r.weight},P,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
  const three=threeReceiving(f,t);if(three&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintThreeCombat(c,three.id,three,P,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
- if(targetedGuard(f.action?.technique)&&f.pose!=='hit'&&!f.finishFallJoints){const j=targetedGuardPose(f.action.technique,f.action.elapsed);c.save();c.scale(.5,.5);paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(targetedGuard(f.action?.technique)&&f.pose!=='hit'&&!f.finishFallJoints){const j=targetedGuardPose(f.action.technique,f.action.elapsed);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly)paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
  if(chinUppercut(f.action?.technique)&&!f.finishFallJoints){const p=chinUppercutPose(f.action.elapsed);paintChinUppercutR3(c,chinUppercutRow(p.joints,p.frameIndex,p.customWeight,{groundFeet:true}),P,flash);c.restore();return;}
  if(chinUppercut(f.interruptedStrike?.action?.technique)&&!f.finishFallJoints){const p=chinReceivingPose(f,t);paintChinUppercutR3(c,chinUppercutRow(p.joints,p.frameIndex,p.customWeight,{groundFeet:true}),P,flash);c.restore();return;}
  if(f.finishFallJoints&&f.chinUppercutFall){paintChinUppercutR3(c,{...chinUppercutRow(f.finishFallJoints,f.chinUppercutFall.frameIndex,f.chinUppercutFall.weight),finishHeadTilt:f.chinUppercutFall.headRotation},P,flash);c.restore();return;}
@@ -676,7 +789,7 @@ function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=
  if(isFourTrace(f.action?.technique)&&!f.finishFallJoints){const p=fourTracePose(f.action.technique,f.action.elapsed,f.action.contactLimit);paintFourTrace(c,p.rig,P,flash);c.restore();return;}
  if(f.interruptedStrike?.action?.technique==='dutchlow'&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintDutch(c,dutchlowInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
  if(f.interruptedStrike?.action?.technique==='spear'&&f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);c.restore();c.restore();return;}
- if(f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&f.interruptedStrike.action?.technique==='knee')paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
  if(f.finishFallJoints&&f.bodyUppercutFall?.weight>0){paintBodyUppercut(c,f.finishFallJoints,f.bodyUppercutFall.frameIndex,f.bodyUppercutFall.weight,P,i%2!==0,flash,f.appearance);c.restore();return;}
  if(f.finishFallJoints&&f.interruptedStrike?.action?.technique==='dutchlow'){
   const p=dutchlowKO(f.interruptedStrike,f.finishFallJoints,postResultSeconds,f.finishHeadTilt||0);
@@ -686,7 +799,7 @@ function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=
  if(f.finishFallJoints){c.save();c.scale(.5,.5);paintApprovedBody(c,f.finishFallJoints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();c.restore();return;}
  if(f.action?.technique==='dutchlow'){c.save();c.scale(.5,.5);if(dutchPaintOperations)paintApprovedOperations(c,dutchPaintOperations,flash);else paintDutch(c,dutchlowPose(f.action.elapsed,f.action.contactLimit),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
  if(f.action?.technique==='spear'){const j=acceptedGamePose('spear',f.action.elapsed,f.action.contactLimit).joints;c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);c.restore();c.restore();return;}
- if(acceptedMove(f.action?.technique)||(!f.action&&f.techniques?.some(acceptedIdleMove))){const j=f.action?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:fatigueApprovedPose(acceptedNeutral(f,t),breath);c.save();c.scale(.5,.5);paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(acceptedMove(f.action?.technique)||(!f.action&&f.techniques?.some(acceptedIdleMove))){const j=f.action?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:fatigueApprovedPose(acceptedNeutral(f,t),breath);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&(!f.action||f.action.technique==='knee'))paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
  const other=battle?.fighters?.[1-i];let guardContact=null;
  const tracedSpin=f.action?.technique==='spinkick'&&f.pose!=='down';
  // Expanded range telemetry is consumed only by this update's four strikes.
@@ -789,7 +902,7 @@ function background(c,key){const [wall,wood,view]=THEMES[key]||THEMES.japan;c.fi
 // Game-authored inter-character depth: a round low kick's foot passes
 // behind the receiving leg. Damage still requires visible lower-shin contact.
 // This does not claim recovered3D depth or alter any accepted rig coordinates.
-function lowLegOcclusion(c,battle,time,postSeconds){if(!battle||battle.done||!Array.isArray(battle.fighters)||battle.fighters.length<2)return;for(let i=0;i<2;i++){const att=battle.fighters[i],def=battle.fighters[1-i];if(att.action?.technique!=='lowkick')continue;const info=acceptedContact(att,def,time);if(!info||info.footClearance===null||info.footClearance>=.3||!info.legOcclusionReceivers?.length)continue;const p=fourTracePose('lowkick',att.action.elapsed,att.action.contactLimit),x=28+att.x*.41,face=att.action.facing??att.facing,floor=189;function capsule(a,b,r1,r2){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,n=[-dy/l,dx/l],v=[[a[0]+n[0]*r1,a[1]+n[1]*r1],[b[0]+n[0]*r2,b[1]+n[1]*r2],[b[0]-n[0]*r2,b[1]-n[1]*r2],[a[0]-n[0]*r1,a[1]-n[1]*r1]];v.forEach((q,j)=>j?c.lineTo(...q):c.moveTo(...q));c.closePath();for(const[q,r]of[[a,r1],[b,r2]]){c.moveTo(q[0]+r,q[1]);c.ellipse(q[0],q[1],r,r,0,0,Math.PI*2);}}c.save();c.beginPath();for(const[a,b,r1,r2]of info.legOcclusionReceivers)capsule([x+a[0],floor-a[1]],[x+b[0],floor-b[1]],r1,r2);c.clip();c.beginPath();const k=p.rig.points.leftKnee,a=p.rig.points.leftAnkle;capsule([x+face*k.x,floor+k.y],[x+face*a.x,floor+a.y],3.5,2.1);fourTraceFootOutline(p.rig).forEach((q,j)=>{const v=[x+face*q[0],floor-q[1]];j?c.lineTo(...v):c.moveTo(...v)});c.closePath();c.clip();const idx=1-i,f=presentationFighter(def,battle,postSeconds),flash=damageFlashesFor(battle,idx,postSeconds),response=(battle.events||[]).filter(e=>e.fighter===idx&&(e.type==='block'||e.type==='dodge')).at(-1);fighter(c,f,idx,time,flash,battle,response,postSeconds);c.restore();}}
+function lowLegOcclusion(c,battle,time,postSeconds,restDisplay=false){if(!battle||battle.done||!Array.isArray(battle.fighters)||battle.fighters.length<2)return;for(let i=0;i<2;i++){const att=battle.fighters[i],def=battle.fighters[1-i];if(att.action?.technique!=='lowkick')continue;const info=acceptedContact(att,def,time);if(!info||info.footClearance===null||info.footClearance>=.3||!info.legOcclusionReceivers?.length)continue;const p=fourTracePose('lowkick',att.action.elapsed,att.action.contactLimit),x=28+att.x*.41,face=att.action.facing??att.facing,floor=189;function capsule(a,b,r1,r2){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,n=[-dy/l,dx/l],v=[[a[0]+n[0]*r1,a[1]+n[1]*r1],[b[0]+n[0]*r2,b[1]+n[1]*r2],[b[0]-n[0]*r2,b[1]-n[1]*r2],[a[0]-n[0]*r1,a[1]-n[1]*r1]];v.forEach((q,j)=>j?c.lineTo(...q):c.moveTo(...q));c.closePath();for(const[q,r]of[[a,r1],[b,r2]]){c.moveTo(q[0]+r,q[1]);c.ellipse(q[0],q[1],r,r,0,0,Math.PI*2);}}c.save();c.beginPath();for(const[a,b,r1,r2]of info.legOcclusionReceivers)capsule([x+a[0],floor-a[1]],[x+b[0],floor-b[1]],r1,r2);c.clip();c.beginPath();const k=p.rig.points.leftKnee,a=p.rig.points.leftAnkle;capsule([x+face*k.x,floor+k.y],[x+face*a.x,floor+a.y],3.5,2.1);fourTraceFootOutline(p.rig).forEach((q,j)=>{const v=[x+face*q[0],floor-q[1]];j?c.lineTo(...v):c.moveTo(...v)});c.closePath();c.clip();const idx=1-i,f=presentationFighter(def,battle,postSeconds),flash=damageFlashesFor(battle,idx,postSeconds),response=(battle.events||[]).filter(e=>e.fighter===idx&&(e.type==='block'||e.type==='dodge')).at(-1);fighter(c,f,idx,time,flash,battle,response,postSeconds,false,null,false,false,restDisplay);c.restore();}}
 // View-only Dutch near-shin/sock/strike-foot scene layer. Reuses exactly the
 // already approved R22 foreground operations; no geometry, clock or save changes.
 const dutchLegPart=p=>/Leg|Thigh|Shin|Foot/.test(p||'');
@@ -802,7 +915,7 @@ function dutchForegroundOperations(f){const ops=dutchOperations(dutchlowPose(f.a
 
 function paintDutchForeground(c,f,battle,flash,postResultSeconds,ops){const x=28+clamp((Number(Number.isFinite(f.finishFrozenRootX)?f.finishFrozenRootX:traceDisplayRoot(battle,f,0,postResultSeconds))||0)/800)*328;c.save();c.translate(x,189);c.scale((f.facing??1)*.5,.5);paintApprovedOperations(c,ops,flash);c.restore();}
 
-export function drawArena(canvas,battle,country='japan',time=0,{postResultSeconds=0,sceneKind='dojo',backgroundImage=null}={}){if(!canvas)return;const c=canvas.getContext('2d');if(!c)return;if(canvas.width!==1152)canvas.width=1152;if(canvas.height!==648)canvas.height=648;c.setTransform(3,0,0,3,0,0);c.imageSmoothingEnabled=true;const raw=typeof country==='string'?country:(country?.id||'japan'),key=({jp:'japan',th:'thailand',br:'brazil',kr:'korea',fr:'france',us:'usa'})[raw]||raw;const street=backgroundImage||sceneImage(sceneKind,raw);if(street){c.imageSmoothingEnabled=false;c.drawImage(street,0,0,384,216);c.imageSmoothingEnabled=true;}else if(sceneKind==='street'){c.fillStyle='#433653';c.fillRect(0,0,384,151);c.fillStyle='#514b5d';c.fillRect(0,151,384,65);}else background(c,key.toLowerCase());const shown=[];(battle?.fighters||[{x:270,facing:1,pose:'idle'},{x:530,facing:-1,pose:'guard'}]).forEach((original,i)=>{const f=presentationFighter(original,battle,postResultSeconds);const flash=damageFlashesFor(battle,i,postResultSeconds);const response=(battle?.events||[]).filter(e=>e.fighter===i&&(e.type==='block'||e.type==='dodge')).at(-1);shown[i]={f,flash,response};});const t=Number.isFinite(time)?time:0,paint=(ctx,i,dutchOps=null,skipShadow=false)=>{const q=shown[i];fighter(ctx,q.f,i,t,q.flash,battle,q.response,postResultSeconds,false,dutchOps,skipShadow);};if(dutchForegroundPair(shown,battle,t)&&shown.length===2){const ops=dutchForegroundOperations(shown[0].f);paint(c,0,ops.base);const d=shown[1].f,sx=28+clamp((Number(Number.isFinite(d.finishFrozenRootX)?d.finishFrozenRootX:traceDisplayRoot(battle,d,1,postResultSeconds))||0)/800)*328;oval(c,sx,191,24,3,'#26333d26');paint(dutchForegroundMask(c,(part,kind,style)=>dutchLegPart(part)||!part&&dutchSceneShadow(style)),1,null,true);paintDutchForeground(c,shown[0].f,battle,shown[0].flash,postResultSeconds,ops.front);paint(dutchForegroundMask(c,(part,kind,style)=>!dutchLegPart(part)&&!(!part&&dutchSceneShadow(style))),1,null,true);}else shown.forEach((q,i)=>paint(c,i));lowLegOcclusion(c,battle,Number.isFinite(time)?time:0,postResultSeconds);if(battle?.done&&postResultSeconds>=FINISH_PRESENTATION.titleStart){c.save();c.globalAlpha=Math.min(1,(postResultSeconds-FINISH_PRESENTATION.titleStart)/.18);c.fillStyle='#101b27e8';c.fillRect(66,25,252,55);c.font='bold 30px sans-serif';c.textAlign='center';c.fillStyle=battle.winner==='player'?'#f2cf77':'#efaa9b';c.fillText(battle.winner==='player'?'勝利':battle.winner==='opponent'?'敗北':'引き分け',192,65);c.restore();}}
+export function drawArena(canvas,battle,country='japan',time=0,{postResultSeconds=0,sceneKind='dojo',backgroundImage=null}={}){if(!canvas)return;const c=canvas.getContext('2d');if(!c)return;const restDisplay=canvas.id==='arena'||c.canvas!==canvas;if(canvas.width!==1152)canvas.width=1152;if(canvas.height!==648)canvas.height=648;c.setTransform(3,0,0,3,0,0);c.imageSmoothingEnabled=true;const raw=typeof country==='string'?country:(country?.id||'japan'),key=({jp:'japan',th:'thailand',br:'brazil',kr:'korea',fr:'france',us:'usa'})[raw]||raw;const street=backgroundImage||sceneImage(sceneKind,raw);if(street){c.imageSmoothingEnabled=false;c.drawImage(street,0,0,384,216);c.imageSmoothingEnabled=true;}else if(sceneKind==='street'){c.fillStyle='#433653';c.fillRect(0,0,384,151);c.fillStyle='#514b5d';c.fillRect(0,151,384,65);}else background(c,key.toLowerCase());const shown=[];(battle?.fighters||[{x:270,facing:1,pose:'idle'},{x:530,facing:-1,pose:'guard'}]).forEach((original,i)=>{const f=presentationFighter(original,battle,postResultSeconds);const flash=damageFlashesFor(battle,i,postResultSeconds);const response=(battle?.events||[]).filter(e=>e.fighter===i&&(e.type==='block'||e.type==='dodge')).at(-1);shown[i]={f,flash,response};});const t=Number.isFinite(time)?time:0,paint=(ctx,i,dutchOps=null,skipShadow=false,masked=false)=>{const q=shown[i];fighter(ctx,q.f,i,t,q.flash,battle,q.response,postResultSeconds,false,dutchOps,skipShadow,false,restDisplay&&!masked);};if(dutchForegroundPair(shown,battle,t)&&shown.length===2){const ops=dutchForegroundOperations(shown[0].f);paint(c,0,ops.base);const d=shown[1].f,sx=28+clamp((Number(Number.isFinite(d.finishFrozenRootX)?d.finishFrozenRootX:traceDisplayRoot(battle,d,1,postResultSeconds))||0)/800)*328;oval(c,sx,191,24,3,'#26333d26');paint(dutchForegroundMask(c,(part,kind,style)=>dutchLegPart(part)||!part&&dutchSceneShadow(style)),1,null,true,true);paintDutchForeground(c,shown[0].f,battle,shown[0].flash,postResultSeconds,ops.front);paint(dutchForegroundMask(c,(part,kind,style)=>!dutchLegPart(part)&&!(!part&&dutchSceneShadow(style))),1,null,true,true);}else shown.forEach((q,i)=>paint(c,i));lowLegOcclusion(c,battle,Number.isFinite(time)?time:0,postResultSeconds,restDisplay);if(battle?.done&&postResultSeconds>=FINISH_PRESENTATION.titleStart){c.save();c.globalAlpha=Math.min(1,(postResultSeconds-FINISH_PRESENTATION.titleStart)/.18);c.fillStyle='#101b27e8';c.fillRect(66,25,252,55);c.font='bold 30px sans-serif';c.textAlign='center';c.fillStyle=battle.winner==='player'?'#f2cf77':'#efaa9b';c.fillText(battle.winner==='player'?'勝利':battle.winner==='opponent'?'敗北':'引き分け',192,65);c.restore();}}
 
 // Game-authored join adapter only: capture current legacy geometry for the
 // existing .108 action-time prefix. Approved core samples/times stay intact.

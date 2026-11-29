@@ -1,6 +1,6 @@
 {
   "version": "v99-tutorial-rebuild",
-  "generation": "front-runtime-afd81785bb6a125f",
+  "generation": "front-runtime-0d5724390c0bca08",
   "battleRevisions": [
     "wfj-public-v71-guard0",
     "wfj-frontkick-r9r1-guard0-r1",
@@ -22,8 +22,8 @@
   "baselinePublicCommit": "c6f8e6906158cff27181b7ca461ee332bef3d815",
   "baselinePublicBuild": "b4e59674f6e0f1150bdd7e9654c7245d8672b61bef93c56a9117d7a1960f3ab3",
   "creationPolicy": "v72-speed-sqrt20",
-  "sourceModuleGraphHash": "0e3a5a182f450c1024c425f3935da3f4971624ca1972b40d614de6051d228321",
-  "scope": "Native v98 screens; tutorial for new journeys only. World expanded to 35 countries; technique learn sources redistributed per the world35 plan; battle runtime, motions and tournament retained.",
+  "sourceModuleGraphHash": "0044ee9484411bbe86cf8ffec57245db65c13f74c6e7d6241dd09b8b4f12f6a2",
+  "scope": "Native v98 screens; tutorial for new journeys only. World expanded to 35 countries; technique learn sources redistributed per the world35 plan; battle runtime, motions and tournament retained. rig29: normal/renderer.js carries the rig29 restyle painter reproducing the approved r6 look natively (accepted-neutral, accepted-knee all phases, interrupted-knee, targeted mid/low guards); all other battle runtime files unchanged from v98.",
   "limits": [
     "Actual iPhone performance is not measured; publication status is tracked by native Sites, separately from this artifact identity.",
     "Home is a compact read-only navigation/status view; full fighter portrait/profile controls remain in the existing game screen.",
