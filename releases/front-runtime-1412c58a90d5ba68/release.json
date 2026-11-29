@@ -1,0 +1,41 @@
+{
+  "version": "v99-tutorial-rebuild",
+  "generation": "front-runtime-1412c58a90d5ba68",
+  "battleRevisions": [
+    "wfj-public-v71-guard0",
+    "wfj-frontkick-r9r1-guard0-r1",
+    "wfj-jump-r55-front57-guard0-r1",
+    "wfj-axe-r37-source-rate-1693354-v1",
+    "wfj-backfist-v75-r37-body3x-r1",
+    "wfj-sweep-r49-fixed3d-r1",
+    "wfj-dutchlow-r20-fixed3d-r1",
+    "wfj-dutchlow-r23-forward-return-r1",
+    "wfj-jump-split-v87-r2",
+    "wfj-pushkick-fulltrace-v92-r1",
+    "wfj-spear-dwl-v93-r1",
+    "wfj-cross-r5d-v94-r1",
+    "wfj-hook-r5-v96-r1",
+    "wfj-hammer-r2-v97-r1",
+    "wfj-flyingknee-air30-v98-r1"
+  ],
+  "combatRulesRevision": "wfj-guard-impact0-v71",
+  "baselinePublicCommit": "c6f8e6906158cff27181b7ca461ee332bef3d815",
+  "baselinePublicBuild": "b4e59674f6e0f1150bdd7e9654c7245d8672b61bef93c56a9117d7a1960f3ab3",
+  "creationPolicy": "v72-speed-sqrt20",
+  "sourceModuleGraphHash": "2d64647191789db5842d5be5342eac6adaa0438742a8234d4d5d4929793f5cdc",
+  "scope": "Native v98 screens; tutorial for new journeys only. World expanded to 35 countries; technique learn sources redistributed per the world35 plan; battle runtime, motions and tournament retained. rig29: normal/renderer.js carries the rig29 restyle painter reproducing the approved r6 look natively (accepted-neutral, accepted-knee all phases, interrupted-knee, targeted mid/low guards); all other battle runtime files unchanged from v98. rig30: the 24 added countries course opponents carry the differentiation design v1.1 (individual techniques, strategies and ability allocations, incl. the tr-stage-8 re-judgment diff); teacher-doubling first opponents are exempt from the introductory strength factor. rig31: off-battle appearance customization (schema-2 profile from trial v17) integrated — new appearance editor, home and pre-fight portraits; the legacy appearance and its battle inputs are unchanged, and the renderer additionally draws the saved profile's hair (catalogue H01-H50, native single pass in the profile head routes) for the player only.",
+  "limits": [
+    "Actual iPhone performance is not measured; publication status is tracked by native Sites, separately from this artifact identity.",
+    "Home is a compact read-only navigation/status view; full fighter portrait/profile controls remain in the existing game screen.",
+    "Existing v83 gameplay/receiver/balance limits remain; no unpublished effects or sweep reader repair included.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance.",
+    "Monocular depth and obscured joints/head features are inferred; controlled finite timing/visual evidence does not establish broad balance or actual iPhone performance."
+  ]
+}

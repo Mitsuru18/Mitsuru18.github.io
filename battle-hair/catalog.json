@@ -1,0 +1,1205 @@
+[
+  {
+    "id": "H01",
+    "kind": "hair",
+    "name": "基準の短髪",
+    "detail": "Compact textured short crop retaining recognizable Ren identity, small uneven fringe, rounded low crown; complete integrated head.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 940,
+    "sourceComponents": 1,
+    "bounds": [
+      56,
+      48,
+      99,
+      90
+    ],
+    "sha256": "cfd18af033c80db8da37af1973f016f1428e68f808d1a78a45cc46079bd08b79",
+    "earRevision": true,
+    "earFlow": "H01"
+  },
+  {
+    "id": "H02",
+    "kind": "hair",
+    "name": "均一な坊主",
+    "detail": "Very short uniform buzz cut showing natural scalp skull, tiny dark stubble, neat natural hairline.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 480,
+    "sourceComponents": 1,
+    "bounds": [
+      61,
+      52,
+      97,
+      68
+    ],
+    "sha256": "ee61b29270fb3e7569cc183f67f5296c624228a27051f8fdbdab0357d48d80f0",
+    "earRevision": false,
+    "earFlow": null
+  },
+  {
+    "id": "H03",
+    "kind": "hair",
+    "name": "高い刈り上げ",
+    "detail": "High fade with a short squared crew-cut top and exposed side/temple, natural fade into skin.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 493,
+    "sourceComponents": 1,
+    "bounds": [
+      61,
+      53,
+      97,
+      68
+    ],
+    "sha256": "f7e5d1f57f85d81e2b8c4b18c3186c13f6ad2da53c7bc81ddc8e0dc6c6806042",
+    "earRevision": false,
+    "earFlow": null
+  },
+  {
+    "id": "H04",
+    "kind": "hair",
+    "name": "低い刈り上げクロップ",
+    "detail": "Low taper fade with a thick forward textured crop and blunt jagged fringe clearly above eyebrows.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 685,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      48,
+      99,
+      75
+    ],
+    "sha256": "3f8d1e946dfabc095b80596c2f8d530b765c0125214c561a1ebe74dd9ca4aa65",
+    "earRevision": false,
+    "earFlow": null
+  },
+  {
+    "id": "H05",
+    "kind": "hair",
+    "name": "フラットトップ",
+    "detail": "Flat horizontal tall rectangular top, short neat sides; original skull and face size unchanged under hair volume.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 808,
+    "sourceComponents": 1,
+    "bounds": [
+      59,
+      53,
+      97,
+      90
+    ],
+    "sha256": "6681af33d1d2abc83569747c0747d674e075ed6d1ee4e236da0862de2ab213ca",
+    "earRevision": true,
+    "earFlow": "H05"
+  },
+  {
+    "id": "H06",
+    "kind": "hair",
+    "name": "細いモヒカン",
+    "detail": "Narrow short central mohawk ridge from forehead backward, shaved side planes, no headband.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 324,
+    "sourceComponents": 1,
+    "bounds": [
+      62,
+      42,
+      96,
+      62
+    ],
+    "sha256": "3a50e9f2fd7efe80f7a0fd4ea12c4969c3105af1404561e911e5b66146c80d81",
+    "earRevision": false,
+    "earFlow": null,
+    "mohawkRevision": 3,
+    "headVariants": {
+      "approved-ellipse": "/assets/mohawk-r3/H06-ellipse.png"
+    }
+  },
+  {
+    "id": "H07",
+    "kind": "hair",
+    "name": "幅広のソフトモヒカン",
+    "detail": "Wide triangular fauxhawk with a central swept peak and short dark sides, clearly broader than narrow mohawk.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 455,
+    "sourceComponents": 1,
+    "bounds": [
+      60,
+      40,
+      98,
+      64
+    ],
+    "sha256": "1117cb2452f1cb2864f954a4bad014d303b79494ca48973d2e45afd9d408ad89",
+    "earRevision": false,
+    "earFlow": null,
+    "mohawkRevision": 3,
+    "headVariants": {
+      "approved-ellipse": "/assets/mohawk-r3/H07-ellipse.png"
+    }
+  },
+  {
+    "id": "H08",
+    "kind": "hair",
+    "name": "前向きの短いスパイク",
+    "detail": "Short separated spikes pointing forward and upward, angular open forehead, compact sides.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 815,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      48,
+      98,
+      90
+    ],
+    "sha256": "d36b549c220b5d665e90b807550be0eebea87453d767add4da4f0d5c032acd36",
+    "earRevision": true,
+    "earFlow": "H08"
+  },
+  {
+    "id": "H09",
+    "kind": "hair",
+    "name": "後ろ流しスパイク",
+    "detail": "Short angular spikes swept backward along crown, front lifted away from forehead and tapered back.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 886,
+    "sourceComponents": 1,
+    "bounds": [
+      55,
+      48,
+      98,
+      89
+    ],
+    "sha256": "b8cb1024fbd014d9dc0582bc8e392903cd75cabc974066e7a6ab53caec1831dc",
+    "earRevision": true,
+    "earFlow": "H09"
+  },
+  {
+    "id": "H10",
+    "kind": "hair",
+    "name": "端正な横分け",
+    "detail": "Neat short deep side-part haircut with low smooth side-swept top and exposed near ear.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 810,
+    "sourceComponents": 1,
+    "bounds": [
+      58,
+      51,
+      98,
+      89
+    ],
+    "sha256": "1e2e9ec1e5737b3e308d670b29ea9c44657a4d17c37efcf231f5669dc84a8449",
+    "earRevision": true,
+    "earFlow": "H10"
+  },
+  {
+    "id": "H11",
+    "kind": "hair",
+    "name": "センターパート",
+    "detail": "Medium straight center-part curtains framing temples, two distinct front locks ending above brows, ears partly exposed.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1003,
+    "sourceComponents": 1,
+    "bounds": [
+      56,
+      49,
+      100,
+      91
+    ],
+    "sha256": "d19e14c993f878e66382cf29d7223afb0a547147b7c1026428f4cf4fc5a00d0f",
+    "earRevision": true,
+    "earFlow": "H11"
+  },
+  {
+    "id": "H12",
+    "kind": "hair",
+    "name": "斜めの長い前髪",
+    "detail": "Long diagonal side fringe swept across upper forehead, side part, one temple shorter, eyes and brows entirely visible.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1016,
+    "sourceComponents": 1,
+    "bounds": [
+      55,
+      48,
+      100,
+      92
+    ],
+    "sha256": "94e52e025e712d9305a8d030409f7ce907b84532962dd5b7376f683963b837a2",
+    "earRevision": true,
+    "earFlow": "H12"
+  },
+  {
+    "id": "H13",
+    "kind": "hair",
+    "name": "重いぱっつん前髪",
+    "detail": "Thick straight blunt horizontal fringe ending above brows, short back and sides, helmet-like angular crop but natural skull.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1013,
+    "sourceComponents": 1,
+    "bounds": [
+      56,
+      49,
+      98,
+      91
+    ],
+    "sha256": "3ec0df2a145b3cf60ac8886c6c161c06bea539915e3aa11791bf8749695cc58f",
+    "earRevision": true,
+    "earFlow": "H13"
+  },
+  {
+    "id": "H14",
+    "kind": "hair",
+    "name": "束感のラフショート",
+    "detail": "Messy chunky textured short hair with large irregular clumps and asymmetrical broad crown, hairline anatomically integrated.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1037,
+    "sourceComponents": 1,
+    "bounds": [
+      55,
+      47,
+      99,
+      90
+    ],
+    "sha256": "fa271c1c1ea7ca7c2377115d0b9f25df92bbaf4b8f4761356fd764d49dd0c845",
+    "earRevision": true,
+    "earFlow": "H14"
+  },
+  {
+    "id": "H15",
+    "kind": "hair",
+    "name": "耳を包む丸いマッシュ",
+    "detail": "Medium-length full round mushroom haircut: large circular dome and thick side hair wrapping over the UPPER HALF of near ear and ending at EARLOBE level. Broad rounded side silhouette, long curved blunt fringe above eyebrows, not a short exposed-ear crop. Keep same original skull, inner face and light, naturally draw partially covered ear and hairline within the complete head.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1182,
+    "sourceComponents": 1,
+    "bounds": [
+      53,
+      48,
+      100,
+      92
+    ],
+    "sha256": "21d1a2b17182f443ec81cbb1e9a2c28bf841a57116807561531d60ea57a88c37",
+    "earRevision": true,
+    "earFlow": "H15"
+  },
+  {
+    "id": "H16",
+    "kind": "hair",
+    "name": "アンダーカット後ろ流し",
+    "detail": "Disconnected undercut with very short sides and one slicked-back long top mass, visible temple break and coherent scalp.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 605,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      49,
+      97,
+      74
+    ],
+    "sha256": "5676dba61a317d3d89b408de63a1b2fd8e26437bebe8f49f7e8645f8f916e463",
+    "earRevision": false,
+    "earFlow": null
+  },
+  {
+    "id": "H17",
+    "kind": "hair",
+    "name": "大きなポンパドール",
+    "detail": "High rounded front pompadour rolling backward, swept close side hair and visible forehead, no identity change.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 915,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      48,
+      98,
+      89
+    ],
+    "sha256": "d17ae64a73b0f1e56ec79808304df9ae902333679ec5d037434042452dddeca3",
+    "earRevision": true,
+    "earFlow": "H17"
+  },
+  {
+    "id": "H18",
+    "kind": "hair",
+    "name": "片側クイッフ",
+    "detail": "Asymmetric single front quiff rising toward near side, textured low rear crown, short tapered sides.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 861,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      49,
+      98,
+      90
+    ],
+    "sha256": "d70ee8eefb9df60346cb0c6db08183e30f2f41f16eb5f8278be6053b72200095",
+    "earRevision": true,
+    "earFlow": "H18"
+  },
+  {
+    "id": "H19",
+    "kind": "hair",
+    "name": "角張ったリーゼント",
+    "detail": "Bold angular long front shelf/quiff: one broad flat wedge of hair projects FORWARD over forehead toward image right by roughly one quarter of skull width, strong squared geometric overhang, low close rear hair and short side-parted temples. Clearly distinct from a neat low side part or a rounded pompadour. Same exact face, dark hair color and head size.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 953,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      49,
+      104,
+      90
+    ],
+    "sha256": "cbd2b702dad0f9f02bcbe6a231585d164e49e5b2cce27f71778d71e5747987b6",
+    "earRevision": true,
+    "earFlow": "H19"
+  },
+  {
+    "id": "H20",
+    "kind": "hair",
+    "name": "短いアイビー",
+    "detail": "Very short ivy-style hair, small crisp side part, low tapered crown and tiny upswept front edge; distinct from thick standard crop.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 715,
+    "sourceComponents": 1,
+    "bounds": [
+      61,
+      53,
+      97,
+      88
+    ],
+    "sha256": "4bdf353e0c4e22f06070dfdcd1bce92932da37c8b29ebcd61fcf58abfecd71cf",
+    "earRevision": true,
+    "earFlow": "H20"
+  },
+  {
+    "id": "H21",
+    "kind": "hair",
+    "name": "横分けボブ",
+    "detail": "Straight jaw-length side-part bob tucked behind near ear, one broad front lock outside face edge, chin and eye features unchanged.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1060,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      51,
+      100,
+      111
+    ],
+    "sha256": "abcc8da4a7028b803cee982ea4f7fde26534c429cca7e7c637d1e26a3b44b53b",
+    "earRevision": true,
+    "earFlow": "H21"
+  },
+  {
+    "id": "H22",
+    "kind": "hair",
+    "name": "中央分けの外ハネ",
+    "detail": "Chin-length center-part bob with clearly outward flipped ends, face outline and ears integrated naturally.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1278,
+    "sourceComponents": 1,
+    "bounds": [
+      50,
+      50,
+      103,
+      108
+    ],
+    "sha256": "55c74723754de18eeb09eee83c6ad9c39251731107f4fa7b52dcdc376898c32a",
+    "earRevision": true,
+    "earFlow": "H22"
+  },
+  {
+    "id": "H23",
+    "kind": "hair",
+    "name": "アシンメトリーボブ",
+    "detail": "Asymmetric bob: near side ends at cheekbone and far side at jaw, diagonal cut outline, no bangs across eyes.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1171,
+    "sourceComponents": 1,
+    "bounds": [
+      54,
+      49,
+      102,
+      109
+    ],
+    "sha256": "f883ea17ed1edc43b1498ff60264d5b96e92e01d8b34dc187862eff4ca751131",
+    "earRevision": true,
+    "earFlow": "H23"
+  },
+  {
+    "id": "H24",
+    "kind": "hair",
+    "name": "波打つボブ",
+    "detail": "Neck-length wavy bob with two large S-shaped waves at sides and exposed forehead, no tiny noisy curls.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1478,
+    "sourceComponents": 1,
+    "bounds": [
+      50,
+      49,
+      102,
+      113
+    ],
+    "sha256": "be7837d0c24971b1c32d2af5fa01aaba7cb981c682f913db9b53bf3a4707e193",
+    "earRevision": true,
+    "earFlow": "H24"
+  },
+  {
+    "id": "H25",
+    "kind": "hair",
+    "name": "レイヤーシャグ",
+    "detail": "Layered shag ending at neck with several outward pointed tufts at cheek and nape, light short fringe above brows.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1225,
+    "sourceComponents": 1,
+    "bounds": [
+      52,
+      49,
+      99,
+      113
+    ],
+    "sha256": "fb4f4c279060aa7559c3854d436f221a9e8cf08b3d275677faa0340c8720256b",
+    "earRevision": true,
+    "earFlow": "H25"
+  },
+  {
+    "id": "H26",
+    "kind": "hair",
+    "name": "ウルフレイヤー",
+    "detail": "Wolf cut: short rounded textured crown, long thin layered nape and temple locks, neck-long pointed back.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1167,
+    "sourceComponents": 1,
+    "bounds": [
+      54,
+      48,
+      99,
+      115
+    ],
+    "sha256": "0ea5729b2324c0bd2bcecfa736a3dd0316f5a0e3f1443bc4b4cda10a6fe2b096",
+    "earRevision": true,
+    "earFlow": "H26"
+  },
+  {
+    "id": "H27",
+    "kind": "hair",
+    "name": "短いマレット",
+    "detail": "Mullet with short upright spiky top, very short temples and a narrow long nape section, clearly distinct stepped silhouette.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 647,
+    "sourceComponents": 1,
+    "bounds": [
+      58,
+      48,
+      98,
+      113
+    ],
+    "sha256": "c2f9e5956b1de8025409ff76f0d5b29509ebf1a06de9c92d0044ce3bc27aebed",
+    "earRevision": false,
+    "earFlow": null
+  },
+  {
+    "id": "H28",
+    "kind": "hair",
+    "name": "肩までのストレート",
+    "detail": "Shoulder-length straight center-part hair falling behind both sides of neck, few clean broad planes, face fully visible.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1313,
+    "sourceComponents": 1,
+    "bounds": [
+      54,
+      51,
+      99,
+      123
+    ],
+    "sha256": "477d54baefc8aabc9db54bf6eb693231c5adc74739e4f071e3e51c1d172ca1c5",
+    "earRevision": true,
+    "earFlow": "H28"
+  },
+  {
+    "id": "H29",
+    "kind": "hair",
+    "name": "肩までのウェーブ",
+    "detail": "Shoulder-length loose large waves with side part, broad undulating silhouette beside neck, no face feature changes.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1780,
+    "sourceComponents": 1,
+    "bounds": [
+      48,
+      49,
+      103,
+      124
+    ],
+    "sha256": "caa95034f3b2406b956debf097cc48e2cbed8a39de4a80af9cd1d3d996366b25",
+    "earRevision": true,
+    "earFlow": "H29"
+  },
+  {
+    "id": "H30",
+    "kind": "hair",
+    "name": "背へ流れるロング",
+    "detail": "Long straight hair combed back behind shoulders and ears, open forehead, long smooth rear mass visible beside neck.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1423,
+    "sourceComponents": 1,
+    "bounds": [
+      48,
+      50,
+      97,
+      134
+    ],
+    "sha256": "425487782ab24024336af15ea23b81faaebf2d736d78831a51da7bdf2fe4aa13",
+    "earRevision": true,
+    "earFlow": "H30"
+  },
+  {
+    "id": "H31",
+    "kind": "hair",
+    "name": "高いポニーテール",
+    "detail": "High ponytail tied at upper rear crown, long tail arcing backward/right clear of face, close swept sides and natural hairline.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1542,
+    "sourceComponents": 1,
+    "bounds": [
+      42,
+      48,
+      97,
+      114
+    ],
+    "sha256": "56e09d09437f7e9ae110ced180ae731ce8236eb45149eaec0ce0c10c45231229",
+    "earRevision": true,
+    "earFlow": "H31"
+  },
+  {
+    "id": "H32",
+    "kind": "hair",
+    "name": "低いポニーテール",
+    "detail": "Low ponytail tied at nape behind ear, straight tail descending behind neck; crown smooth and low, open forehead.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1025,
+    "sourceComponents": 1,
+    "bounds": [
+      59,
+      52,
+      98,
+      123
+    ],
+    "sha256": "e8eaeac6c1dbdb4407749c763d92940b5da0efee642c3bfdb6e3f57fb668bfe8",
+    "earRevision": true,
+    "earFlow": "H32"
+  },
+  {
+    "id": "H33",
+    "kind": "hair",
+    "name": "高い小さなお団子",
+    "detail": "Small high rounded bun on upper rear crown, pulled-back hair with fine broad direction planes and natural temple hairline.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 800,
+    "sourceComponents": 1,
+    "bounds": [
+      60,
+      49,
+      97,
+      89
+    ],
+    "sha256": "1da094e986cc5f4a48ae9f1451de81828ce43d3168ce6d889ddbe8993aaa65bf",
+    "earRevision": true,
+    "earFlow": "H33"
+  },
+  {
+    "id": "H34",
+    "kind": "hair",
+    "name": "低い大きなお団子",
+    "detail": "Large low bun at nape behind head, side-part smooth top and broad rounded back silhouette, near ear visible.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1336,
+    "sourceComponents": 1,
+    "bounds": [
+      48,
+      50,
+      99,
+      113
+    ],
+    "sha256": "a48839325ace6feabb382aecf1594fe3c4c56bae5637389c1009d56a509d025a",
+    "earRevision": true,
+    "earFlow": "H34"
+  },
+  {
+    "id": "H35",
+    "kind": "hair",
+    "name": "ハーフアップ",
+    "detail": "Half-up small bun at upper rear with loose jaw/neck-length hair beneath, clear two-level back silhouette.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1294,
+    "sourceComponents": 1,
+    "bounds": [
+      54,
+      51,
+      99,
+      115
+    ],
+    "sha256": "4757e016e1fc066f9b3236c7d3d92938f7d9f428aed1107da33bf88d82a621b0",
+    "earRevision": true,
+    "earFlow": "H35"
+  },
+  {
+    "id": "H36",
+    "kind": "hair",
+    "name": "刈り上げトップノット",
+    "detail": "Topknot with shaved/very short sides and one long central lock tied into angular knot high at back, skull size fixed.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 659,
+    "sourceComponents": 1,
+    "bounds": [
+      52,
+      46,
+      97,
+      68
+    ],
+    "sha256": "4b98a43086f655920f374c7c1a7957e042e5accc4115f71d2e3e741c098c67db",
+    "earRevision": false,
+    "earFlow": null
+  },
+  {
+    "id": "H37",
+    "kind": "hair",
+    "name": "編み込みの結び髪",
+    "detail": "Single broad braid along crown ending in compact back knot, close side hair, braid integrated with scalp and ear contour.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 890,
+    "sourceComponents": 1,
+    "bounds": [
+      54,
+      50,
+      97,
+      90
+    ],
+    "sha256": "9f260d23f7d4360762e1e97553f405a3d28486db5e0c317b4f36f00a2f164d20",
+    "earRevision": true,
+    "earFlow": "H37"
+  },
+  {
+    "id": "H38",
+    "kind": "hair",
+    "name": "二本の編み髪",
+    "detail": "Two thick braids beginning at temple/crown and descending behind sides of neck, center part, face visible.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1171,
+    "sourceComponents": 1,
+    "bounds": [
+      55,
+      51,
+      98,
+      126
+    ],
+    "sha256": "07c6528233633c295ce5a200b72e8393fa02a27703dc57bcb9b3fcb5cb373dd9",
+    "earRevision": true,
+    "earFlow": "H38"
+  },
+  {
+    "id": "H39",
+    "kind": "hair",
+    "name": "一本の長い三つ編み",
+    "detail": "One thick long braid down behind neck with swept-back crown and clean side hair, braid readable in silhouette.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1138,
+    "sourceComponents": 1,
+    "bounds": [
+      54,
+      49,
+      98,
+      130
+    ],
+    "sha256": "b388adfe29018433979628663033170fe43598308fe8eeb281d56b9cf0d497dd",
+    "earRevision": true,
+    "earFlow": "H39"
+  },
+  {
+    "id": "H40",
+    "kind": "hair",
+    "name": "コーンロウと短い束",
+    "detail": "Several broad scalp-following cornrows feeding into short rear tail, visible natural scalp lanes, no jewelry or borrowed identity.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 891,
+    "sourceComponents": 1,
+    "bounds": [
+      58,
+      50,
+      97,
+      110
+    ],
+    "sha256": "551a866626b61980e7d247608c33f3c1038824fd65d87f04d32567ca8ecb8182",
+    "earRevision": true,
+    "earFlow": "H40"
+  },
+  {
+    "id": "H41",
+    "kind": "hair",
+    "name": "短いタイトカール",
+    "detail": "Short tightly curled rounded cap, small distinct clustered ringlet groups, natural sideburns and hairline.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 894,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      50,
+      97,
+      90
+    ],
+    "sha256": "21c1c0deeaf98608c243a9706e52886a6b2d05fce56de520fd5a6ab97b202d60",
+    "earRevision": true,
+    "earFlow": "H41"
+  },
+  {
+    "id": "H42",
+    "kind": "hair",
+    "name": "丸いボリュームカール",
+    "detail": "Moderately voluminous rounded afro silhouette with coarse deliberate curl clusters, same skull and face scale, no body change.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1232,
+    "sourceComponents": 1,
+    "bounds": [
+      52,
+      46,
+      99,
+      92
+    ],
+    "sha256": "b788a7a5eab2c495897aa839e595480b3dc49b41a0f89cca83a0cd5ae07dfcb8",
+    "earRevision": true,
+    "earFlow": "H42"
+  },
+  {
+    "id": "H43",
+    "kind": "hair",
+    "name": "横分けのウェーブショート",
+    "detail": "Short side-part wavy hair with three large controlled ridges, tapered sides, no straight fringe.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 900,
+    "sourceComponents": 1,
+    "bounds": [
+      57,
+      49,
+      99,
+      90
+    ],
+    "sha256": "e8cbce678ed6b440c264ee7164c91b413118cc253715c65810a8007b021f062c",
+    "earRevision": true,
+    "earFlow": "H43"
+  },
+  {
+    "id": "H44",
+    "kind": "hair",
+    "name": "前に落ちるカーリー",
+    "detail": "Medium curly top with several broad spiral locks hovering above brows, low sides, face features fully visible.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1029,
+    "sourceComponents": 1,
+    "bounds": [
+      55,
+      48,
+      100,
+      91
+    ],
+    "sha256": "5f303c2fd983fbe9a528127e865414dd33a4db6719ef5797b9c133bda6477f44",
+    "earRevision": true,
+    "earFlow": "H44"
+  },
+  {
+    "id": "H45",
+    "kind": "hair",
+    "name": "耳周りのゆるいパーマ",
+    "detail": "Medium loose perm with broad rounded wave lobes around ears and nape, side-swept open forehead.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1183,
+    "sourceComponents": 1,
+    "bounds": [
+      52,
+      49,
+      101,
+      109
+    ],
+    "sha256": "5f17da30d20681b3e85270fcde128759983e4022137a1d418dad69309e870c6c",
+    "earRevision": true,
+    "earFlow": "H45"
+  },
+  {
+    "id": "H46",
+    "kind": "hair",
+    "name": "高いカールとフェード",
+    "detail": "Tall tightly curled top above clean high fade, clearly vertical silhouette and exposed near temple.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 722,
+    "sourceComponents": 1,
+    "bounds": [
+      58,
+      46,
+      97,
+      69
+    ],
+    "sha256": "7206fc045b40e737ba0f8d7cb2e79831f1c636c6094d662426739c617df0f29e",
+    "earRevision": false,
+    "earFlow": null
+  },
+  {
+    "id": "H47",
+    "kind": "hair",
+    "name": "短いジグザグウェーブ",
+    "detail": "Very short sculpted zigzag wave pattern close to skull, clean angular hairline, no raised spikes or fade.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 750,
+    "sourceComponents": 1,
+    "bounds": [
+      59,
+      52,
+      97,
+      89
+    ],
+    "sha256": "22fc38980fe090ab6b0d9be2e6d17ef8587f55df0a44fa0f5e91efed84de7da2",
+    "earRevision": true,
+    "earFlow": "H47"
+  },
+  {
+    "id": "H48",
+    "kind": "hair",
+    "name": "後ろへ広がるレイヤー",
+    "detail": "Medium angular swept-back layered hair fanning at rear in several large long spikes, open forehead and close near temple.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1061,
+    "sourceComponents": 1,
+    "bounds": [
+      48,
+      48,
+      97,
+      99
+    ],
+    "sha256": "98d187cb22e23418c1736fad781fd0e87660466fe012d99e125ef7710bccc375",
+    "earRevision": true,
+    "earFlow": "H48"
+  },
+  {
+    "id": "H49",
+    "kind": "hair",
+    "name": "片耳を出すロング",
+    "detail": "Long side-swept straight hair tucked behind near ear, long opposite-side lock outside cheek and jaw, smooth asymmetrical silhouette.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 1106,
+    "sourceComponents": 1,
+    "bounds": [
+      56,
+      49,
+      102,
+      113
+    ],
+    "sha256": "a5e562e429bdea07da3a5e7f3b6c657f96430685db030243bdb35b952830e409",
+    "earRevision": true,
+    "earFlow": "H49"
+  },
+  {
+    "id": "H50",
+    "kind": "hair",
+    "name": "スキンヘッド",
+    "detail": "Clean shaved head, natural same skull contour, warm scalp light and shadow continuous with face and ears; no beard or eyebrows change.",
+    "box": [
+      -20,
+      -20,
+      36,
+      48
+    ],
+    "scale": 4,
+    "pixels": 0,
+    "sourceComponents": 0,
+    "bounds": null,
+    "sha256": "7c98d2da7afa2bdee9765910c81cb588e14781b77538fb54df84f7e7039e4348",
+    "earRevision": false,
+    "earFlow": null
+  }
+]
