@@ -3,7 +3,7 @@ import {preflightMainRuntimeRaw} from './battle-runtime-contract.js';
 import {ensureBattleRuntime} from './main-battle-runtime.js';
 import {seedQaProfile} from './qa-fixtures.js';
 import {advanceResultPresentation} from './main-battle-runtime.js';
-import {readGuardedMain,writeGuardedMain,preserveIncomingMain,recoverGuardedMain,mainGuardStatus} from './main-save-guard.js';
+import {readGuardedMain,writeGuardedMain,preserveIncomingMain,recoverGuardedMain,mainGuardStatus,mainGuardKey} from './main-save-guard.js';
 import {experienceStatus,trainingExperienceUnit,foundationExperience,awardExperience} from './experience.js';
 import {freshTutorial,tutorialActive,tutorialGate,tutorialGuideText,tutorialPrimaryActions,rivalFreezeFor,rigTutorialTicket,applyTutorialDirector,finishTutorialBattle,TUTORIAL_FIGHT2_ID,TUTORIAL_RIVAL_ID} from './tutorial.js';
 import {TOURNAMENT_GROWTH_KEY,TOURNAMENT_CATALOG,tournamentGrowthQuote,purchaseTournamentGrowth,tournamentEventStatus} from './tournament-growth.js';
@@ -17,7 +17,7 @@ import {ABILITY_RULES,ABILITY_NAMES,unspent,abilityStats,speedBonuses,allocateAb
 import {SAVE_PROFILE} from './save-profile.js';
 import {ART,sceneArt,artMarkup,warmSceneArt,trainingArt,trainingMealArt} from './scene-art.js';
 import {opponentProfile,skillFacts,receivedSummary,completeJourney,completedDojoCount,DAMAGE_FORMULA} from './game-info.js';
-import {REVIEW_SAVE_KEY,BACKUP_KEY,prepareStoredReview,backupBeforeMigration,resetReviewStorage} from './review-storage.js';
+import {REVIEW_SAVE_KEY,BACKUP_KEY,MIGRATION_BACKUP_KEY,EXTENDED_GROWTH_BACKUP_KEY,GROWTH_BACKUP_KEY,LEVEL_BACKUP_KEY,ABILITY_BACKUP_KEY,ROSTER_BACKUP_KEY,VARIABLE_COURSE_BACKUP_KEY,COURSE_BACKUP_KEY,prepareStoredReview,backupBeforeMigration,resetReviewStorage} from './review-storage.js';
 import {motionRate,STRATEGIES,TECHNIQUES,TARGET_REGIONS,availableIn2D,approved2DStudy,UNAVAILABLE_2D,SKILL_LIMITS,SKILL_CATEGORIES,skillCategory,currentTechnique,postureState,staminaStatus,createBattle,stepBattle,finishBattle} from './main-battle-runtime.js';
 import {COUNTRIES,COURSE_COUNT,courseCount,totalCourseCount,dojoUnlocked,countryComplete,travelEligibility,newGame,loadSave,saveGame,opponents,baseOpponents,hasWon,journeyRank,RANKS,player,prepareFight,settleFight,nextDojoRewards,travel,equipSkill,unequipSkill,acknowledgeDemo} from './main-runtime-progression.js';
 import {drawArena,resultPresentationDuration,drawUIPortrait,breathingEligible} from './ui-renderer.js';
@@ -187,7 +187,42 @@ const btn=(action,text,id='',kind='',disabled=false)=>`<button data-action="${ac
 const defaultUI=()=>({view:'welcome',countryPage:0,mapRegion:'world',mapCountry:'jp',recordsCountry:'jp',mapStart:false,dojo:{},slot:null,candFocus:null,page:0,skill:null,tab:'summary',equipReturn:'hub',detailReturn:'candidates',demoReturn:'skill-detail',demoOrigin:'candidates',result:null,abilityDraft:{power:0,speed:0,stamina:0},abilityReturn:'hub',appearanceTab:'skin',appearanceDraft:null,appearanceReturn:'menu',trainingRank:'light'});
 let persistedRaw=null,state=null,battle=null,ticket=null,result=null,demo=null,paused=false,speed=1,last=0,resultFlashAge=0,storageAvailable=true,storageBlocked=false,invalidSave=false,resetOpen=false,resetError='',ui=defaultUI(),trail=[],lastTrustedClick=null,trainingBusy=false;
 const candPreview={id:null,elapsed:0};
-try{const existing=readGuardedMain(localStorage,REVIEW_SAVE_KEY);preflightMainRuntimeRaw(existing);if(SAVE_PROFILE.qa)seedQaProfile(localStorage);const initialRaw=readGuardedMain(localStorage,REVIEW_SAVE_KEY);preflightMainRuntimeRaw(initialRaw);const initialLoaded=initialRaw?loadSave(initialRaw):null;await ensureBattleRuntime(initialLoaded?.pendingResult?.battle);if(readGuardedMain(localStorage,REVIEW_SAVE_KEY)!==initialRaw){const e=Error('読込中に記録が更新されました。再読込してください。');e.saveProtectionFailure=true;throw e;}const raw=prepareStoredReview(localStorage),loaded=initialLoaded;if(raw&&loaded&&saveGame(loaded)!==raw)backupBeforeMigration(localStorage,raw);persistedRaw=raw;state=loaded;invalidSave=!!raw&&!state;const guard=mainGuardStatus(localStorage,REVIEW_SAVE_KEY),saved=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(saved&&typeof saved==='object'&&(!guard||saved.mainSaveRevision===guard.revision&&localStorage.getItem(REVIEW_SAVE_KEY)===raw))ui={...defaultUI(),...saved,dojo:saved.dojo&&typeof saved.dojo==='object'?saved.dojo:{}};}catch(e){storageAvailable=false;storageBlocked=!!e.saveProtectionFailure;}
+// rig31-fixed4: boot-time save recovery. The guard journal (previous / forks)
+// and the migration backups hold older committed raws, but nothing ever read
+// them back: a damaged journal — or a main key lost while backups survive —
+// stranded the player at the new-game screen although a valid save still
+// existed in storage, and a journal that fails to parse locked the player
+// out even with an intact main save beside it. Recovery runs only on
+// positive evidence of damage: a present-but-unloadable committed/raw
+// value, an unreadable journal while a main raw exists, or main+journal
+// both gone while backups remain. A clean empty state is never touched: a
+// fresh install has no backups, and a deliberate reset leaves a journal
+// whose committed is null, so nothing is ever resurrected after a reset.
+// A healthy save short-circuits before any candidate is considered.
+function recoverMainSaveIfNeeded(){
+ if(SAVE_PROFILE.qa)return false;
+ try{
+  const key=REVIEW_SAVE_KEY,guardKey=mainGuardKey(key);
+  const mainRaw=localStorage.getItem(key),journalRaw=localStorage.getItem(guardKey);
+  let committed=null,journalReadable=true,journal=null;
+  try{committed=readGuardedMain(localStorage,key);}catch{journalReadable=false;}
+  if(journalRaw!==null){try{journal=JSON.parse(journalRaw);}catch{}}
+  const loadable=raw=>{if(typeof raw!=='string')return false;try{preflightMainRuntimeRaw(raw);return !!loadSave(raw);}catch{return false;}};
+  if(committed!==null&&loadable(committed))return false;
+  const damaged=committed!==null||mainRaw!==null||!journalReadable||journalRaw===null;
+  if(!damaged)return false;
+  const candidates=[],push=v=>{if(typeof v==='string'&&v!==committed&&!candidates.includes(v))candidates.push(v);};
+  push(mainRaw);
+  if(journal){if(Array.isArray(journal.forks))for(let i=journal.forks.length-1;i>=0;i--)push(journal.forks[i]?.raw);push(journal.previous);}
+  for(const k of [MIGRATION_BACKUP_KEY,BACKUP_KEY,EXTENDED_GROWTH_BACKUP_KEY,GROWTH_BACKUP_KEY,LEVEL_BACKUP_KEY,ABILITY_BACKUP_KEY,ROSTER_BACKUP_KEY,VARIABLE_COURSE_BACKUP_KEY,COURSE_BACKUP_KEY])push(localStorage.getItem(k));
+  const found=candidates.find(loadable);
+  if(!found)return false;
+  try{writeGuardedMain(localStorage,key,committed,found);}
+  catch{try{localStorage.removeItem(guardKey);localStorage.removeItem(key);writeGuardedMain(localStorage,key,null,found);}catch{return false;}}
+  return readGuardedMain(localStorage,key)===found;
+ }catch{return false;}
+}
+try{recoverMainSaveIfNeeded();const existing=readGuardedMain(localStorage,REVIEW_SAVE_KEY);preflightMainRuntimeRaw(existing);if(SAVE_PROFILE.qa)seedQaProfile(localStorage);const initialRaw=readGuardedMain(localStorage,REVIEW_SAVE_KEY);preflightMainRuntimeRaw(initialRaw);const initialLoaded=initialRaw?loadSave(initialRaw):null;await ensureBattleRuntime(initialLoaded?.pendingResult?.battle);if(readGuardedMain(localStorage,REVIEW_SAVE_KEY)!==initialRaw){const e=Error('読込中に記録が更新されました。再読込してください。');e.saveProtectionFailure=true;throw e;}const raw=prepareStoredReview(localStorage),loaded=initialLoaded;if(raw&&loaded&&saveGame(loaded)!==raw)backupBeforeMigration(localStorage,raw);persistedRaw=raw;state=loaded;invalidSave=!!raw&&!state;const guard=mainGuardStatus(localStorage,REVIEW_SAVE_KEY),saved=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(saved&&typeof saved==='object'&&(!guard||saved.mainSaveRevision===guard.revision&&localStorage.getItem(REVIEW_SAVE_KEY)===raw))ui={...defaultUI(),...saved,dojo:saved.dojo&&typeof saved.dojo==='object'?saved.dojo:{}};}catch(e){storageAvailable=false;storageBlocked=!!e.saveProtectionFailure;}
 // Opponent choices are for this visit, never a cold-start preference.
 ui.dojo={};
 const opponentSession=String(Date.now())+'-'+Math.random();let opponentEpoch=0;
