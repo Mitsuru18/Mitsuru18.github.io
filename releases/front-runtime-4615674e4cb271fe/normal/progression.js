@@ -468,8 +468,18 @@ export function player(s){
  // profile, expose its hair (id + colour) to the battle renderer through the
  // existing appearance channel. Legacy appearance fields are untouched and
  // renderers without custom-hair support simply ignore the extra field.
+ // rig31-fixed3: the profile's skin tone and outfit join the same channel.
+ // The profile model reuses the legacy appearance option ids verbatim
+ // (appearance.js SKIN_OPTIONS / OUTFIT_OPTIONS are the source of both
+ // lists), and every battle painter — frozen ones included — already
+ // consumes appearance.skin / appearance.outfit through
+ // appearancePalette(), so the saved values reach the battle palette
+ // exactly like a legacy appearance choice. 'wrap-vest' is a studio-only
+ // legacy-preservation marker with no battle outfit id, so the legacy
+ // outfit is kept for it. The save itself is never rewritten: the mapping
+ // happens here, at descriptor-build time only.
  const customProfile=s.appearanceCustomization?normalizeCustomizationProfile(s.appearanceCustomization):null;
- const appearance=customProfile?{...(s.appearance??{}),customHair:{id:customProfile.hairId,color:customProfile.hairColorId}}:(s.appearance??null);
+ const appearance=customProfile?{...(s.appearance??{}),skin:customProfile.skinId,...(customProfile.outfitId!=='wrap-vest'?{outfit:customProfile.outfitId}:{}),customHair:{id:customProfile.hairId,color:customProfile.hairColorId}}:(s.appearance??null);
  return {appearance,fightStyle:s.fightStyle??'balanced',name:s.name,hp:a.maxHp,maxHp:a.maxHp,power:a.power,maxStamina:a.maxStamina,
   defense:1,speed:a.speed,techniques:limitLoadout(s.equipped??s.known,s.known).filter(availableIn2D)};
 }

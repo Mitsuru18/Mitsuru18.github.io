@@ -466,6 +466,107 @@ function paintBattleHair(c,hair){
   return true;
  }catch{return false;}
 }
+// rig31-fixed3: catalogue hair on the routes whose heads are painted by the
+// frozen operation-list / trace painters (inserted by
+// make-rig31-renderer-fixed3.py). Both mechanisms key on the same
+// appearance.customHair channel and fall back to the exact legacy paint
+// whenever the profile is absent or the image is not loaded yet.
+//  (a) operation-list routes: the frozen painters build a data list of draw
+//      operations whose head region always holds [oval skin, poly hair
+//      '#293b40', ...]; the hair operation is dropped (H50) or replaced in
+//      place by the catalogue PNG at the head registration the rig29
+//      restyle painter established (oval centre, ops-frame box
+//      [-40,-40,72,96], oval angle).
+//  (b) trace routes: after the frozen painter returns, the legacy hair
+//      polygon is repainted in the painter's own skin colour (an exact
+//      cover of the polygon it drew) and the catalogue PNG is drawn in the
+//      same head transform the painter used. Rear-facing and front-facing
+//      heads keep the legacy glyph (the catalogue image is a side profile).
+const BATTLE_HAIR_OPS_BOX=[-40,-40,72,96];
+const APPROVED_HAIR_BASE=[{skin:'#ce956b',light:'#f0bb81',shade:'#9c684c',cloth:'#255660',bright:'#3f7d83'},{skin:'#aa7458',light:'#d69a76',shade:'#794f41',cloth:'#773e43',bright:'#a95b58'}];
+function battleHairValid(hair){return!!hair&&typeof hair.id==='string'&&/^H\d{2}$/.test(hair.id);}
+function battleHairReadyImage(hair){const img=battleHairImage(hair.id,Object.hasOwn(BATTLE_HAIR_TONES,hair.color)?hair.color:'original');return img&&typeof img==='object'&&img.width>0&&img.height>0?img:null;}
+function drawBattleHairImage(c,img,box){try{c.save();try{c.imageSmoothingEnabled=false;c.drawImage(img,box[0],box[1],box[2],box[3]);}finally{c.restore();}return true;}catch{return false;}}
+function eraseProfileHair(c,P){path(c,(hairShape(P.hairStyle)||[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]]).map(p=>pt(...p)),P.skin);}
+function eraseApprovedHair(c,appearance,alt){const C=appearancePalette(appearance,APPROVED_HAIR_BASE[alt?1:0],alt?1:0),hs=hairShape(C.hairStyle),pts=hs?hs.map(p=>[p[0]*1.9,p[1]*1.9]):[[-11,0],[-11,-9],[-6,-15],[5,-15],[11,-8],[8,-4],[-3,-5],[-6,1]];c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=C.skin;c.fill();}
+function paintOpsWithBattleHair(c,ops,flashes,hair){
+ if(!battleHairValid(hair))return false;
+ let region=null,hi=-1,oval=null;
+ for(let i=0;i<ops.length;i++){const op=ops[i];if(op[0]==='region'){region=op[1];continue;}if(region==='head'){if(op[0]==='oval'&&!oval)oval=op;else if(op[0]==='poly'&&op[2]==='#293b40'){hi=i;break;}}}
+ if(hi<0||!oval)return false;
+ if(hair.id==='H50'){paintApprovedOperations(c,ops.filter((_,i)=>i!==hi),flashes);return true;}
+ const img=battleHairReadyImage(hair);if(!img)return false;
+ paintApprovedOperations(c,ops.slice(0,hi),flashes);
+ c.save();c.translate(oval[1][0],oval[1][1]);c.rotate(oval[5]||0);drawBattleHairImage(c,img,BATTLE_HAIR_OPS_BOX);c.restore();
+ paintApprovedOperations(c,[['region','head'],...ops.slice(hi+1)],flashes);
+ return true;
+}
+function paintApprovedBodyHair(c,j,face,alt,flashes,appearance,headTilt=0){
+ if(!battleHairValid(appearance?.customHair)){paintApprovedBody(c,j,face,alt,flashes,appearance,headTilt);return;}
+ if(!paintOpsWithBattleHair(c,sweepCommonOperations(j,face,alt,appearance,headTilt),flashes,appearance.customHair))
+  paintApprovedBody(c,j,face,alt,flashes,appearance,headTilt);
+}
+function paintDutchHair(c,p,alt,flashes,appearance,contactOnly){
+ if(contactOnly||!battleHairValid(appearance?.customHair)){paintDutch(c,p,alt,flashes,appearance,contactOnly);return;}
+ const ops=dutchOperations(p,{alt,appearance,contactOnly});
+ if(!paintOpsWithBattleHair(c,ops,flashes,appearance.customHair))paintApprovedOperations(c,ops,flashes);
+}
+function paintSpearBattleHair(c,j,options){
+ const hair=options?.appearance?.customHair;if(!battleHairValid(hair)||!j?.head)return;
+ c.save();c.translate(j.head[0]*2,-j.head[1]*2);c.rotate(options.headTilt||0);
+ if(hair.id==='H50')eraseApprovedHair(c,options.appearance,options.alt);
+ else{const img=battleHairReadyImage(hair);if(img){eraseApprovedHair(c,options.appearance,options.alt);drawBattleHairImage(c,img,BATTLE_HAIR_OPS_BOX);}}
+ c.restore();
+}
+function paintThreeCombatHair(c,id,p,P,alt,flash,appearance){
+ paintThreeCombat(c,id,p,P,alt,flash,appearance);
+ const hair=appearance?.customHair;if(!battleHairValid(hair))return;
+ let j=null;try{j=threePaintGeometry(id,p)?.joints??null;}catch{j=null;}
+ if(!j?.head)return;
+ c.save();c.translate(j.head[0]*2,-j.head[1]*2);
+ if(hair.id==='H50')eraseApprovedHair(c,appearance,alt);
+ else{const img=battleHairReadyImage(hair);if(img){eraseApprovedHair(c,appearance,alt);drawBattleHairImage(c,img,BATTLE_HAIR_OPS_BOX);}}
+ c.restore();
+}
+function paintFourTraceHair(c,rig,P,flash){
+ paintFourTrace(c,rig,P,flash);
+ const hair=P?.customHair;if(!battleHairValid(hair))return;
+ const o=rig;if(!o?.head||!o?.chest||o.headView==='front')return;
+ const yaw=o.headView?.includes('back')?Math.PI:o.headView?.includes('left')?Math.PI/2:0,w=o.weight??0;
+ if(w>.5&&Math.cos(yaw)<-.25)return;
+ let lift=0;try{lift=fourTraceFloorRegistration(o,P)?.lift||0;}catch{lift=0;}
+ c.save();if(lift)c.translate(0,-lift);c.translate(o.head.x,o.head.y);
+ const reviewLeft=w>.5?Math.sin(yaw)>.3:false;
+ if(reviewLeft)c.scale(-1,1);
+ c.rotate(Number.isFinite(o.referenceHeadRoll)?o.referenceHeadRoll*(reviewLeft?-1:1):Math.atan2(o.chest.x-o.head.x,Math.abs(o.chest.y-o.head.y))*.25);
+ if(hair.id==='H50')eraseProfileHair(c,P);
+ else{const img=battleHairReadyImage(hair);if(img){eraseProfileHair(c,P);drawBattleHairImage(c,img,[-20,-20,36,48]);}}
+ c.restore();
+}
+function eraseChinHair(c,P,back){
+ const A=[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]],B=[[-6,2],[-6,-3],[-3,-7],[2,-8],[5,-6],[6,-4],[6,3],[3,5],[0,3],[-3,5]];
+ path(c,A.map((p,i)=>pt(p[0]*(1-back)+B[i][0]*back,p[1]*(1-back)+B[i][1]*back)),P.skin);
+}
+function paintChinBattleHair(c,row,P){
+ const hair=P?.customHair;if(!battleHairValid(hair))return;
+ const surf=row?.surface_application,gp=row?.game_fit?.points;
+ if(!surf||!gp?.head||!gp?.chest)return;
+ const back=surf.head_back_weight??0;if(back>.5)return;
+ const h=gp.head,s=gp.chest,pitch=surf.head_pitch_display_radians??0,ft=row.finishHeadTilt??null;
+ c.save();c.translate(h[0],h[1]);c.rotate(ft!==null?ft:pitch+(1-back)*Math.atan2(s[0]-h[0],Math.abs(s[1]-h[1]))*.25);
+ if(hair.id==='H50')eraseChinHair(c,P,back);
+ else{const img=battleHairReadyImage(hair);if(img){eraseChinHair(c,P,back);drawBattleHairImage(c,img,[-20,-20,36,48]);}}
+ c.restore();
+}
+function paintBodyUppercutHair(c,row,P){
+ const hair=P?.customHair;if(!battleHairValid(hair))return;
+ const pts=row?.points;if(!pts?.head||!pts?.chest)return;
+ const h=pts.head,s=pts.chest;
+ c.save();c.translate(h[0],h[1]);c.rotate(Math.atan2(s[0]-h[0],Math.abs(s[1]-h[1]))*.25);
+ if(hair.id==='H50')eraseProfileHair(c,P);
+ else{const img=battleHairReadyImage(hair);if(img){eraseProfileHair(c,P);drawBattleHairImage(c,img,[-20,-20,36,48]);}}
+ c.restore();
+}
 function paintOrdinaryProfile(c,P){path(c,[pt(-5,-6),pt(1,-7),pt(5,-4),pt(5,0),pt(7,2),pt(5,3),pt(5,6),pt(1,8),pt(-3,6),pt(-5,2)],P.skin);if(!paintBattleHair(c,P.customHair))path(c,(hairShape(P.hairStyle)||[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]]).map(p=>pt(...p)),P.hair);oval(c,-2,1,1.5,2,P.light);line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);}
 // rig29 restyle painter (inserted into renderer.js by make-rig29-renderer.py).
 // Production painter for the approved "rest" display routes: accepted-neutral,
@@ -576,7 +677,7 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null){
    bx.drawImage(fxFull,0,0,W,H,0,0,W,H);
    c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0,W,H,devMinX,devMinY,W,H);c.restore();
   }finally{for(const s of held)s.used=false;}
- }catch(err){paintApprovedBody(c,j,face,alt,flashes,appearance);}
+ }catch(err){paintApprovedBodyHair(c,j,face,alt,flashes,appearance);}
 }
 
 function sweepUntagged_head(c,h,s,P,turn,spinYaw=0,spinWeight=0){const oldHeadPart=c.contactPart;if(P.hookPreserveHair)c.contactPart='hookNeck';segment(c,pt(s.x,s.y+1),pt(h.x-1,h.y+5),3.1,2.8,P.skin,P.light);c.contactPart=oldHeadPart;c.save();c.translate(h.x,h.y);if(P.hookPreserveHair){paintHookContinuousHead(c,h,s,P,spinWeight);c.restore();return;}if(spinWeight>.5&&Math.cos(spinYaw)<-.25){path(c,[pt(-5,-5),pt(0,-8),pt(5,-5),pt(6,2),pt(3,7),pt(-3,7),pt(-6,2)],P.skin);path(c,P.hookPreserveHair&&hairShape(P.hairStyle)?hairShape(P.hairStyle).map(p=>pt(...p)):[pt(-6,2),pt(-6,-3),pt(-3,-7),pt(2,-8),pt(6,-4),pt(6,3),pt(3,5),pt(0,3),pt(-3,5)],P.hair);line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();return;}if(spinWeight>.5?Math.sin(spinYaw)>.3:turn>1.4)c.scale(-1,1);c.rotate(Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25);paintOrdinaryProfile(c,P);c.restore();}
@@ -711,8 +812,8 @@ function scopedAxeUppercutCenter(f,time,battle){
 }
 
 function paintBodyUppercut(c,j,index,weight,P,alt,flash,appearance){
- if(weight<1){c.save();c.globalAlpha*=1-weight;c.scale(.5,.5);paintApprovedBody(c,j,1,alt,flash,appearance);c.restore();}
- if(weight>0){c.save();c.globalAlpha*=weight;paintBodyUppercutR3(c,bodyUppercutRow(j,index),P,flash);c.restore();}
+ if(weight<1){c.save();c.globalAlpha*=1-weight;c.scale(.5,.5);paintApprovedBodyHair(c,j,1,alt,flash,appearance);c.restore();}
+ if(weight>0){c.save();c.globalAlpha*=weight;const buRow=bodyUppercutRow(j,index);paintBodyUppercutR3(c,buRow,P,flash);paintBodyUppercutHair(c,buRow,P);c.restore();}
 }
 // R16: the actual ongoing frontkickLegacy painter and axe receiver share this
 // final pose. No fatigue history is read by physics; this narrow live/non-hit
@@ -812,38 +913,38 @@ function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=
  const shownX=Number.isFinite(f.finishFrozenRootX)?f.finishFrozenRootX:traceDisplayRoot(battle,f,i,postResultSeconds);
  const P=appearancePalette(f.appearance,pal[i%2],i),face=f.facing??(i?-1:1),x=28+clamp((Number(shownX)||0)/800)*328,floor=189;P.customHair=f.appearance?.customHair??null;if(!skipShadow)oval(c,x,191,24,3,'#26333d26');c.save();c.translate(x,floor);c.scale(face,1);
  const sweepReceive=sweepReceiving(f,t);if(sweepReceive){paintSweep(c,sweepReceive,{alt:i%2!==0,appearance:f.appearance,flashes:flash,visualHead:!geometryOnly,headReference:sweepHeadReference(f,sweepReceive,t)});c.restore();return;}
- const bf=backfistReceiving(f,t);if(bf&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintApprovedBody(c,bf.joints,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
- if(ownsAxe(f)){paintFourTrace(c,axeDisplayRig(f,t,P).rig,P,flash);c.restore();return;}
+ const bf=backfistReceiving(f,t);if(bf&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintApprovedBodyHair(c,bf.joints,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(ownsAxe(f)){paintFourTraceHair(c,axeDisplayRig(f,t,P).rig,P,flash);c.restore();return;}
  if(f.jumpFallState){paintJumpNativeJoints(c,f.jumpFallState.joints,P);c.restore();return;}
- const jump=jumpStateFor(f,t);if(jump&&!f.finishFallJoints){if(jump.style==='common'){c.save();c.scale(.5,.5);paintApprovedBody(c,jump.joints,1,i%2!==0,flash,f.appearance);c.restore();}else{paintJumpNativeJoints(c,jump.joints,P,flash);if(jump.stage==='r16-engine-recoil')for(let n=0;n<5;n++){const a=n*1.25;line(c,pt(10+Math.cos(a)*7,-75+Math.sin(a)*7),pt(10+Math.cos(a)*11,-75+Math.sin(a)*11),'#ffe0a4',1);}}c.restore();return;}
- if(f.backstep&&!f.finishFallJoints){paintFourTrace(c,backstepPose(f).rig,P,flash);c.restore();return;}
- if(f.reviewedThreeFall){const r=f.reviewedThreeFall,p=threePose(r.id,r.elapsed);c.save();c.scale(.5,.5);paintThreeCombat(c,r.id,{...p,joints:f.finishFallJoints,displayJoin:r.displayJoin,customWeight:r.weight},P,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
- const three=threeReceiving(f,t);if(three&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintThreeCombat(c,three.id,three,P,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
- if(targetedGuard(f.action?.technique)&&f.pose!=='hit'&&!f.finishFallJoints){const j=targetedGuardPose(f.action.technique,f.action.elapsed);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly)paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
- if(chinUppercut(f.action?.technique)&&!f.finishFallJoints){const p=chinUppercutPose(f.action.elapsed);paintChinUppercutR3(c,chinUppercutRow(p.joints,p.frameIndex,p.customWeight,{groundFeet:true}),P,flash);c.restore();return;}
- if(chinUppercut(f.interruptedStrike?.action?.technique)&&!f.finishFallJoints){const p=chinReceivingPose(f,t);paintChinUppercutR3(c,chinUppercutRow(p.joints,p.frameIndex,p.customWeight,{groundFeet:true}),P,flash);c.restore();return;}
- if(f.finishFallJoints&&f.chinUppercutFall){paintChinUppercutR3(c,{...chinUppercutRow(f.finishFallJoints,f.chinUppercutFall.frameIndex,f.chinUppercutFall.weight),finishHeadTilt:f.chinUppercutFall.headRotation},P,flash);c.restore();return;}
+ const jump=jumpStateFor(f,t);if(jump&&!f.finishFallJoints){if(jump.style==='common'){c.save();c.scale(.5,.5);paintApprovedBodyHair(c,jump.joints,1,i%2!==0,flash,f.appearance);c.restore();}else{paintJumpNativeJoints(c,jump.joints,P,flash);if(jump.stage==='r16-engine-recoil')for(let n=0;n<5;n++){const a=n*1.25;line(c,pt(10+Math.cos(a)*7,-75+Math.sin(a)*7),pt(10+Math.cos(a)*11,-75+Math.sin(a)*11),'#ffe0a4',1);}}c.restore();return;}
+ if(f.backstep&&!f.finishFallJoints){paintFourTraceHair(c,backstepPose(f).rig,P,flash);c.restore();return;}
+ if(f.reviewedThreeFall){const r=f.reviewedThreeFall,p=threePose(r.id,r.elapsed);c.save();c.scale(.5,.5);paintThreeCombatHair(c,r.id,{...p,joints:f.finishFallJoints,displayJoin:r.displayJoin,customWeight:r.weight},P,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ const three=threeReceiving(f,t);if(three&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintThreeCombatHair(c,three.id,three,P,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(targetedGuard(f.action?.technique)&&f.pose!=='hit'&&!f.finishFallJoints){const j=targetedGuardPose(f.action.technique,f.action.elapsed);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly)paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBodyHair(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(chinUppercut(f.action?.technique)&&!f.finishFallJoints){const p=chinUppercutPose(f.action.elapsed),chinRow=chinUppercutRow(p.joints,p.frameIndex,p.customWeight,{groundFeet:true});paintChinUppercutR3(c,chinRow,P,flash);paintChinBattleHair(c,chinRow,P);c.restore();return;}
+ if(chinUppercut(f.interruptedStrike?.action?.technique)&&!f.finishFallJoints){const p=chinReceivingPose(f,t),chinRow=chinUppercutRow(p.joints,p.frameIndex,p.customWeight,{groundFeet:true});paintChinUppercutR3(c,chinRow,P,flash);paintChinBattleHair(c,chinRow,P);c.restore();return;}
+ if(f.finishFallJoints&&f.chinUppercutFall){const chinRow={...chinUppercutRow(f.finishFallJoints,f.chinUppercutFall.frameIndex,f.chinUppercutFall.weight),finishHeadTilt:f.chinUppercutFall.headRotation};paintChinUppercutR3(c,chinRow,P,flash);paintChinBattleHair(c,chinRow,P);c.restore();return;}
  if(bodyUppercut(f.action?.technique)&&!f.finishFallJoints){const p=bodyUppercutPose(f.action.elapsed);paintBodyUppercut(c,p.joints,p.frameIndex,p.customWeight,P,i%2!==0,flash,f.appearance);c.restore();return;}
  if(bodyUppercut(f.interruptedStrike?.action?.technique)&&!f.finishFallJoints){const s=f.interruptedStrike,j=interruptedPose(s,t-s.createdTime),p=bodyUppercutPose(s.action.elapsed),weight=p.customWeight*(1-bodyUppercutEase((t-s.createdTime)/(s.duration||.2)));paintBodyUppercut(c,j,p.frameIndex,weight,P,i%2!==0,flash,f.appearance);c.restore();return;}
- if(f.finishFourTraceEntry?.singleSurface){paintFourTrace(c,f.finishFourTraceEntry.rig,P,flash);c.restore();return;}
- if(f.finishFourTraceEntry){const blend=smooth((Math.max(0,postResultSeconds)-.18)/.08),alpha=c.globalAlpha;c.save();c.globalAlpha=alpha*(1-blend);paintFourTrace(c,f.finishFourTraceEntry.rig,P,flash);c.restore();if(blend>0){c.save();c.globalAlpha=alpha*blend;c.scale(.5,.5);paintApprovedBody(c,f.finishFourTraceEntry.joints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();}c.restore();return;}
+ if(f.finishFourTraceEntry?.singleSurface){paintFourTraceHair(c,f.finishFourTraceEntry.rig,P,flash);c.restore();return;}
+ if(f.finishFourTraceEntry){const blend=smooth((Math.max(0,postResultSeconds)-.18)/.08),alpha=c.globalAlpha;c.save();c.globalAlpha=alpha*(1-blend);paintFourTraceHair(c,f.finishFourTraceEntry.rig,P,flash);c.restore();if(blend>0){c.save();c.globalAlpha=alpha*blend;c.scale(.5,.5);paintApprovedBodyHair(c,f.finishFourTraceEntry.joints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();}c.restore();return;}
  const sharedTrace=backfistTraceReceiverPaint(f,t,battle,i,postResultSeconds);
- if(sharedTrace){paintFourTrace(c,sharedTrace.rig,P,flash);c.restore();return;}
- if(f.interruptedStrike?.fourTrace&&!f.finishFallJoints){const p=fourTraceInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime);paintFourTrace(c,p.rig,P,flash);c.restore();return;}
- if(isFourTrace(f.action?.technique)&&!f.finishFallJoints){const p=fourTracePose(f.action.technique,f.action.elapsed,f.action.contactLimit);paintFourTrace(c,p.rig,P,flash);c.restore();return;}
- if(f.interruptedStrike?.action?.technique==='dutchlow'&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintDutch(c,dutchlowInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
- if(f.interruptedStrike?.action?.technique==='spear'&&f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);c.restore();c.restore();return;}
- if(f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&f.interruptedStrike.action?.technique==='knee')paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(sharedTrace){paintFourTraceHair(c,sharedTrace.rig,P,flash);c.restore();return;}
+ if(f.interruptedStrike?.fourTrace&&!f.finishFallJoints){const p=fourTraceInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime);paintFourTraceHair(c,p.rig,P,flash);c.restore();return;}
+ if(isFourTrace(f.action?.technique)&&!f.finishFallJoints){const p=fourTracePose(f.action.technique,f.action.elapsed,f.action.contactLimit);paintFourTraceHair(c,p.rig,P,flash);c.restore();return;}
+ if(f.interruptedStrike?.action?.technique==='dutchlow'&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintDutchHair(c,dutchlowInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
+ if(f.interruptedStrike?.action?.technique==='spear'&&f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);paintSpearBattleHair(c,j,{face,alt:i%2!==0,appearance:f.appearance});c.restore();c.restore();return;}
+ if(f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&f.interruptedStrike.action?.technique==='knee')paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBodyHair(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
  if(f.finishFallJoints&&f.bodyUppercutFall?.weight>0){paintBodyUppercut(c,f.finishFallJoints,f.bodyUppercutFall.frameIndex,f.bodyUppercutFall.weight,P,i%2!==0,flash,f.appearance);c.restore();return;}
  if(f.finishFallJoints&&f.interruptedStrike?.action?.technique==='dutchlow'){
   const p=dutchlowKO(f.interruptedStrike,f.finishFallJoints,postResultSeconds,f.finishHeadTilt||0);
-  c.save();c.scale(.5,.5);paintDutch(c,p,i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;
+  c.save();c.scale(.5,.5);paintDutchHair(c,p,i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;
  }
- if(f.finishFallJoints&&f.interruptedStrike?.action?.technique==='spear'){c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,f.finishFallJoints,{face,alt:i%2!==0,appearance:f.appearance,headTilt:f.finishHeadTilt},flash);c.restore();c.restore();return;}
- if(f.finishFallJoints){c.save();c.scale(.5,.5);paintApprovedBody(c,f.finishFallJoints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();c.restore();return;}
- if(f.action?.technique==='dutchlow'){c.save();c.scale(.5,.5);if(dutchPaintOperations)paintApprovedOperations(c,dutchPaintOperations,flash);else paintDutch(c,dutchlowPose(f.action.elapsed,f.action.contactLimit),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
- if(f.action?.technique==='spear'){const j=acceptedGamePose('spear',f.action.elapsed,f.action.contactLimit).joints;c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);c.restore();c.restore();return;}
- if(acceptedMove(f.action?.technique)||(!f.action&&f.techniques?.some(acceptedIdleMove))){const j=f.action?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:fatigueApprovedPose(acceptedNeutral(f,t),breath);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&(!f.action||f.action.technique==='knee'))paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBody(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(f.finishFallJoints&&f.interruptedStrike?.action?.technique==='spear'){c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,f.finishFallJoints,{face,alt:i%2!==0,appearance:f.appearance,headTilt:f.finishHeadTilt},flash);paintSpearBattleHair(c,f.finishFallJoints,{face,alt:i%2!==0,appearance:f.appearance,headTilt:f.finishHeadTilt});c.restore();c.restore();return;}
+ if(f.finishFallJoints){c.save();c.scale(.5,.5);paintApprovedBodyHair(c,f.finishFallJoints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();c.restore();return;}
+ if(f.action?.technique==='dutchlow'){c.save();c.scale(.5,.5);if(dutchPaintOperations){if(!paintOpsWithBattleHair(c,dutchPaintOperations,flash,f.appearance?.customHair))paintApprovedOperations(c,dutchPaintOperations,flash);}else paintDutchHair(c,dutchlowPose(f.action.elapsed,f.action.contactLimit),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
+ if(f.action?.technique==='spear'){const j=acceptedGamePose('spear',f.action.elapsed,f.action.contactLimit).joints;c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);paintSpearBattleHair(c,j,{face,alt:i%2!==0,appearance:f.appearance});c.restore();c.restore();return;}
+ if(acceptedMove(f.action?.technique)||(!f.action&&f.techniques?.some(acceptedIdleMove))){const j=f.action?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:fatigueApprovedPose(acceptedNeutral(f,t),breath);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&(!f.action||f.action.technique==='knee'))paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBodyHair(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
  const other=battle?.fighters?.[1-i];let guardContact=null;
  const tracedSpin=f.action?.technique==='spinkick'&&f.pose!=='down';
  // Expanded range telemetry is consumed only by this update's four strikes.
