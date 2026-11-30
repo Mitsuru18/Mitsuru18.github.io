@@ -1,4 +1,4 @@
-import {renderCustomAppearance,decorateCustomHome,decorateCustomHub,configureAppearanceStore} from '../../../customization/custom-studio.js';
+import {renderCustomAppearance,decorateCustomHome,decorateCustomHub,configureAppearanceStore} from '../customization/custom-studio.js';
 import {preflightMainRuntimeRaw} from './battle-runtime-contract.js';
 import {ensureBattleRuntime} from './main-battle-runtime.js';
 import {seedQaProfile} from './qa-fixtures.js';

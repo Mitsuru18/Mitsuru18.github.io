@@ -1,4 +1,4 @@
-import {normalizeCustomizationProfile} from '../../../customization/profile-model.js';
+import {normalizeCustomizationProfile} from '../customization/profile-model.js';
 import {assertMainRuntimeState,resolveBattleRuntime,BATTLE_REVISIONS} from './battle-runtime-contract.js';
 import{freshTournamentGrowth,validTournamentGrowth,freshTournamentEvents,validTournamentEvents,TOURNAMENT_CATALOG,validTournamentEventEntries}from'./tournament-growth.js';
 import{freshExperience,validExperience,awardExperience,fightExperience,planExperience,legacyFightExperience}from'./experience.js';
