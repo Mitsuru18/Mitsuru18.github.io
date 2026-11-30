@@ -478,8 +478,15 @@ export function player(s){
  // legacy-preservation marker with no battle outfit id, so the legacy
  // outfit is kept for it. The save itself is never rewritten: the mapping
  // happens here, at descriptor-build time only.
+ // rig31-fixed6: the profile's outfit colour joins the same channel. Its
+ // non-default ids are the legacy TONE_OPTIONS ids verbatim (navy / ivory /
+ // forest), so they map straight onto appearance.tone. The default 'teal'
+ // is the portrait artwork's own baked colour and has no legacy tone, so
+ // for it the legacy tone is deliberately left untouched (the pre-fixed6
+ // behaviour); the portrait and the battle then share the three selectable
+ // colours exactly, and the default changes neither side's look.
  const customProfile=s.appearanceCustomization?normalizeCustomizationProfile(s.appearanceCustomization):null;
- const appearance=customProfile?{...(s.appearance??{}),skin:customProfile.skinId,...(customProfile.outfitId!=='wrap-vest'?{outfit:customProfile.outfitId}:{}),customHair:{id:customProfile.hairId,color:customProfile.hairColorId}}:(s.appearance??null);
+ const appearance=customProfile?{...(s.appearance??{}),skin:customProfile.skinId,...(customProfile.outfitId!=='wrap-vest'?{outfit:customProfile.outfitId}:{}),...(customProfile.outfitColorId!=='teal'?{tone:customProfile.outfitColorId}:{}),customHair:{id:customProfile.hairId,color:customProfile.hairColorId}}:(s.appearance??null);
  return {appearance,fightStyle:s.fightStyle??'balanced',name:s.name,hp:a.maxHp,maxHp:a.maxHp,power:a.power,maxStamina:a.maxStamina,
   defense:1,speed:a.speed,techniques:limitLoadout(s.equipped??s.known,s.known).filter(availableIn2D)};
 }
