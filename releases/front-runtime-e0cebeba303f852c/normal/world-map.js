@@ -12,7 +12,7 @@ export const NEW_JOURNEY_COUNTRY='jp';
 // Public new-game entry. The general newGame(country) factory remains available
 // to load/verify historical non-Japan starts; no existing save is reassigned.
 export const createNewJourney=()=>newGame(NEW_JOURNEY_COUNTRY);
-export const DIFFICULTY_BANDS=Object.freeze([{through:10,label:'入門'},{through:20,label:'初級'},{through:30,label:'中級'},{through:40,label:'上級'},{through:Infinity,label:'達人'}]);
+export const DIFFICULTY_BANDS=Object.freeze([{through:32,label:'入門'},{through:80,label:'初級'},{through:155,label:'中級'},{through:206,label:'上級'},{through:257,label:'師範'},{through:Infinity,label:'達人'}]);
 export function countryDifficulty(state,id){const baseline=state??createNewJourney(),s={...baseline,country:id},os=opponents(s).filter(o=>!o.ordinal),totals=os.map(o=>Object.values(o.abilityPoints).reduce((a,b)=>a+b,0)),min=Math.min(...totals),max=Math.max(...totals),midpoint=(min+max)/2,band=DIFFICULTY_BANDS.find(b=>midpoint<=b.through),allocated=state?Object.values(state.abilities.spent).reduce((a,b)=>a+b,0):10;return{min,max,midpoint,label:band.label,basis:'whole-country-allocation-range-midpoint',journeyStart:s.journeyStart,allocated,count:courseCount(id),won:state?courseWonCount(state,id):0,cost:state?travelEligibility(state,id).cost??0:0};}
 
 // rig26: world offsets re-spread so no pin's centre is covered by another
