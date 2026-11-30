@@ -437,7 +437,7 @@ const BATTLE_HAIR_TONES={brown:['#30231e','#65432f','#a97a4c'],chestnut:['#3d242
 const BATTLE_HAIR_SRC_TONES=['#212a31','#2c343c','#43474f'].map(h=>h.slice(1).match(/../g).map(v=>parseInt(v,16)));
 const battleHairCache=new Map();
 function battleHairImage(id,color){
- const key=id+':'+color;if(battleHairCache.has(key))return battleHairCache.get(key);
+ const key=id+':'+color;if(battleHairCache.has(key))return battleHairCache.get(key)?.img??null;
  if(typeof Image==='undefined'||typeof document==='undefined')return null;
  const entry={img:null};battleHairCache.set(key,entry);
  const im=new Image();
@@ -454,11 +454,17 @@ function battleHairImage(id,color){
  return null;
 }
 function paintBattleHair(c,hair){
- if(!hair||typeof hair.id!=='string'||!/^H\d{2}$/.test(hair.id))return false;
- if(hair.id==='H50')return true;
- const img=battleHairImage(hair.id,Object.hasOwn(BATTLE_HAIR_TONES,hair.color)?hair.color:'original');
- if(!img)return false;
- c.save();c.imageSmoothingEnabled=false;c.drawImage(img,-20,-20,36,48);c.restore();return true;
+ // fixed2: never let the hair path raise — any anomaly (bad cache entry,
+ // unloaded/failed image, a drawImage the platform rejects) falls back to
+ // the legacy vector hair by returning false.
+ try{
+  if(!hair||typeof hair.id!=='string'||!/^H\d{2}$/.test(hair.id))return false;
+  if(hair.id==='H50')return true;
+  const img=battleHairImage(hair.id,Object.hasOwn(BATTLE_HAIR_TONES,hair.color)?hair.color:'original');
+  if(!img||typeof img!=='object'||!(img.width>0)||!(img.height>0))return false;
+  c.save();try{c.imageSmoothingEnabled=false;c.drawImage(img,-20,-20,36,48);}finally{c.restore();}
+  return true;
+ }catch{return false;}
 }
 function paintOrdinaryProfile(c,P){path(c,[pt(-5,-6),pt(1,-7),pt(5,-4),pt(5,0),pt(7,2),pt(5,3),pt(5,6),pt(1,8),pt(-3,6),pt(-5,2)],P.skin);if(!paintBattleHair(c,P.customHair))path(c,(hairShape(P.hairStyle)||[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]]).map(p=>pt(...p)),P.hair);oval(c,-2,1,1.5,2,P.light);line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);}
 // rig29 restyle painter (inserted into renderer.js by make-rig29-renderer.py).

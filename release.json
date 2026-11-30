@@ -1,6 +1,6 @@
 {
   "version": "v99-tutorial-rebuild",
-  "generation": "front-runtime-aa8738b2fddaf20a",
+  "generation": "front-runtime-dd3f2aeff73e12f7",
   "battleRevisions": [
     "wfj-public-v71-guard0",
     "wfj-frontkick-r9r1-guard0-r1",
@@ -22,7 +22,7 @@
   "baselinePublicCommit": "c6f8e6906158cff27181b7ca461ee332bef3d815",
   "baselinePublicBuild": "b4e59674f6e0f1150bdd7e9654c7245d8672b61bef93c56a9117d7a1960f3ab3",
   "creationPolicy": "v72-speed-sqrt20",
-  "sourceModuleGraphHash": "e1656fffda334fc479431502884f942dd652ac18766ce351c22084f075119493",
+  "sourceModuleGraphHash": "32d4c13d0d5378ff5cca9e9f8a134206a253e2f550e7205e0b0af6945c7c8a4b",
   "scope": "Native v98 screens; tutorial for new journeys only. World expanded to 35 countries; technique learn sources redistributed per the world35 plan; battle runtime, motions and tournament retained. rig29: normal/renderer.js carries the rig29 restyle painter reproducing the approved r6 look natively (accepted-neutral, accepted-knee all phases, interrupted-knee, targeted mid/low guards); all other battle runtime files unchanged from v98. rig30: the 24 added countries course opponents carry the differentiation design v1.1 (individual techniques, strategies and ability allocations, incl. the tr-stage-8 re-judgment diff); teacher-doubling first opponents are exempt from the introductory strength factor. rig31: off-battle appearance customization (schema-2 profile from trial v17) integrated — new appearance editor, home and pre-fight portraits; the legacy appearance and its battle inputs are unchanged, and the renderer additionally draws the saved profile's hair (catalogue H01-H50, native single pass in the profile head routes) for the player only.",
   "limits": [
     "Actual iPhone performance is not measured; publication status is tracked by native Sites, separately from this artifact identity.",
