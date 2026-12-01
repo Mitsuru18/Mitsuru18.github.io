@@ -39,37 +39,41 @@ const portraitCache=new Map();
 async function portrait(profile,options={}){let key=JSON.stringify([normalize(profile),!!options.flip,options.skinFinish!==false,!!options.finishAudit]),hit=portraitCache.get(key);if(hit){portraitCache.delete(key);portraitCache.set(key,hit);return hit}let c=await buildPortrait(profile,options);portraitCache.set(key,c);while(portraitCache.size>2)portraitCache.delete(portraitCache.keys().next().value);return c}
 // Preserve the original far-side hair for the six heads whose painted nose covered it.
 const KEEP_NOSE_HAIR=new Set(['H21','H22','H23','H24','H29','H49']);
+const MASKED_NOSE_HAIR=new Set(['H29','H49']);
 const NOSE_HAIR_WINDOW=[535,242,46,54],noseHairBackingCache=new WeakMap();
-function noseHairBacking(head,coloredHead){
+function noseHairBacking(head,coloredHead,material=null){
  if(noseHairBackingCache.has(coloredHead))return noseHairBackingCache.get(coloredHead);
  const [left,top,width,height]=NOSE_HAIR_WINDOW,readWidth=84;
  const band=(source)=>{const c=C(readWidth,height),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(source,left,top,readWidth,height,0,0,readWidth,height);return x.getImageData(0,0,readWidth,height).data};
- const raw=band(head),colored=coloredHead===head?raw:band(coloredHead);
+ const raw=band(head),colored=coloredHead===head?raw:band(coloredHead),mask=material?band(material):null;
  const tile=C(width,height),ctx=tile.getContext('2d',{willReadFrequently:true}),d=ctx.createImageData(width,height),q=d.data;
  const pixel=(x,y)=>(y*readWidth+x)*4;
- const hair=i=>raw[i+3]>225&&raw[i]<148&&raw[i+1]<108&&raw[i+2]<145;
+ const hair=i=>mask?mask[i]>125&&raw[i+3]>0:raw[i+3]>225&&raw[i]<148&&raw[i+1]<108&&raw[i+2]<145;
  const skin=i=>raw[i+3]>60&&raw[i]>150&&raw[i]-raw[i+1]>22&&raw[i+1]-raw[i+2]>10;
  for(let y=0;y<height;y++){
    let start=-1;
-   for(let x=0;x<79;x++)if(hair(pixel(x,y))&&hair(pixel(x+2,y))){start=x;break}
+   for(let x=0;x<79;x++)if(hair(pixel(x,y))&&(mask||hair(pixel(x+2,y)))){start=x;break}
    for(let x=0;x<width;x++){
      const i=pixel(x,y),j=(y*width+x)*4;
-     if(!raw[i+3]||(start<0&&skin(i)))continue;
+     if(!raw[i+3]||(start<0&&(mask||skin(i))))continue;
      // Continue the shaded hair only behind pixels previously occupied by the painted nose.
      const fill=start>=0&&x<start&&!hair(i);
-     const sample=fill?pixel(start+Math.min(3,start-x),y):i;
+     const desired=fill?pixel(start+Math.min(3,start-x),y):i;
+     const sample=fill&&mask&&!hair(desired)?pixel(start,y):desired;
      q[j]=colored[sample];q[j+1]=colored[sample+1];q[j+2]=colored[sample+2];q[j+3]=raw[i+3];
    }
  }
  ctx.putImageData(d,0,0);noseHairBackingCache.set(coloredHead,tile);return tile;
 }
-function drawNoseHairWindow(ctx,head,coloredHead,faceLayer){
+function drawNoseHairWindow(ctx,head,coloredHead,faceLayer,material=null){
  const [x,y,w,h]=NOSE_HAIR_WINDOW;
  ctx.clearRect(x,y,w,h);
- ctx.drawImage(noseHairBacking(head,coloredHead),x,y);
+ ctx.drawImage(noseHairBacking(head,coloredHead,material),x,y);
  ctx.drawImage(faceLayer,x,y,w,h,x,y,w,h);
+ // Only opaque nose pixels laid in front of the restored hair may take skin tone.
+ return material?{x,y,w,h,data:faceLayer.getContext('2d').getImageData(x,y,w,h).data}:null;
 }
-async function buildPortrait(profile,{flip=false,skinFinish=true,finishAudit=false}={}){let p=normalize(profile),h=R.heads.find(x=>x.id===p.hairId),pose=R.poses.find(x=>x.id===p.poseId),[head,sourceBody]=await Promise.all([image(h.file),image(pose.file)]),body=await bodyMaterial(sourceBody,p,pose,image),coloredHead=await hairMaterial(head,p,h,image),hc=C(),hx=hc.getContext('2d',{willReadFrequently:true}),fc=face(p),fx=fc.getContext('2d',{willReadFrequently:true});hx.imageSmoothingEnabled=false;hx.drawImage(coloredHead,0,0);hx.clearRect(535,242,46,54);fx.globalCompositeOperation='destination-in';fx.drawImage(FM,0,0);hx.drawImage(fc,0,0);if(!crownCache.has(h.id))crownCache.set(h.id,crown(head));let activeCrown=crownCache.get(h.id);crownCache.delete(h.id);crownCache.set(h.id,activeCrown);while(crownCache.size>4)crownCache.delete(crownCache.keys().next().value);let coloredCrown=await hairMaterial(activeCrown,p,h,image);hx.drawImage(coloredCrown,0,0);if(KEEP_NOSE_HAIR.has(h.id))drawNoseHairWindow(hx,head,coloredHead,fc);let finish=skinFinish?finishPortraitSkin(hc,p,pose.id,R,images,coloredCrown,{audit:finishAudit,materialHairMask:coloredHead.materialHairMask}):null,mouthFinish=finishPortraitMouth(hc,p),giJaw= p.outfitId==='gi'?finishGiJawNeck(hc,head,await image('/custom-assets/materials/'+h.id+'-hair.png'),p):null,teeNeck=p.outfitId==='tee'?finishTeeJawNeck(hc,head,await image('/custom-assets/materials/'+h.id+'-hair.png'),p):null,packet=registeredPacket(hc),anchor=neckAnchor(pose),origin=anchor.map((v,i)=>Math.round(v-packet.anchor[i])),c=C(1254),x=c.getContext('2d',{willReadFrequently:true});body=finishGiBodyNeck(body,packet,origin,p,pose,HEAD_LINEAR,HEAD_ANCHOR);body=finishTeeBodyNeck(body,packet,origin,p,pose,HEAD_LINEAR,HEAD_ANCHOR);x.imageSmoothingEnabled=false;if(flip){x.translate(1254,0);x.scale(-1,1)}x.drawImage(packet,...origin);x.drawImage(body,0,0);c.headBounds=[origin[0],origin[1],origin[0]+packet.width,origin[1]+packet.height];if(flip)c.headBounds=[1254-c.headBounds[2],c.headBounds[1],1254-c.headBounds[0],c.headBounds[3]];c.headScale=HEAD_SCALE;c.skinFinish=finish;c.giJaw=giJaw;c.teeNeck=teeNeck;c.parts={packet,head:hc,body,origin,flip,neckAnchor:anchor,rasterNeckAnchor:origin.map((v,i)=>v+packet.anchor[i])};return c}
+async function buildPortrait(profile,{flip=false,skinFinish=true,finishAudit=false}={}){let p=normalize(profile),h=R.heads.find(x=>x.id===p.hairId),pose=R.poses.find(x=>x.id===p.poseId),[head,sourceBody]=await Promise.all([image(h.file),image(pose.file)]),body=await bodyMaterial(sourceBody,p,pose,image),coloredHead=await hairMaterial(head,p,h,image),hc=C(),hx=hc.getContext('2d',{willReadFrequently:true}),fc=face(p),fx=fc.getContext('2d',{willReadFrequently:true});hx.imageSmoothingEnabled=false;hx.drawImage(coloredHead,0,0);hx.clearRect(535,242,46,54);fx.globalCompositeOperation='destination-in';fx.drawImage(FM,0,0);hx.drawImage(fc,0,0);if(!crownCache.has(h.id))crownCache.set(h.id,crown(head));let activeCrown=crownCache.get(h.id);crownCache.delete(h.id);crownCache.set(h.id,activeCrown);while(crownCache.size>4)crownCache.delete(crownCache.keys().next().value);let coloredCrown=await hairMaterial(activeCrown,p,h,image);hx.drawImage(coloredCrown,0,0);const frontNose=KEEP_NOSE_HAIR.has(h.id)?drawNoseHairWindow(hx,head,coloredHead,fc,MASKED_NOSE_HAIR.has(h.id)?await image('/custom-assets/materials/'+h.id+'-hair.png'):null):null;let finish=skinFinish?finishPortraitSkin(hc,p,pose.id,R,images,coloredCrown,{audit:finishAudit,materialHairMask:coloredHead.materialHairMask,frontNose}):null,mouthFinish=finishPortraitMouth(hc,p),giJaw= p.outfitId==='gi'?finishGiJawNeck(hc,head,await image('/custom-assets/materials/'+h.id+'-hair.png'),p):null,teeNeck=p.outfitId==='tee'?finishTeeJawNeck(hc,head,await image('/custom-assets/materials/'+h.id+'-hair.png'),p):null,packet=registeredPacket(hc),anchor=neckAnchor(pose),origin=anchor.map((v,i)=>Math.round(v-packet.anchor[i])),c=C(1254),x=c.getContext('2d',{willReadFrequently:true});body=finishGiBodyNeck(body,packet,origin,p,pose,HEAD_LINEAR,HEAD_ANCHOR);body=finishTeeBodyNeck(body,packet,origin,p,pose,HEAD_LINEAR,HEAD_ANCHOR);x.imageSmoothingEnabled=false;if(flip){x.translate(1254,0);x.scale(-1,1)}x.drawImage(packet,...origin);x.drawImage(body,0,0);c.headBounds=[origin[0],origin[1],origin[0]+packet.width,origin[1]+packet.height];if(flip)c.headBounds=[1254-c.headBounds[2],c.headBounds[1],1254-c.headBounds[0],c.headBounds[3]];c.headScale=HEAD_SCALE;c.skinFinish=finish;c.giJaw=giJaw;c.teeNeck=teeNeck;c.parts={packet,head:hc,body,origin,flip,neckAnchor:anchor,rasterNeckAnchor:origin.map((v,i)=>v+packet.anchor[i])};return c}
 // Scale the shared head bitmap once per view size, then place it on that view's pixel grid.
 // Scaling a completed portrait would introduce pose-dependent resampling phases.
 function drawPortraitView(x,c,crop,w,h){let sx=w/crop[2],sy=h/crop[3],{packet,body,origin,flip}=c.parts,hw=Math.round(packet.width*sx),hh=Math.round(packet.height*sy),scaled=C(hw,hh),z=scaled.getContext('2d',{willReadFrequently:true});z.imageSmoothingEnabled=false;z.drawImage(packet,0,0,hw,hh);let normalCropX=flip?1254-crop[0]-crop[2]:crop[0],rightX=Math.round((origin[0]-normalCropX)*sx),dx=flip?w-rightX-hw:rightX,dy=Math.round((origin[1]-crop[1])*sy);x.imageSmoothingEnabled=false;if(flip){x.save();x.translate(dx+hw,dy);x.scale(-1,1);x.drawImage(scaled,0,0);x.restore()}else x.drawImage(scaled,dx,dy);x.save();if(flip){x.translate(w,0);x.scale(-1,1);x.drawImage(body,1254-crop[0]-crop[2],crop[1],crop[2],crop[3],0,0,w,h)}else x.drawImage(body,...crop,0,0,w,h);x.restore();return{rect:[dx,dy,hw,hh],bitmap:scaled}}
