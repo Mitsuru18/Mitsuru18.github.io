@@ -16,7 +16,11 @@ export function rivalLevel(base,ordinal){const end=rivalsThrough300(base);return
 // Empty until individual techniques and motions have been selected and accepted.
 // World35 placement: one designated technique per listed country's 巡回稽古，
 // granted from the rival whose level first reaches minLevel. No retroactive grant or automatic equip.
-export const ADVANCED_LESSONS=Object.freeze([Object.freeze({country:'th',minLevel:17,skill:'sway'}),Object.freeze({country:'br',minLevel:22,skill:'sidekick'}),Object.freeze({country:'kr',minLevel:26,skill:'jump'}),Object.freeze({country:'fr',minLevel:36,skill:'knee'}),Object.freeze({country:'us',minLevel:46,skill:'hook'}),Object.freeze({country:'cn',minLevel:55,skill:'midguard'}),Object.freeze({country:'nl',minLevel:65,skill:'lowguard'}),Object.freeze({country:'mm',minLevel:74,skill:'crouchpunch'}),Object.freeze({country:'ng',minLevel:84,skill:'crouchlowkick'})]);
+// Pacing redesign (rig32): sidekick/jump/knee/hook/lowguard moved to course
+// teachers (see PACING_REWARDS in progression.js), midguard moved from the
+// China rival lesson to the Japan rival lesson, and the sway/crouchpunch/
+// crouchlowkick anchors were lowered per the revised final plan.
+export const ADVANCED_LESSONS=Object.freeze([Object.freeze({country:'jp',minLevel:8,skill:'midguard'}),Object.freeze({country:'th',minLevel:12,skill:'sway'}),Object.freeze({country:'mm',minLevel:60,skill:'crouchpunch'}),Object.freeze({country:'ng',minLevel:75,skill:'crouchlowkick'})]);
 // Existing canonical techniques retain their historical 2D eligibility. New IDs
 // need separate, reviewed motion acceptance, even if availableIn2D defaults true.
 export const BASE_LESSON_TECHNIQUE_IDS=Object.freeze(["jab","frontkick","cross","hook","roundkick","sidekick","lowkick","knee","highkick","spinkick","jumpkick","crouchpunch","crouchlowkick","crouch","jump","guard","sway","pushkick","dutchlow","elbow","bolopunch","spear","axekick","midguard","lowguard"]);
@@ -29,7 +33,13 @@ export function createCountryRival(country,ordinal,base){
  if(!parseRival(rivalId(country.id,ordinal)))return null;
  const level=rivalLevel(base,ordinal),total=level+9,type=(ordinal+base.length)%3,major=Math.ceil(total*.45),second=Math.ceil((total-major)/2),third=total-major-second;
  const values=[major,second,third],abilityPoints=Object.fromEntries(['power','speed','stamina'].map((k,i)=>[k,values[(i+type)%3]])),stats=abilityStats(abilityPoints),p=COUNTRY_TACTICS[country.id],id=rivalId(country.id,ordinal),rewardMoves=rivalLessons(country.id,level),strategy=['balanced','pressure','counter','outside'][ordinal%4];
- return{id,level,ordinal,index:base.length+ordinal-1,tier:base.length+ordinal-1,name:`${country.city}の拳士 ${ordinal}`,place:`${country.city}・巡回稽古 第${ordinal}戦`,appearance:opponentAppearance(id),abilityType:['強打型','速攻型','持久型'][type],abilityPoints,hp:stats.maxHp,maxHp:stats.maxHp,power:stats.power,defense:1,speed:stats.speed,maxStamina:stats.maxStamina,initialStamina:stats.maxStamina,strategy,curriculum:true,combatTheme:p.theme,tacticalLabel:p.label,tacticalHint:p.hint,techniques:limitLoadout([...rewardMoves,...p.kit].filter(availableIn2D)),role:'country-rival',venueKind:'street',practice:true,rank:0,rankName:'巡回稽古',rewardMove:rewardMoves[0]??null,rewardMoves,reward:20+Math.floor(level/10)};
+ const rival={id,level,ordinal,index:base.length+ordinal-1,tier:base.length+ordinal-1,name:`${country.city}の拳士 ${ordinal}`,place:`${country.city}・巡回稽古 第${ordinal}戦`,appearance:opponentAppearance(id),abilityType:['強打型','速攻型','持久型'][type],abilityPoints,hp:stats.maxHp,maxHp:stats.maxHp,power:stats.power,defense:1,speed:stats.speed,maxStamina:stats.maxStamina,initialStamina:stats.maxStamina,strategy,curriculum:true,combatTheme:p.theme,tacticalLabel:p.label,tacticalHint:p.hint,techniques:limitLoadout([...rewardMoves,...p.kit].filter(availableIn2D)),role:'country-rival',venueKind:'street',practice:true,rank:0,rankName:'巡回稽古',rewardMove:rewardMoves[0]??null,rewardMoves,reward:20+Math.floor(level/10)};
+ // rig32 teacher tuning (this one rival only): the midguard lesson fight at
+ // Lv.12 measured far harder than the redesign's other teacher fights, so
+ // jp-rival-1 alone trades 2 speed points (no compensation) and fights
+ // balanced instead of pressure. Ordinals 2+ are generated unchanged.
+ if(rival.id==='jp-rival-1'){const tp={power:5,speed:8,stamina:6},ts=abilityStats(tp);rival.abilityPoints=tp;rival.hp=ts.maxHp;rival.maxHp=ts.maxHp;rival.power=ts.power;rival.speed=ts.speed;rival.maxStamina=ts.maxStamina;rival.initialStamina=ts.maxStamina;rival.strategy='balanced';}
+ return rival;
 }
 export function countryRivals(s,country,base){
  const won=s.wins.map(parseRival).filter(x=>x?.country===country.id),last=won.reduce((n,x)=>Math.max(n,x.ordinal),0);
