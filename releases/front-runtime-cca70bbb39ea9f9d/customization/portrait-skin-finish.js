@@ -14,8 +14,16 @@ export function finishPortraitSkin(canvas,p,poseId,registry,images,crown,{audit=
  for(let y=291;y<335;y++)for(let u=466;u<541;u++){let j=y*887+u,i=j*4;if(!flat(a[i],a[i+1],a[i+2])&&!(selected&&a[i]>105&&a[i]-a[i+1]>25&&a[i+1]-a[i+2]>10))protectedMask[j]=1}
  let crownData=crown.getContext('2d',{willReadFrequently:true}).getImageData(0,0,887,390).data,hasFringe=false;for(let y=150;y<190;y+=4)for(let u=400;u<535;u+=4)if(crownData[(y*887+u)*4+3]>100)hasFringe=true;
  const foregroundNose=(u,y)=>frontNose&&u>=frontNose.x&&u<frontNose.x+frontNose.w&&y>=frontNose.y&&y<frontNose.y+frontNose.h&&frontNose.data[((y-frontNose.y)*frontNose.w+u-frontNose.x)*4+3]>64;
+ // Reconstructed hair is not in the original hairstyle mask. Preserve
+ // that material unless the selected nose is visibly covering it.
+ const isNoseBackingHair=(u,y)=>{
+  if(!frontNose?.syntheticHair)return false;
+  const x=u-frontNose.x,v=y-frontNose.y;
+  if(x<0||x>=frontNose.w||v<0||v>=frontNose.h)return false;
+  return frontNose.syntheticHair[v*frontNose.w+x]&&!foregroundNose(u,y);
+ };
  let count=0,lit=0,shadow=0,protectedCount=0,mask=new Uint8Array(887*390);const baseLum=lum([252,176,115]);
- for(let y=0;y<390;y++)for(let u=0;u<887;u++){let j=y*887+u,i=j*4,r=a[i],g=a[i+1],b=a[i+2];if(protectedMask[j]&&!(selected&&foregroundNose(u,y)&&r>=170&&r-g>25&&g-b>10)){protectedCount++;continue}let noseSkinEdge=selected&&((u>=528&&u<581&&y>=282&&y<302)||foregroundNose(u,y)),eyeSkinEdge=selected&&p.eyeId==='eye_line'&&u>=534&&u<539&&y>=224&&y<246,localSkinEdge=noseSkinEdge||eyeSkinEdge;if(((crownData[i+3]||materialHairMask?.[i])&&!foregroundNose(u,y))||a[i+3]<(localSkinEdge?1:250)||r<(selected?90:135)||g<(selected?40:65)||b<(selected?15:28)||r-g<(eyeSkinEdge?8:selected?25:40)||g-b<(eyeSkinEdge?5:selected?10:18)||(g>r*.86&&!localSkinEdge))continue;
+ for(let y=0;y<390;y++)for(let u=0;u<887;u++){let j=y*887+u,i=j*4,r=a[i],g=a[i+1],b=a[i+2];if(isNoseBackingHair(u,y))continue;if(protectedMask[j]&&!(selected&&foregroundNose(u,y)&&r>=170&&r-g>25&&g-b>10)){protectedCount++;continue}let noseSkinEdge=selected&&((u>=528&&u<581&&y>=282&&y<302)||foregroundNose(u,y)),eyeSkinEdge=selected&&p.eyeId==='eye_line'&&u>=534&&u<539&&y>=224&&y<246,localSkinEdge=noseSkinEdge||eyeSkinEdge;if(((crownData[i+3]||materialHairMask?.[i])&&!foregroundNose(u,y))||a[i+3]<(localSkinEdge?1:250)||r<(selected?90:135)||g<(selected?40:65)||b<(selected?15:28)||r-g<(eyeSkinEdge?8:selected?25:40)||g-b<(eyeSkinEdge?5:selected?10:18)||(g>r*.86&&!localSkinEdge))continue;
  let L=lum([r,g,b]),c;if(L>=baseLum)c=mix(pal.base,pal.light,clamp((L-baseLum)/38));else if(L>=142)c=mix(pal.mid,pal.base,clamp((L-142)/(baseLum-142)));else c=mix(pal.shadow,pal.mid,clamp((L-92)/50));
  let sx=Math.floor(u/4)*4+2,sy=Math.floor(y/4)*4+2,amount=0;if(inside(sx,sy,far))amount=Math.max(amount,.22);if(inside(sx,sy,cheek))amount=Math.max(amount,.12);if(inside(sx,sy,temple))amount=Math.max(amount,.12);if(inside(sx,sy,jaw))amount=Math.max(amount,.22);if(hasFringe&&sy>=196&&sy<208&&sx>=416&&sx<532)amount=Math.max(amount,.10);
  if(amount){c=mix(c,pal.mid,amount);shadow++}else if(inside(sx,sy,light)){c=mix(c,pal.light,.09);lit++}
