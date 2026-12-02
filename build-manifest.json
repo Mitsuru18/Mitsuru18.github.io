@@ -40,7 +40,7 @@
   ],
   "stage": "v98-derived tutorial rebuild",
   "project_id": "appgprj_6adb91a26984819196db899df69acba3",
-  "buildHash": "4436620b4e20e6071dc0f402be2c7890a4a82d96c43e11a185b003f64d8abfa9",
+  "buildHash": "06b09be2d7d8ab484a0ec28762121c969208babd53e9df60c20e23fa76a960d4",
   "files": [
     {
       "file": "accepted-motion.js",
@@ -794,8 +794,8 @@
     },
     {
       "file": "custom-assets/face/eye_droop.png",
-      "sha256": "75f36ba5bc0cc9fa0262699f626993283d23b1039f47d86d8cdd3c8e7d62a224",
-      "bytes": 381
+      "sha256": "6f527c01cd2bb9696780debcbfdf792bce409a36a2f7150c574b21dc943113c3",
+      "bytes": 526
     },
     {
       "file": "custom-assets/face/eye_line.png",
@@ -809,8 +809,8 @@
     },
     {
       "file": "custom-assets/face/eye_long.png",
-      "sha256": "1e2b014d7e62c51ef598c662719326ceaa6e1bc42bb1223759d9864e1be0416b",
-      "bytes": 353
+      "sha256": "be695b46431bf0fab927310f270d90786018f2a108f10ecd0dd3ba74071cce6f",
+      "bytes": 504
     },
     {
       "file": "custom-assets/face/eye_natural-iris.png",
@@ -819,8 +819,8 @@
     },
     {
       "file": "custom-assets/face/eye_natural.png",
-      "sha256": "50531a8a8de7dd4bd8261d9edb2b5834222896a487716a8e3ebfdc6c16c75888",
-      "bytes": 393
+      "sha256": "e7a41fbd19a7c804cceb06ba28d9ba180c9289fdfdb1aadeb424b1566d653b7b",
+      "bytes": 482
     },
     {
       "file": "custom-assets/face/eye_round-iris.png",
@@ -829,8 +829,8 @@
     },
     {
       "file": "custom-assets/face/eye_round.png",
-      "sha256": "ae2cf8c8f4e392174411edd36cb31c2a1a8cf7b12fea2cd99e7fabcea2e48d93",
-      "bytes": 353
+      "sha256": "57b5947436b278e9bdff4198d3eb4866665e5443adef309915d83fcac5fd0cb6",
+      "bytes": 461
     },
     {
       "file": "custom-assets/face/mouth_asymmetric-tank16.png",
