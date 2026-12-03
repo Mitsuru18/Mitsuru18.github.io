@@ -7,7 +7,7 @@ import {opponentAppearance} from './appearance.js';
 
 export const TUTORIAL_FIGHT2_ID='jp-tutorial-2';
 export const TUTORIAL_RIVAL_ID='jp-tutorial-3';
-export const TUTORIAL_STEPS=Object.freeze(['intro','fight1','fight2','allocate','fight3','style','rematch','skill','training','done']);
+export const TUTORIAL_STEPS=Object.freeze(['intro','create','fight1','fight2','allocate','fight3','style','rematch','skill','training','done']);
 
 export const freshTutorial=()=>({rule:1,step:'intro',bonusGranted:false,allocateBase:null,rivalFreeze:null,skillVisitedEquip:false});
 
@@ -173,6 +173,7 @@ const FIGHT_ACTIONS=['back','home','hub','opponent','prefight','fight','pause','
 const ABILITY_ACTIONS=['back','ability-plus','ability-minus','ability-confirm','ability-cancel','ability-back'];
 const GATES={
  intro:{view:'abilities',views:['abilities'],actions:ABILITY_ACTIONS},
+ create:{view:'create',views:['create'],actions:['back','create-tab','create-pick','create-confirm']},
  fight1:{view:'hub',views:FIGHT_VIEWS,actions:FIGHT_ACTIONS},
  fight2:{view:'hub',views:FIGHT_VIEWS,actions:FIGHT_ACTIONS},
  allocate:{view:'abilities',views:['home','fighter-settings','abilities','result','received'],actions:['fighter-settings','abilities','home',...ABILITY_ACTIONS,'result','received','received-page','result-next']},
@@ -192,6 +193,7 @@ export function tutorialGate(s){
 // action is unambiguous.
 export const TUTORIAL_GUIDES=Object.freeze({
  intro:'まずは強さの決め方を覚えよう。10ポイントを3つの能力に振り分けて、「この配分で確定」を押そう。',
+ create:'次に、自分の姿を決めよう。髪型や服装を選んで、「この姿で試合へ」を押そう。',
  fight1:'まずは試合だ。相手はもう選んである。「試合開始」を押して、戦いの流れを見てみよう。',
  fight2:'もう一勝しよう。相手に挑んで試合開始。勝てばレベルアップが見えてくる。',
  allocate:'レベルアップ！ 「パラメータ配分へ」を押し、増えた1ポイントを振って「この配分で確定」を押そう。',
@@ -209,6 +211,7 @@ export const tutorialGuideText=s=>tutorialActive(s)?TUTORIAL_GUIDES[s.tutorial.s
 // Returns null when the step has no specific primary for the view.
 const TUTORIAL_PRIMARY={
  intro:{abilities:['ability-plus','ability-minus','ability-confirm']},
+ create:{create:['create-pick','create-confirm']},
  fight1:{hub:['fight'],result:['result-next'],received:['result']},
  fight2:{hub:['fight'],result:['result-next'],received:['result']},
  allocate:{result:['result-next'],abilities:['ability-plus','ability-minus','ability-confirm'],received:['result']},
