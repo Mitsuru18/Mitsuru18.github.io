@@ -1,10 +1,14 @@
 import{alignSupportTransfer,recoveryTailIndex}from'./support-transfer.js';
 import{registerFloor}from'./floor-registration.js';
-// UNADOPTED lifecycle prototype. Source evidence is never edited here.
+// Axe lifecycle. CORE is the approved 25-frame 3D trace (rig39); source evidence is never edited here.
 import{CORE,TAIL}from'./data.js';import{paint}from'./body-parts.js';import{axeDirectKO}from'./direct-ko.js';
 export const DT=1001/30000,AXE_SOURCE_RATE=1.693354;
-export const AXE_SOURCE_TIMING=Object.freeze({windup:55*DT,active:2*DT,recovery:53*DT});
-export const AXE_TIMING=Object.freeze(Object.fromEntries(Object.entries(AXE_SOURCE_TIMING).map(([k,v])=>[k,v/AXE_SOURCE_RATE])));
+// Approved timing (rig39): the technique-definition phases the trace was
+// warped to (REPRODUCE 15-18). AXE_SOURCE_TIMING keeps its export shape; the
+// traced gameTime axis is the warped source timeline, so the two agree.
+export const AXE_TIMING=Object.freeze({windup:.64,active:.18,recovery:.64});
+export const AXE_SOURCE_TIMING=Object.freeze({windup:.64,active:.18,recovery:.64});
+export const AXE_TOTAL=1.46;
 const clone=structuredClone,clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*x*(10+x*(-15+6*x))},add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mix=(a,b,q)=>a.map((x,i)=>x+(b[i]-x)*q),len=a=>Math.hypot(...a);
 const shift=(j,dx,dy=0)=>Object.fromEntries(Object.entries(j).map(([k,p])=>[k,[p[0]+dx,p[1]+dy]]));
 function vector(a,b,q,L=null,hint=null){const aa=Math.atan2(a[1],a[0]),bb=Math.atan2(b[1],b[0]),raw=Math.atan2(Math.sin(bb-aa),Math.cos(bb-aa)),ref=hint?Math.atan2(Math.sin(Math.atan2(hint[1],hint[0])-aa),Math.cos(Math.atan2(hint[1],hint[0])-aa)):raw,delta=raw+2*Math.PI*Math.round((ref-raw)/(2*Math.PI)),angle=aa+delta*q,l=L??len(a)+(len(b)-len(a))*q;return[l*Math.cos(angle),l*Math.sin(angle)]}
@@ -12,7 +16,7 @@ export function blendRig(a,b,q,hint=null){q=clamp(q);if(q===0)return clone(a);if
 // Physical source R = rear/strike; names are not exchanged during handoffs.
 export function physicalCommon(j){const r={center:j.center,chest:j.chest,head:j.head};for(const[a,b]of[['strike','support'],['support','strike']])for(const k of['hip','knee','ankle','heel','toe'])r[a+'_'+k]=j[b+'_'+k];for(const[a,b]of[['near','far'],['far','near']])for(const k of['shoulder','elbow','wrist','hand'])r[a+'_'+k]=j[b+'_'+k];return r;}
 const REG=-CORE[0].joints.center[0]-2;
-export function corePose(elapsed){const sourceElapsed=elapsed*AXE_SOURCE_RATE,x=Math.max(0,sourceElapsed/DT);let a,b,q,idx;if(x<=73){idx=Math.floor(x);a=CORE[idx].joints;b=CORE[Math.min(73,idx+1)].joints;q=x-idx;}else{const y=recoveryTailIndex(Math.min(36,x-73)),n=Math.floor(y);a=TAIL[n];b=TAIL[Math.min(36,n+1)];q=y-n;idx=73;}const raw=shift(blendRig(a,b,q),REG),aligned=x>73?alignSupportTransfer(raw,recoveryTailIndex(Math.min(36,x-73)),Math.min(36,x-73)):{joints:raw,alignment:null};return{joints:aligned.joints,...(aligned.alignment?{recoveryAlignment:aligned.alignment}:{}),frameIndex:idx,sourceIndex:x<=73?430+idx:null,sourceElapsed:Math.min(sourceElapsed,73*DT),sourceRate:AXE_SOURCE_RATE,total:110*DT/AXE_SOURCE_RATE,stage:x<=73?'UNAPPROVED_C_CORE':'SYNTHETIC_NON_ATTACK_RETURN'};}
+export function corePose(elapsed){const t=Math.max(0,Math.min(AXE_TOTAL,elapsed));let idx=0;while(idx<CORE.length-2&&CORE[idx+1].gameTime<=t)idx++;const a=CORE[idx],b=CORE[Math.min(CORE.length-1,idx+1)],span=(b.gameTime-a.gameTime)||1,q=Math.max(0,Math.min(1,(t-a.gameTime)/span));const joints=shift(blendRig(a.joints,b.joints,q),REG);return{joints,frameIndex:idx,sourceIndex:a.sourceIndex,sourceElapsed:a.videoTime+(b.videoTime-a.videoTime)*q-CORE[0].videoTime,sourceRate:AXE_SOURCE_RATE,total:AXE_TOTAL,stage:'APPROVED_3D_CORE'};}
 // R32B typed, candidate-only receive registration. A snapshot without this
 // marker keeps the historical path. The allowance is measured on the actual
 // registered display pose at capture, not inferred from an older save.

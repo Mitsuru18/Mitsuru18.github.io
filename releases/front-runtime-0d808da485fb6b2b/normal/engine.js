@@ -571,6 +571,13 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   if(t.id==='pushkick')advanceSolePush(b,f,enemy,act,delta);
   // Queue only original native times; no receiver is frozen before its turn.
   if(threeCombat(t.id)&&!act.hit&&nativeStart&&act.elapsed<t.windup+active+t.recovery){const lo=Math.max(previous,t.windup),hi=Math.min(act.elapsed,t.windup+active);if(hi>lo){const times=[lo,...threeResolutionSamples(t.id,lo,hi).filter(q=>q>lo&&q<hi),hi];nativeQueue.push({index:i,act,previous,saved:act.elapsed,times});}}
+  // Axe only (approved trace, rig39 follow-up): the heel crosses the
+  // receiver's face band in late windup (measured elapsed .41-.63), before
+  // the defined active window opens, so the strike is resolved on the same
+  // contour geometry at those times and the hit lands when the heel
+  // actually reaches the head. Samples cover the last .24s of windup plus
+  // this step's own elapsed; technique timing and damage are unchanged.
+  if(t.id==='axekick'&&f.axePrototype&&!act.hit&&previous<t.windup&&act.elapsed>t.windup-.24){const savedElapsed=act.elapsed,samples=[-.22,-.18,-.14,-.10,-.06,-.02].map(o=>t.windup+o).filter(x=>x>=previous&&x<=act.elapsed);if(act.elapsed<t.windup&&!samples.includes(act.elapsed))samples.push(act.elapsed);for(const sample of samples){act.elapsed=sample;act.phase='active';act.phaseProgress=0;updateStrikeLimit(b,f,enemy,t,act);if(strikeResolutionReady(b,f,enemy,t)){act.hit=true;resolveAttack(b,f,enemy,t);break;}}act.elapsed=savedElapsed;}
   // Swept evaluation for an active window shorter than the CPU microstep.
   // This bounds work without clamping the ability or its linear rate.
   if(isStrike(t)&&!backfist(t.id)&&!act.hit&&previous<t.windup&&act.elapsed>=t.windup+active){const elapsed=act.elapsed;for(const q of ACTIVE_SWEEP_FRACTIONS){act.elapsed=t.windup+active*q;if(isFourTrace(t.id))advanceTraceRoot(b,i,previous);act.phase='active';act.phaseProgress=q;updateStrikeLimit(b,f,enemy,t,act);if(strikeResolutionReady(b,f,enemy,t)){act.hit=true;resolveAttack(b,f,enemy,t);break;}}if(!act.hit&&!nativeQueue.some(q=>q.act===act)){act.hit=true;if(act.r3ReceiverPending)recordR3PunchMiss(b,f,enemy,t);else if(t.id==='frontkickLegacy')recordFrontkickMiss(b,f,enemy,t);else if(acceptedMove(t.id))recordAcceptedMiss(b,f,enemy,t);}act.elapsed=elapsed;if(isFourTrace(t.id))advanceTraceRoot(b,i,previous);}
