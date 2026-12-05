@@ -302,6 +302,14 @@ function strikeResolutionReady(b,f,enemy,t){const incoming=sweepIncomingStrike(f
  return acceptedContact(f,enemy,b.time,b).reaches||fourTraceEvasion(b,f,enemy,t)||chinEvasionReady(b,f,enemy,t);
 }
 export const FORWARD_JUMP_APPROACH=190; // Middle of the unchanged native static-contact window170..220; AI spacing only, not range.
+// Jab only (approved trace, rig40 follow-up): the traced jab's fist reaches
+// at launch gaps 60..110 (battle-faithful root-extracted fixture), while the
+// technique definition range is 156 and the AI planned to launch at 161,
+// where the traced fist physically cannot reach. The launch plan is capped
+// at the traced ceiling and the approach steering uses the usual solid-
+// contact inset inside it. Technique definition, damage and the approved
+// joint data are unchanged; no other technique's planning is touched.
+export const JAB_TRACED_LAUNCH_RANGE=110,JAB_TRACED_APPROACH=98;
 function splitJumpEntry(f,time){return f.traceRestRig||f.techniques.some(acceptedIdleMove)||ownsAxe(f)?contactBodyJoints({...f,action:null},time):jumpNativeNeutral(f,time);}
 export function jumpHybridPlan(b,index,entryCapture=null){const f=b.fighters[index],capture=entryCapture&&entryCapture.x===f.x&&entryCapture.time===b.time&&entryCapture.walkTime===f.walkTime&&entryCapture.facing===f.facing?entryCapture:null;return planJumpHybrid(b,index,{entry:capture?()=>capture.rig:splitJumpEntry,prepareEntry:prepareWalkSupportedEntry,adaptRoot:true,intentForecast:true,observedPlanTarget:d=>{const t=INDEX[d.plan],s=STRATEGIES[d.strategy];if(!t||!['balanced','outside'].includes(d.strategy)||solidContactMove(t.id)||worldStrike(t.id)||!isStrike(t)||t.cost>d.stamina-STAMINA_RULES.attackReserve)return null;return{target:curriculumDistance(d,Math.max(40,Math.min(s.distance,t.range-d.approachMargin))),attackSpacing:t.range-d.attackMargin,plan:t.id};},moveRate:movementRate,worldStrike,oldRange:INDEX.jumpkick.range-f.attackMargin,commonIdle:()=>false,rate:motionRate,parts:motionMicrostepParts,sweep:motionResolutionSweepSamples,receiverSeconds:observedReceiverSeconds,walk:predictObservedWalk,head:jumpReceivingHead,technique:id=>INDEX[id]});}
 function startAction(b,f,tech,entryCapture=null){
@@ -625,7 +633,7 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   if(axePlan?.supported)f.axeApproach={distance:axePlan.approachDesired,facing:f.facing};
   else if(planned?.id!=='axekick'||f.axeApproach?.facing!==f.facing)delete f.axeApproach;
   const axeWalkDesired=f.axeApproach?.distance,holdForClosingCross=axePlan?.observedClosingWalk&&!axePlan.ready&&dist<=axeWalkDesired+7;
-  let desired=Number.isFinite(axeWalkDesired)?(holdForClosingCross?dist:axeWalkDesired):planned?.id==='forwardjumpkick'?(jumpHybridPlan(b,i).allowed?dist:FORWARD_JUMP_APPROACH):planned?.id==='horizontalelbow'?elbowApproachPlan(f,enemy,b.time).desired:frontInterceptState(b,f,planned)?.ready?dist:f.openingSpacing?.approach??curriculumDistance(f,pressureReady?dist:solidContactMove(planned?.id)?planned.range-(planned.id==='frontkick'?20:12):planned?Math.max(40,Math.min(s.distance,planned.range-f.approachMargin)):s.distance+25);
+  let desired=Number.isFinite(axeWalkDesired)?(holdForClosingCross?dist:axeWalkDesired):planned?.id==='forwardjumpkick'?(jumpHybridPlan(b,i).allowed?dist:FORWARD_JUMP_APPROACH):planned?.id==='horizontalelbow'?elbowApproachPlan(f,enemy,b.time).desired:frontInterceptState(b,f,planned)?.ready?dist:f.openingSpacing?.approach??curriculumDistance(f,pressureReady?dist:solidContactMove(planned?.id)?(planned.id==='jab'?JAB_TRACED_APPROACH:planned.range-(planned.id==='frontkick'?20:12)):planned?Math.max(40,Math.min(s.distance,planned.range-f.approachMargin)):s.distance+25);
   // Behavior correction only: keep a currently legal selected traced strike
   // from being disabled forever by voluntary retreat toward its ideal spacing.
   // Reuse the existing affordable/current-range eligibility. Existing geometry
@@ -680,7 +688,7 @@ export function staminaStatus(f){const moves=(f.techniques||[]).map(id=>INDEX[id
 
 
 function frontInterceptState(b,f,t){if(t?.id!=='frontkick'||!isFourTrace(t.id)||f.openingSpacing)return null;const enemy=b.fighters[1-b.fighters.indexOf(f)],face=f.x<enemy.x?1:-1,closing=Math.max(0,-face*(b.spaceVelocity?.[1-b.fighters.indexOf(f)]||0)),seconds=(Math.max(0,f.cooldown)+t.windup+.01)/motionRate(f),gap=Math.abs(f.x-enemy.x),futureGap=gap-closing*seconds;const proof=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT,{force:true});return{ready:!!proof.feasible&&!proof.pending,closing,seconds,gap,futureGap,observedOnly:true,proofReason:proof.reason};}
-function frontPlannedRange(b,f,t,entryCapture=null){const normal=t.range-f.attackMargin;if(t.id==='axekick'&&f.axePrototype){const q=axeLaunchPlan(b,f);return q.supported?q.max:normal;}if(t.id==='forwardjumpkick'){const q=jumpHybridPlan(b,b.fighters.indexOf(f),entryCapture);if(q.allowed)return Math.max(normal,q.gap);}const q=frontInterceptState(b,f,t);return q?.ready?Math.max(normal,q.gap):normal;}
+function frontPlannedRange(b,f,t,entryCapture=null){const normal=t.range-f.attackMargin;if(t.id==='axekick'&&f.axePrototype){const q=axeLaunchPlan(b,f);return q.supported?q.max:normal;}if(t.id==='jab')return Math.min(normal,JAB_TRACED_LAUNCH_RANGE);if(t.id==='forwardjumpkick'){const q=jumpHybridPlan(b,b.fighters.indexOf(f),entryCapture);if(q.allowed)return Math.max(normal,q.gap);}const q=frontInterceptState(b,f,t);return q?.ready?Math.max(normal,q.gap):normal;}
 
 // Prediction only: advance clocks of the already observed ongoing walk.
 // No future choice, action, root motion, RNG, cost or damage is simulated.
