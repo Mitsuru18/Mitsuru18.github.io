@@ -375,6 +375,69 @@
           "height": 32
         }
       }
+    },
+    {
+      "id": "mouth_v19_frown",
+      "label": "への字",
+      "description": "承認版 A。口角を下げる。",
+      "patches": {
+        "tank16": {
+          "file": "mouth_v19_frown-tank16.png",
+          "x": 470,
+          "y": 297,
+          "width": 60,
+          "height": 32
+        },
+        "wrap19": {
+          "file": "mouth_v19_frown-wrap19.png",
+          "x": 470,
+          "y": 297,
+          "width": 60,
+          "height": 32
+        }
+      }
+    },
+    {
+      "id": "mouth_v19_crooked",
+      "label": "片側を上げる",
+      "description": "承認版 B。承認版固有の非対称線。既存IDは保持。",
+      "patches": {
+        "tank16": {
+          "file": "mouth_v19_crooked-tank16.png",
+          "x": 470,
+          "y": 297,
+          "width": 60,
+          "height": 32
+        },
+        "wrap19": {
+          "file": "mouth_v19_crooked-wrap19.png",
+          "x": 470,
+          "y": 297,
+          "width": 60,
+          "height": 32
+        }
+      }
+    },
+    {
+      "id": "mouth_v19_grit",
+      "label": "食いしばる",
+      "description": "承認版 C。白い歯に黒い横線1本。",
+      "patches": {
+        "tank16": {
+          "file": "mouth_v19_grit-tank16.png",
+          "x": 470,
+          "y": 297,
+          "width": 60,
+          "height": 32
+        },
+        "wrap19": {
+          "file": "mouth_v19_grit-wrap19.png",
+          "x": 470,
+          "y": 297,
+          "width": 60,
+          "height": 32
+        }
+      }
     }
   ],
   "retiredMouths": [
@@ -1238,5 +1301,3621 @@
         "bodyTransform": "identity"
       }
     }
-  ]
+  ],
+  "beards": [
+    {
+      "id": "beard_v19_01",
+      "label": "ヒゲ01",
+      "description": "承認版 v19 のヒゲ01。6髪色。",
+      "patches": {
+        "tank16": {
+          "file": "beard_v19_01-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "colors": {
+        "original": {
+          "tank16": {
+            "file": "beard_v19_01-tank16-original.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          },
+          "wrap19": {
+            "file": "beard_v19_01-wrap19-original.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          }
+        },
+        "brown": {
+          "tank16": {
+            "file": "beard_v19_01-tank16-brown.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          },
+          "wrap19": {
+            "file": "beard_v19_01-wrap19-brown.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          }
+        },
+        "chestnut": {
+          "tank16": {
+            "file": "beard_v19_01-tank16-chestnut.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          },
+          "wrap19": {
+            "file": "beard_v19_01-wrap19-chestnut.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          }
+        },
+        "blond": {
+          "tank16": {
+            "file": "beard_v19_01-tank16-blond.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          },
+          "wrap19": {
+            "file": "beard_v19_01-wrap19-blond.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          }
+        },
+        "silver": {
+          "tank16": {
+            "file": "beard_v19_01-tank16-silver.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          },
+          "wrap19": {
+            "file": "beard_v19_01-wrap19-silver.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          }
+        },
+        "blueblack": {
+          "tank16": {
+            "file": "beard_v19_01-tank16-blueblack.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          },
+          "wrap19": {
+            "file": "beard_v19_01-wrap19-blueblack.png",
+            "x": 397,
+            "y": 286,
+            "width": 137,
+            "height": 70
+          }
+        }
+      }
+    },
+    {
+      "id": "beard_v19_02",
+      "label": "ヒゲ02",
+      "description": "承認版 v19 のヒゲ02。6髪色。",
+      "patches": {
+        "tank16": {
+          "file": "beard_v19_02-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "colors": {
+        "original": {
+          "tank16": {
+            "file": "beard_v19_02-tank16-original.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_02-wrap19-original.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          }
+        },
+        "brown": {
+          "tank16": {
+            "file": "beard_v19_02-tank16-brown.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_02-wrap19-brown.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          }
+        },
+        "chestnut": {
+          "tank16": {
+            "file": "beard_v19_02-tank16-chestnut.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_02-wrap19-chestnut.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          }
+        },
+        "blond": {
+          "tank16": {
+            "file": "beard_v19_02-tank16-blond.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_02-wrap19-blond.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          }
+        },
+        "silver": {
+          "tank16": {
+            "file": "beard_v19_02-tank16-silver.png",
+            "x": 391,
+            "y": 286,
+            "width": 145,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_02-wrap19-silver.png",
+            "x": 391,
+            "y": 286,
+            "width": 145,
+            "height": 73
+          }
+        },
+        "blueblack": {
+          "tank16": {
+            "file": "beard_v19_02-tank16-blueblack.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_02-wrap19-blueblack.png",
+            "x": 392,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          }
+        }
+      }
+    },
+    {
+      "id": "beard_v19_03",
+      "label": "ヒゲ03",
+      "description": "承認版 v19 のヒゲ03。6髪色。",
+      "patches": {
+        "tank16": {
+          "file": "beard_v19_03-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "colors": {
+        "original": {
+          "tank16": {
+            "file": "beard_v19_03-tank16-original.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_03-wrap19-original.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          }
+        },
+        "brown": {
+          "tank16": {
+            "file": "beard_v19_03-tank16-brown.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_03-wrap19-brown.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          }
+        },
+        "chestnut": {
+          "tank16": {
+            "file": "beard_v19_03-tank16-chestnut.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_03-wrap19-chestnut.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          }
+        },
+        "blond": {
+          "tank16": {
+            "file": "beard_v19_03-tank16-blond.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_03-wrap19-blond.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          }
+        },
+        "silver": {
+          "tank16": {
+            "file": "beard_v19_03-tank16-silver.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_03-wrap19-silver.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          }
+        },
+        "blueblack": {
+          "tank16": {
+            "file": "beard_v19_03-tank16-blueblack.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_03-wrap19-blueblack.png",
+            "x": 397,
+            "y": 286,
+            "width": 139,
+            "height": 73
+          }
+        }
+      }
+    },
+    {
+      "id": "beard_v19_04",
+      "label": "ヒゲ04",
+      "description": "承認版 v19 のヒゲ04。6髪色。",
+      "patches": {
+        "tank16": {
+          "file": "beard_v19_04-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "colors": {
+        "original": {
+          "tank16": {
+            "file": "beard_v19_04-tank16-original.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_04-wrap19-original.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          }
+        },
+        "brown": {
+          "tank16": {
+            "file": "beard_v19_04-tank16-brown.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_04-wrap19-brown.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          }
+        },
+        "chestnut": {
+          "tank16": {
+            "file": "beard_v19_04-tank16-chestnut.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_04-wrap19-chestnut.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          }
+        },
+        "blond": {
+          "tank16": {
+            "file": "beard_v19_04-tank16-blond.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_04-wrap19-blond.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          }
+        },
+        "silver": {
+          "tank16": {
+            "file": "beard_v19_04-tank16-silver.png",
+            "x": 391,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_04-wrap19-silver.png",
+            "x": 391,
+            "y": 286,
+            "width": 144,
+            "height": 73
+          }
+        },
+        "blueblack": {
+          "tank16": {
+            "file": "beard_v19_04-tank16-blueblack.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          },
+          "wrap19": {
+            "file": "beard_v19_04-wrap19-blueblack.png",
+            "x": 392,
+            "y": 286,
+            "width": 143,
+            "height": 73
+          }
+        }
+      }
+    }
+  ],
+  "combinationOverrides": {
+    "beard_v19_01:mouth_original": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_original-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_original-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_original-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_original-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_original-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_original-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_original-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_original-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_original-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_original-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_original-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_original-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      }
+    },
+    "beard_v19_01:mouth_firm": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_firm-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_firm-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_firm-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_firm-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_firm-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_firm-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_firm-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_firm-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_firm-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_firm-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_firm-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_firm-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      }
+    },
+    "beard_v19_01:mouth_roar": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_roar-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_roar-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_roar-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_roar-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_roar-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_roar-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_roar-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_roar-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_roar-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_roar-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_roar-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_roar-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      }
+    },
+    "beard_v19_01:mouth_asymmetric": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_asymmetric-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_asymmetric-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_asymmetric-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_asymmetric-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_asymmetric-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_asymmetric-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_asymmetric-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_asymmetric-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_asymmetric-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_asymmetric-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_asymmetric-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_asymmetric-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      }
+    },
+    "beard_v19_01:mouth_parted": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_parted-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_parted-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_parted-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_parted-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_parted-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_parted-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_parted-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_parted-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_parted-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_parted-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_parted-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_parted-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      }
+    },
+    "beard_v19_01:mouth_v19_frown": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_frown-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_frown-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_frown-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_frown-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_frown-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_frown-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_frown-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_frown-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_frown-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_frown-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_frown-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_frown-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      }
+    },
+    "beard_v19_01:mouth_v19_crooked": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_crooked-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_crooked-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_crooked-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_crooked-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_crooked-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_crooked-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_crooked-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_crooked-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_crooked-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_crooked-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_crooked-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_crooked-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      }
+    },
+    "beard_v19_01:mouth_v19_grit": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_grit-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_grit-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_grit-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_grit-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_grit-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_grit-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_grit-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_grit-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_grit-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_grit-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_01__mouth_v19_grit-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        },
+        "wrap19": {
+          "file": "beard_v19_01__mouth_v19_grit-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 137,
+          "height": 70
+        }
+      }
+    },
+    "beard_v19_02:mouth_original": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_original-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_original-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_original-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_original-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_original-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_original-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_original-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_original-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_original-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_original-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_original-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_original-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_02:mouth_firm": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_firm-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_firm-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_firm-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_firm-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_firm-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_firm-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_firm-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_firm-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_firm-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_firm-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_firm-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_firm-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_02:mouth_roar": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_roar-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_roar-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_roar-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_roar-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_roar-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_roar-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_roar-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_roar-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_roar-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_roar-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_roar-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_roar-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_02:mouth_asymmetric": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_asymmetric-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_asymmetric-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_asymmetric-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_asymmetric-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_asymmetric-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_asymmetric-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_asymmetric-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_asymmetric-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_asymmetric-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_asymmetric-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_asymmetric-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_asymmetric-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_02:mouth_parted": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_parted-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_parted-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_parted-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_parted-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_parted-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_parted-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_parted-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_parted-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_parted-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_parted-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_parted-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_parted-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_02:mouth_v19_frown": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_frown-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_frown-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_frown-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_frown-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_frown-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_frown-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_frown-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_frown-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_frown-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_frown-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_frown-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_frown-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_02:mouth_v19_crooked": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_crooked-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_crooked-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_crooked-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_crooked-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_crooked-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_crooked-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_crooked-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_crooked-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_crooked-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_crooked-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_crooked-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_crooked-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_02:mouth_v19_grit": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_grit-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_grit-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_grit-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_grit-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_grit-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_grit-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_grit-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_grit-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_grit-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_grit-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 145,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_02__mouth_v19_grit-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_02__mouth_v19_grit-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_03:mouth_original": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_original-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_original-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_original-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_original-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_original-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_original-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_original-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_original-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_original-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_original-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_original-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_original-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_03:mouth_firm": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_firm-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_firm-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_firm-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_firm-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_firm-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_firm-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_firm-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_firm-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_firm-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_firm-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_firm-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_firm-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_03:mouth_roar": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_roar-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_roar-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_roar-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_roar-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_roar-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_roar-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_roar-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_roar-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_roar-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_roar-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_roar-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_roar-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_03:mouth_asymmetric": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_asymmetric-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_asymmetric-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_asymmetric-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_asymmetric-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_asymmetric-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_asymmetric-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_asymmetric-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_asymmetric-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_asymmetric-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_asymmetric-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_asymmetric-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_asymmetric-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_03:mouth_parted": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_parted-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_parted-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_parted-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_parted-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_parted-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_parted-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_parted-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_parted-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_parted-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_parted-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_parted-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_parted-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_03:mouth_v19_frown": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_frown-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_frown-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_frown-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_frown-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_frown-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_frown-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_frown-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_frown-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_frown-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_frown-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_frown-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_frown-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_03:mouth_v19_crooked": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_crooked-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_crooked-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_crooked-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_crooked-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_crooked-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_crooked-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_crooked-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_crooked-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_crooked-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_crooked-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_crooked-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_crooked-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_03:mouth_v19_grit": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_grit-tank16-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_grit-wrap19-original.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_grit-tank16-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_grit-wrap19-brown.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_grit-tank16-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_grit-wrap19-chestnut.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_grit-tank16-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_grit-wrap19-blond.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_grit-tank16-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_grit-wrap19-silver.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_03__mouth_v19_grit-tank16-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_03__mouth_v19_grit-wrap19-blueblack.png",
+          "x": 397,
+          "y": 286,
+          "width": 139,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_04:mouth_original": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_original-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_original-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_original-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_original-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_original-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_original-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_original-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_original-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_original-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_original-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_original-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_original-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_04:mouth_firm": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_firm-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_firm-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_firm-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_firm-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_firm-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_firm-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_firm-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_firm-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_firm-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_firm-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_firm-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_firm-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_04:mouth_roar": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_roar-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_roar-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_roar-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_roar-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_roar-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_roar-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_roar-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_roar-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_roar-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_roar-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_roar-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_roar-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_04:mouth_asymmetric": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_asymmetric-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_asymmetric-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_asymmetric-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_asymmetric-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_asymmetric-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_asymmetric-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_asymmetric-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_asymmetric-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_asymmetric-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_asymmetric-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_asymmetric-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_asymmetric-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_04:mouth_parted": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_parted-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_parted-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_parted-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_parted-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_parted-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_parted-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_parted-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_parted-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_parted-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_parted-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_parted-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_parted-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_04:mouth_v19_frown": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_frown-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_frown-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_frown-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_frown-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_frown-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_frown-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_frown-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_frown-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_frown-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_frown-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_frown-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_frown-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_04:mouth_v19_crooked": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_crooked-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_crooked-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_crooked-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_crooked-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_crooked-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_crooked-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_crooked-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_crooked-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_crooked-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_crooked-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_crooked-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_crooked-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      }
+    },
+    "beard_v19_04:mouth_v19_grit": {
+      "original": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_grit-tank16-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_grit-wrap19-original.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "brown": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_grit-tank16-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_grit-wrap19-brown.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "chestnut": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_grit-tank16-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_grit-wrap19-chestnut.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "blond": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_grit-tank16-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_grit-wrap19-blond.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      },
+      "silver": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_grit-tank16-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_grit-wrap19-silver.png",
+          "x": 391,
+          "y": 286,
+          "width": 144,
+          "height": 73
+        }
+      },
+      "blueblack": {
+        "tank16": {
+          "file": "beard_v19_04__mouth_v19_grit-tank16-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        },
+        "wrap19": {
+          "file": "beard_v19_04__mouth_v19_grit-wrap19-blueblack.png",
+          "x": 392,
+          "y": 286,
+          "width": 143,
+          "height": 73
+        }
+      }
+    }
+  }
 }
