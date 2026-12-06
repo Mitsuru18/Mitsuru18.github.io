@@ -127,5 +127,5 @@ async function launchPinnedRuntime({expected,entry,catalogURL,catalogSHA256,pane
   return {started:false,mode,importRequested,failedStage:panel.dataset.failedStage};
  }
 }
-(async()=>{const expected="front-runtime-v19check",entry="/wfj-check-v19/releases/front-runtime-v19check/normal/mobile-app.js";const panel=document.createElement('p');panel.id='release-status';panel.setAttribute('role','status');panel.textContent='記録を変更せず、更新一式を確認しています。';document.body.prepend(panel);await launchPinnedRuntime({expected,entry,catalogURL:'/wfj-check-v19/releases/'+expected+'/startup-graph.json',catalogSHA256:"40892d408e2867578661bf81e11ffcf73fa934beaa7a82f8e08bee6dab1ffe63",panel,workerBudgetMs:entry.endsWith('/normal/home-app.js')?1500:8000});})();
+(async()=>{const expected="front-runtime-v19check",entry="/wfj-check-v19/releases/front-runtime-v19check/normal/mobile-app.js";const panel=document.createElement('p');panel.id='release-status';panel.setAttribute('role','status');panel.textContent='記録を変更せず、更新一式を確認しています。';document.body.prepend(panel);await launchPinnedRuntime({expected,entry,catalogURL:'/wfj-check-v19/releases/'+expected+'/startup-graph.json',catalogSHA256:"401b199b090fdb9249efd3ea547be6a391d29bcefff279b3745868c49a8b5a83",panel,workerBudgetMs:entry.endsWith('/normal/home-app.js')?1500:8000});})();
 </script></body></html>

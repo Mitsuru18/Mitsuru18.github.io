@@ -1,6 +1,14 @@
 import {readGuardedMain} from './main-save-guard.js';
 import {SAVE_PROFILE} from './save-profile.js';
 import {HOME_COUNTRIES} from './home-runtime-data.js';
+// Zoom guard (rig43, user report 2026-12-06: accidental zooms during play).
+// Closes the zoom routes that can be closed without touching taps or
+// in-app scrolling: the viewport is pinned at boot (effective on
+// Android/PC; iOS Safari ignores user-scalable=no, so pinch zoom there
+// cannot be fully blocked), touch-action:manipulation removes double-tap
+// zoom while keeping pan/scroll, overscroll-behavior stops
+// pull-to-refresh and scroll chaining, and gesturestart is suppressed.
+(()=>{try{const vp=document.querySelector('meta[name="viewport"]');if(vp)vp.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';const st=document.createElement('style');st.textContent='html,body{touch-action:manipulation;overscroll-behavior:none}';(document.head||document.documentElement).appendChild(st);document.addEventListener('gesturestart',e=>e.preventDefault());}catch{}})();
 const homeArt=globalThis.__wfjPinnedAssets?.urls?.['/wfj-check-v19/assets/street-fight-dusk.webp']??'/wfj-check-v19/assets/street-fight-dusk.webp';const app=document.querySelector('#app');let navigating=false,blocked=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const query=SAVE_PROFILE.qa?'wfj-qa=v18&scenario='+encodeURIComponent(SAVE_PROFILE.scenario)+'&':'';
