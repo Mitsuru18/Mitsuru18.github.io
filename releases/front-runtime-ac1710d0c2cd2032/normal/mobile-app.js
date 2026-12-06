@@ -22,6 +22,14 @@ import {motionRate,STRATEGIES,TECHNIQUES,TARGET_REGIONS,availableIn2D,approved2D
 import {COUNTRIES,COURSE_COUNT,courseCount,totalCourseCount,dojoUnlocked,countryComplete,travelEligibility,newGame,loadSave,saveGame,opponents,baseOpponents,hasWon,journeyRank,RANKS,player,prepareFight,settleFight,nextDojoRewards,travel,equipSkill,unequipSkill,acknowledgeDemo} from './main-runtime-progression.js';
 import {drawArena,resultPresentationDuration,drawUIPortrait,breathingEligible} from './ui-renderer.js';
 import {createSkillDemoFrame,DEMO_DURATION,skillDemoDuration} from './runtime-demo.js';
+// Zoom guard (rig43, user report 2026-12-06: accidental zooms during play).
+// Closes the zoom routes that can be closed without touching taps or
+// in-app scrolling: the viewport is pinned at boot (effective on
+// Android/PC; iOS Safari ignores user-scalable=no, so pinch zoom there
+// cannot be fully blocked), touch-action:manipulation removes double-tap
+// zoom while keeping pan/scroll, overscroll-behavior stops
+// pull-to-refresh and scroll chaining, and gesturestart is suppressed.
+(()=>{try{const vp=document.querySelector('meta[name="viewport"]');if(vp)vp.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';const st=document.createElement('style');st.textContent='html,body{touch-action:manipulation;overscroll-behavior:none}';(document.head||document.documentElement).appendChild(st);document.addEventListener('gesturestart',e=>e.preventDefault());}catch{}})();
 function tournamentSource(){
  // In-page cups (rig22): once the main save holds cup activity, the event
  // system reads entries and the active run from the main save itself. The
