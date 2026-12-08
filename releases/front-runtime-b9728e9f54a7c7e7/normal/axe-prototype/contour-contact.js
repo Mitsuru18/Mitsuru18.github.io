@@ -5,6 +5,7 @@ import{axeReceiverHeadDescriptor,axePrototypePose}from'./../renderer.js';
 import{traceDisplayRoot}from'./../four-trace-ko.js';
 import{contactBodyJoints}from'./../engine.js';
 import{punchTouchesSurface}from'./../body-uppercut-contact.js';
+const clone=(source)=>{const memo=new Map();const walk=(v)=>{if(v===null||typeof v!=="object")return v;if(memo.has(v))return memo.get(v);if(Array.isArray(v)){const out=new Array(v.length);memo.set(v,out);for(const k of Object.keys(v))out[k]=walk(v[k]);return out;}const proto=Object.getPrototypeOf(v);if(proto!==Object.prototype&&proto!==null)return structuredClone(v);const out={};memo.set(v,out);for(const k of Object.keys(v))out[k]=walk(v[k]);return out;};return walk(source);};
 const P={skin:'#c8916e',light:'#e8b18a',shade:'#996448',cloth:'#23565c',bright:'#43828a',wrap:'#eee6d3',hair:'#292a2c'};
 // Cached values depend only on the immutable sampled joints, tolerance and
 // facing. Receiver contours and world-time/root tests still run unchanged.
@@ -39,10 +40,10 @@ function uncachedContour(att,def,time=0,{tolerance=1e-4,battle=null,diagnostics=
 
 let cache=new WeakMap(),profile={calls:0,hits:0,misses:0,keyMs:0,cloneMs:0,poseAndFootPaintMs:0,footClipMs:0,headPaintMs:0,intersectionsMs:0,totalMs:0};
 export function resetContourProfile(clearCache=true){profile=Object.fromEntries(Object.keys(profile).map(k=>[k,0]));if(clearCache)cache=new WeakMap();}
-export function contourProfile(){return structuredClone(profile);}
+export function contourProfile(){return clone(profile);}
 export function contourAxeDiagnostic(att,def,time=0,options={}){const start=performance.now();profile.calls++;const{battle=null,tolerance=1e-4,cacheEnabled=true,diagnostics=true}=options;let key=null;
- if(cacheEnabled){const t=performance.now();key=JSON.stringify([att,def,time,tolerance,diagnostics,battle?.tick,battle?.done,battle?.events,battle?.fighters?.indexOf(att),battle?.fighters?.indexOf(def)]);profile.keyMs+=performance.now()-t;const old=cache.get(att)?.get(def);if(old?.key===key){profile.hits++;const t=performance.now(),result=structuredClone(old.result);profile.cloneMs+=performance.now()-t;profile.totalMs+=performance.now()-start;return result;}}
- profile.misses++;const result=uncachedContour(att,def,time,options);if(cacheEnabled){let pair=cache.get(att);if(!pair){pair=new WeakMap;cache.set(att,pair)}const t=performance.now();pair.set(def,{key,result:structuredClone(result)});profile.cloneMs+=performance.now()-t;}profile.totalMs+=performance.now()-start;return result;
+ if(cacheEnabled){const t=performance.now();key=JSON.stringify([att,def,time,tolerance,diagnostics,battle?.tick,battle?.done,battle?.events,battle?.fighters?.indexOf(att),battle?.fighters?.indexOf(def)]);profile.keyMs+=performance.now()-t;const old=cache.get(att)?.get(def);if(old?.key===key){profile.hits++;const t=performance.now(),result=clone(old.result);profile.cloneMs+=performance.now()-t;profile.totalMs+=performance.now()-start;return result;}}
+ profile.misses++;const result=uncachedContour(att,def,time,options);if(cacheEnabled){let pair=cache.get(att);if(!pair){pair=new WeakMap;cache.set(att,pair)}const t=performance.now();pair.set(def,{key,result:clone(result)});profile.cloneMs+=performance.now()-t;}profile.totalMs+=performance.now()-start;return result;
 }
 
 export function contourAxePredicate(att,def,time=0,options={}){return contourAxeDiagnostic(att,def,time,{...options,diagnostics:false});}

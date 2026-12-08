@@ -11,7 +11,7 @@ import{motionRate,movementRate,predictObservedWalk,STRATEGIES,STAMINA_RULES,TECH
 const cache=new WeakMap(),SCALE=.41;
 // Same world-unit arrival width as existing ordinary walk steering.
 const ARRIVAL=7;
-const bounds=ps=>{const p=ps.flat();return[Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1]))]};
+const bounds=ps=>{let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const poly of ps)for(const q of poly){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1]);}return[a,b,c,d];};
 export function axeLaunchPlan(b,f){
  const index=b.fighters.indexOf(f),enemy=b.fighters[1-index];
  if(index<0||!enemy||f.action||f.hp<=0||enemy.hp<=0||b.done)return{supported:false,ready:false,reason:'not a live available actor'};

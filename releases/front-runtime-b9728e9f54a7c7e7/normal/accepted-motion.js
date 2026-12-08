@@ -19,14 +19,14 @@ export const GAME_JOIN=Object.freeze({prefix:.22,suffix:.30});
 export const acceptedMove=id=>typeof id==='string'&&(backfist(id)||jumpKick(id)||isFourTrace(id)||threeCombat(id)||Object.hasOwn(APPROVED_2D,id)||worldStrike(id)||bodyUppercut(id)||chinUppercut(id));
 export const acceptedIdleMove=id=>acceptedMove(id)&&id!=='jumpkick101'&&!['jab','frontkick','lowkick'].includes(id);
 export const translated=(j,dx)=>Object.fromEntries(Object.entries(j).map(([n,p])=>[n,[p[0]+dx,p[1]]]));
-export const commonStance=()=>fromParams(params(receiverPose()));
+let stanceMaster=null;export const commonStance=()=>{if(!stanceMaster)stanceMaster=fromParams(params(receiverPose()));const out={};for(const k of Object.keys(stanceMaster)){const v=stanceMaster[k];out[k]=[v[0],v[1]];}return out;};
 const ease=q=>{q=clamp(q);return q*q*q*(10+q*(-15+6*q))};
 // Foot normals are signed offsets, NOT discrete IK branch selectors. Interpolate
 // that local offset continuously during the off-core pivot; never switch it at
 // the boundary. The approved core uses the untouched original reconstruction.
 function join(a,b,q,anchor){
  if(q<=1e-12)return a;if(q>=1-1e-12)return b;
- const p=blendParams(params(a),params(b),ease(q)),pa=params(a),pb=params(b);
+ const pa=params(a),pb=params(b),p=blendParams(pa,pb,ease(q));
  p.sn=pa.sn+(pb.sn-pa.sn)*ease(q);p.kn=pa.kn+(pb.kn-pa.kn)*ease(q);
  let j=fromParams(p);j=translated(j,anchor-j.support_toe[0]);
  return j;
