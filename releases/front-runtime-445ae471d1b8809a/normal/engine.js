@@ -338,6 +338,20 @@ export const JAB_TRACED_LAUNCH_RANGE=110,JAB_TRACED_APPROACH=98;
 // aborts launches the opponent escapes. Technique definition, damage and
 // the approved joint data are unchanged.
 export const STEPFRONTKICK_MIN_GAP=150,STEPFRONTKICK_MAX_GAP=195,STEPFRONTKICK_APPROACH=172;
+// rig48 (user report 2026-12-08: 前蹴り enters the motion but cancels at the
+// knee-lift): the mid-motion space-forecast aborted stepfrontkick actions
+// during windup — measured space-cancels 35% of starts vs early opponents
+// and 65% in the rig47 pool, ALL at elapsed 0.136-0.224 (the knee-lift),
+// because the traced motion's own 46-unit advance during windup makes the
+// forecast judge the leg intruding into the receiver's body at launch gaps
+// 150-180 (84% of cancels had a stationary receiver; the settled post-hit
+// aborts came from the same late forecast). The forecast now runs only in
+// early windup (elapsed < FRONTKICK_FORECAST_WINDOW); past that, the launch
+// gates (150-195) are trusted and the kick resolves as hit / block / whiff
+// instead of folding silently. Actions with technique 'frontkick' are the
+// traced motion (stepfrontkick; キック runs frontkickLegacy and is exempt
+// either way). Launch gates, definition, damage and motion data unchanged.
+export const FRONTKICK_FORECAST_WINDOW=0.12;
 function splitJumpEntry(f,time){return f.traceRestRig||f.techniques.some(acceptedIdleMove)||ownsAxe(f)?contactBodyJoints({...f,action:null},time):jumpNativeNeutral(f,time);}
 export function jumpHybridPlan(b,index,entryCapture=null){const f=b.fighters[index],capture=entryCapture&&entryCapture.x===f.x&&entryCapture.time===b.time&&entryCapture.walkTime===f.walkTime&&entryCapture.facing===f.facing?entryCapture:null;return planJumpHybrid(b,index,{entry:capture?()=>capture.rig:splitJumpEntry,prepareEntry:prepareWalkSupportedEntry,adaptRoot:true,intentForecast:true,observedPlanTarget:d=>{const t=INDEX[d.plan],s=STRATEGIES[d.strategy];if(!t||!['balanced','outside'].includes(d.strategy)||solidContactMove(t.id)||worldStrike(t.id)||!isStrike(t)||t.cost>d.stamina-STAMINA_RULES.attackReserve)return null;return{target:curriculumDistance(d,Math.max(40,Math.min(s.distance,t.range-d.approachMargin))),attackSpacing:t.range-d.attackMargin,plan:t.id};},moveRate:movementRate,worldStrike,oldRange:INDEX.jumpkick.range-f.attackMargin,commonIdle:()=>false,rate:motionRate,parts:motionMicrostepParts,sweep:motionResolutionSweepSamples,receiverSeconds:observedReceiverSeconds,walk:predictObservedWalk,head:jumpReceivingHead,technique:id=>INDEX[id]});}
 function startAction(b,f,tech,entryCapture=null){
@@ -599,7 +613,7 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
  }
  tryDefense(b,f,enemy);
  if(f.action){
-  if(isFourTrace(f.action.technique)&&f.action.technique==='frontkick'){const q=frontkickSpaceForecast(b,i,rate,delta);if(q){const s=beginSpaceReturn(b,i,q,rate,delta);if(!s.action.hit){if(b.entryPolicy?.enabled)rememberEntryFailure(b,f,s.action.technique,'space');refreshSpaceReturn(f,b);}emitCombat(b,{type:'interrupted',reason:'space',spaceKind:'frontkick-proximal-sweep',fighter:i,attacker:i,technique:'frontkick',tick:b.tick,actionElapsed:s.action.elapsed,settled:s.action.hit,duration:s.duration,forecast:q});continue;}}
+  if(isFourTrace(f.action.technique)&&f.action.technique==='frontkick'&&f.action.elapsed<FRONTKICK_FORECAST_WINDOW){const q=frontkickSpaceForecast(b,i,rate,delta);if(q){const s=beginSpaceReturn(b,i,q,rate,delta);if(!s.action.hit){if(b.entryPolicy?.enabled)rememberEntryFailure(b,f,s.action.technique,'space');refreshSpaceReturn(f,b);}emitCombat(b,{type:'interrupted',reason:'space',spaceKind:'frontkick-proximal-sweep',fighter:i,attacker:i,technique:'frontkick',tick:b.tick,actionElapsed:s.action.elapsed,settled:s.action.hit,duration:s.duration,forecast:q});continue;}}
   if(f.action.technique==='sidekick'){const q=sidekickSpaceForecast(b,i,rate,delta);if(q){const s=beginSpaceReturn(b,i,q,rate,delta);if(!s.action.hit)rememberEntryFailure(b,f,'sidekick','space');emitCombat(b,{type:'interrupted',reason:'space',fighter:i,attacker:i,technique:'sidekick',tick:b.tick,actionElapsed:s.action.elapsed,settled:s.action.hit,duration:s.duration,forecast:q});continue;}}
   if(f.action.technique==='lowkick'){const q=spaceForecast(b,i,rate);if(q){const s=beginSpaceReturn(b,i,q,rate);if(b.entryPolicy?.enabled&&!s.action.hit)rememberEntryFailure(b,f,s.action.technique,'space');emitCombat(b,{type:'interrupted',reason:'space',fighter:i,attacker:i,technique:'lowkick',tick:b.tick,actionElapsed:s.action.elapsed,settled:s.action.hit,duration:s.duration,forecast:q});continue;}}
  const act=f.action,previous=act.elapsed;let t=INDEX[act.technique],active=t.active??.12;act.elapsed+=motionStep;const bfPhase=backfist(t.id)?backfistPhase(act.elapsed):null;const rootDeferred=isFourTrace(t.id)&&!act.hit&&((t.id==='lowkick'&&previous<t.windup+active*.5&&act.elapsed>=t.windup+active*.5)||(previous<t.windup&&act.elapsed>=t.windup+active));if(isFourTrace(t.id)&&!rootDeferred)advanceTraceRoot(b,i,previous);
