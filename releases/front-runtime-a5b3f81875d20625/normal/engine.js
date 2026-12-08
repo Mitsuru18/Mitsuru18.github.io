@@ -195,7 +195,7 @@ export function elbowApproachPlan(f,enemy,time=0){const key=[time,f.x,enemy.x,f.
  for(let i=0;i<=24;i++){const elapsed=t.windup+(t.active??.12)*i/24,dt=elapsed/motionRate(f),d={...enemy,x:0};if(enemy.action){d.action={...enemy.action,elapsed:enemy.action.elapsed+dt*motionRate(enemy)};const et=INDEX[d.action.technique];if(et&&d.action.elapsed>=et.windup+(et.active??.12)+et.recovery){d.action=null;d.pose='idle';d.poseTimer=0;}else if(et){d.action.phase=d.action.elapsed<et.windup?'windup':d.action.elapsed<et.windup+(et.active??.12)?'active':'recovery';}}const a={...f,x:0,action:{technique:'horizontalelbow',elapsed,facing:face}},c=acceptedContact(a,d,time+dt);if(!c?.point||!c.receiver?.length)continue;const q=c.receiver[0],dy=c.point[1]-q[1],radius=10.04;minimumVertical=Math.min(minimumVertical,Math.abs(dy));if(Math.abs(dy)>radius)continue;const span=Math.sqrt(radius*radius-dy*dy),center=(c.point[0]-q[0])*face,lo=Math.max(35,(center-span)/WORLD_TO_DRAW),hi=Math.min(t.range+12,(center+span)/WORLD_TO_DRAW);if(hi>=lo)intervals.push([lo,hi]);}
  const reaches=intervals.some(([a,b])=>dist>=a&&dist<=b),best=intervals.sort((a,b)=>Math.abs(dist-(a[0]+a[1])/2)-Math.abs(dist-(b[0]+b[1])/2))[0];const value={reaches,desired:best?Math.max(best[0],best[1]-3):35,intervals,minimumVertical,verticalImpossible:minimumVertical>10.04};elbowPlanCache.set(f,{key,value});return value;}
 function stepfrontkickProof(b,f){const q=evaluateEntry(b,b.fighters.indexOf(f),INDEX.frontkick,ENTRY_CONTEXT,{force:true,actor:{traceRestRig:frontkickEntryRig({...f,action:null},b.time)}});f.stepfrontkickProof={at:b.time,tick:b.tick,spaceSafe:q.spaceSafe,reachable:q.reachable,reason:q.reason,assumption:q.assumption};return q;}
-function reviewedLaunchReady(f,enemy,t,time,b=null){if(t.id==='forwardjumpkick'&&b)return jumpHybridPlan(b,b.fighters.indexOf(f)).allowed;if(t.id==='axekick'&&f.axePrototype&&b){const threat=INDEX[enemy.action?.technique];return !(isStrike(threat)&&['windup','active'].includes(enemy.action?.phase))&&axeLaunchPlan(b,f).ready;}if(t.id==='sidekick'&&b){const proof=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT,{force:f.cooldown<=0&&f.poseTimer===0&&f.stamina>=t.cost+STAMINA_RULES.attackReserve});return !proof.pending&&proof.spaceSafe&&proof.reachable;}if(t.id==='stepfrontkick'){if(targetDistance(f,enemy,t)<STEPFRONTKICK_MIN_GAP)return false;if(!b)return true;const q=stepfrontkickProof(b,f);return !q.pending&&q.spaceSafe&&q.reachable;}return t.id!=='horizontalelbow'||elbowApproachPlan(f,enemy,time).reaches;}
+function reviewedLaunchReady(f,enemy,t,time,b=null){if(t.id==='forwardjumpkick'&&b)return jumpHybridPlan(b,b.fighters.indexOf(f)).allowed;if(t.id==='axekick'&&f.axePrototype&&b){const threat=INDEX[enemy.action?.technique];return !(isStrike(threat)&&['windup','active'].includes(enemy.action?.phase))&&axeLaunchPlan(b,f).ready;}if(t.id==='sidekick'&&b){const proof=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT,{force:f.cooldown<=0&&f.poseTimer===0&&f.stamina>=t.cost+STAMINA_RULES.attackReserve});return !proof.pending&&proof.spaceSafe&&proof.reachable;}if(t.id==='stepfrontkick')return targetDistance(f,enemy,t)>=STEPFRONTKICK_MIN_GAP;return t.id!=='horizontalelbow'||elbowApproachPlan(f,enemy,time).reaches;}
 
 export function targetDistance(att,def,tech){
  if(isFourTrace(tech.id)||tech.id==='stepfrontkick')return Math.abs(att.x-def.x);
@@ -320,12 +320,24 @@ export const FORWARD_JUMP_APPROACH=190; // Middle of the unchanged native static
 // contact inset inside it. Technique definition, damage and the approved
 // joint data are unchanged; no other technique's planning is touched.
 export const JAB_TRACED_LAUNCH_RANGE=110,JAB_TRACED_APPROACH=98;
-// 前蹴り (stepfrontkick, rig45): the traced frontkick's measured contact
-// band is launch gaps 114..190, so it is never launched below 114. The
-// approach steering inset for stepfrontkick is 14 (range 128 - 14 = 114),
-// so the AI settles at the band's lower edge instead of inside the dead
-// zone below it.
-export const STEPFRONTKICK_MIN_GAP=114;
+// 前蹴り (stepfrontkick, rig45; launch geometry corrected in rig47): the
+// rig45/rig46 launch gate (minimum gap 114 plus the frontkick entry space-
+// proof) effectively never fired in real matchups — measured 2026-12-08:
+// the proof certifies contact only at launch gaps ~165..190 (its window
+// floats with the receiver's velocity and it predicts no contact at all
+// below ~165), while the AI's approach steering settled at 142, a gap the
+// motion cannot connect from. rig47 drops the proof from the launch gates
+// and uses the measured live band instead: launches only at gaps
+// 150..195 (entryLaunchSafe / entryChargeSafe), with approach steering
+// settling at 172, where live completions concentrate (no-proof
+// measurement: ~53% of launches at gaps 170..195 resolved hit/block, ~0%
+// below 150). Plan eligibility (reviewedLaunchReady) keeps only the lower
+// edge — a plan must be able to form while the fighter is still outside
+// the band so the steering can walk it in; windowed eligibility starved
+// the plan slot in mixed kits (3 starts in 16 matches). The mid-motion space-forecast still
+// aborts launches the opponent escapes. Technique definition, damage and
+// the approved joint data are unchanged.
+export const STEPFRONTKICK_MIN_GAP=150,STEPFRONTKICK_MAX_GAP=195,STEPFRONTKICK_APPROACH=172;
 function splitJumpEntry(f,time){return f.traceRestRig||f.techniques.some(acceptedIdleMove)||ownsAxe(f)?contactBodyJoints({...f,action:null},time):jumpNativeNeutral(f,time);}
 export function jumpHybridPlan(b,index,entryCapture=null){const f=b.fighters[index],capture=entryCapture&&entryCapture.x===f.x&&entryCapture.time===b.time&&entryCapture.walkTime===f.walkTime&&entryCapture.facing===f.facing?entryCapture:null;return planJumpHybrid(b,index,{entry:capture?()=>capture.rig:splitJumpEntry,prepareEntry:prepareWalkSupportedEntry,adaptRoot:true,intentForecast:true,observedPlanTarget:d=>{const t=INDEX[d.plan],s=STRATEGIES[d.strategy];if(!t||!['balanced','outside'].includes(d.strategy)||solidContactMove(t.id)||worldStrike(t.id)||!isStrike(t)||t.cost>d.stamina-STAMINA_RULES.attackReserve)return null;return{target:curriculumDistance(d,Math.max(40,Math.min(s.distance,t.range-d.approachMargin))),attackSpacing:t.range-d.attackMargin,plan:t.id};},moveRate:movementRate,worldStrike,oldRange:INDEX.jumpkick.range-f.attackMargin,commonIdle:()=>false,rate:motionRate,parts:motionMicrostepParts,sweep:motionResolutionSweepSamples,receiverSeconds:observedReceiverSeconds,walk:predictObservedWalk,head:jumpReceivingHead,technique:id=>INDEX[id]});}
 function startAction(b,f,tech,entryCapture=null){
@@ -653,7 +665,7 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   if(axePlan?.supported)f.axeApproach={distance:axePlan.approachDesired,facing:f.facing};
   else if(planned?.id!=='axekick'||f.axeApproach?.facing!==f.facing)delete f.axeApproach;
   const axeWalkDesired=f.axeApproach?.distance,holdForClosingCross=axePlan?.observedClosingWalk&&!axePlan.ready&&dist<=axeWalkDesired+7;
-  let desired=Number.isFinite(axeWalkDesired)?(holdForClosingCross?dist:axeWalkDesired):planned?.id==='forwardjumpkick'?(jumpHybridPlan(b,i).allowed?dist:FORWARD_JUMP_APPROACH):planned?.id==='horizontalelbow'?elbowApproachPlan(f,enemy,b.time).desired:frontInterceptState(b,f,planned)?.ready?dist:f.openingSpacing?.approach??curriculumDistance(f,pressureReady?dist:solidContactMove(planned?.id)?(planned.id==='jab'?JAB_TRACED_APPROACH:planned.range-(planned.id==='frontkick'?20:planned.id==='stepfrontkick'?14:12)):planned?Math.max(40,Math.min(s.distance,planned.range-f.approachMargin)):s.distance+25);
+  let desired=Number.isFinite(axeWalkDesired)?(holdForClosingCross?dist:axeWalkDesired):planned?.id==='forwardjumpkick'?(jumpHybridPlan(b,i).allowed?dist:FORWARD_JUMP_APPROACH):planned?.id==='horizontalelbow'?elbowApproachPlan(f,enemy,b.time).desired:frontInterceptState(b,f,planned)?.ready?dist:f.openingSpacing?.approach??curriculumDistance(f,pressureReady?dist:solidContactMove(planned?.id)?(planned.id==='jab'?JAB_TRACED_APPROACH:(planned.id==='stepfrontkick'?STEPFRONTKICK_APPROACH:planned.range-(planned.id==='frontkick'?20:12))):planned?Math.max(40,Math.min(s.distance,planned.range-f.approachMargin)):s.distance+25);
   // Behavior correction only: keep a currently legal selected traced strike
   // from being disabled forever by voluntary retreat toward its ideal spacing.
   // Reuse the existing affordable/current-range eligibility. Existing geometry
@@ -752,7 +764,7 @@ function tryEntryBackstep(b,f,entry,options){if(f.cooldown>0&&!f.disengage)retur
 export function inspectEntry(b,index,id,options={}){return evaluateEntry(b,index,INDEX[id],ENTRY_CONTEXT,options);}
 
 // Counter replies use the same pre-charge geometry check, rather than bypassing it.
-function entryLaunchSafe(b,f,t){if(t?.id==='frontkick'||t?.id==='frontkickLegacy')return true;if(t?.id==='stepfrontkick'){const e=b.fighters[1-b.fighters.indexOf(f)];if(targetDistance(f,e,t)<STEPFRONTKICK_MIN_GAP)return false;const q=stepfrontkickProof(b,f);if(!q.pending&&!q.spaceSafe)rememberEntryFailure(b,f,t.id,'preflight-space');return !q.pending&&q.spaceSafe&&q.reachable;}if(!b.entryPolicy?.enabled||(!hasEntrySpaceCheck(t)&&!f.entrySpaceHistory?.[t.id]))return true;const q=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT);if(!q.pending&&!q.spaceSafe)rememberEntryFailure(b,f,t.id,'preflight-space');return !q.pending&&q.spaceSafe;}
+function entryLaunchSafe(b,f,t){if(t?.id==='frontkick'||t?.id==='frontkickLegacy')return true;if(t?.id==='stepfrontkick'){const e=b.fighters[1-b.fighters.indexOf(f)],d=targetDistance(f,e,t);return d>=STEPFRONTKICK_MIN_GAP&&d<=STEPFRONTKICK_MAX_GAP;}if(!b.entryPolicy?.enabled||(!hasEntrySpaceCheck(t)&&!f.entrySpaceHistory?.[t.id]))return true;const q=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT);if(!q.pending&&!q.spaceSafe)rememberEntryFailure(b,f,t.id,'preflight-space');return !q.pending&&q.spaceSafe;}
 
 // Six-motion release candidate: automatic backstep trial is disabled by default.
 // Independent isolated trials may explicitly opt in; public legacy movement is unchanged.
@@ -761,7 +773,7 @@ export function createBattle(options={}){const b=createTrialBattleCore(options);
 // Independent behavior-fix trial: a throttled/planning result is not a charge
 // authorization. Keep the original per-eligible-tick probability, then obtain
 // current geometry before spending SP. No bypass of actual contact/collision.
-function entryChargeSafe(b,f,t){if(t?.id==='frontkick'||t?.id==='frontkickLegacy')return true;if(t?.id==='stepfrontkick'){const e=b.fighters[1-b.fighters.indexOf(f)];if(targetDistance(f,e,t)<STEPFRONTKICK_MIN_GAP){f.plan=null;return false;}const q=stepfrontkickProof(b,f);if(!q.pending&&!q.spaceSafe){rememberEntryFailure(b,f,t.id,'precharge-current-space');f.plan=null;}return !q.pending&&q.spaceSafe&&q.reachable;}if(!b.entryPolicy?.enabled||(!hasEntrySpaceCheck(t)&&!f.entrySpaceHistory?.[t.id]))return true;const q=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT,{force:true});if(!q.spaceSafe){rememberEntryFailure(b,f,t.id,'precharge-current-space');f.plan=null;}return !q.pending&&q.spaceSafe;}
+function entryChargeSafe(b,f,t){if(t?.id==='frontkick'||t?.id==='frontkickLegacy')return true;if(t?.id==='stepfrontkick'){const e=b.fighters[1-b.fighters.indexOf(f)],d=targetDistance(f,e,t);if(d<STEPFRONTKICK_MIN_GAP||d>STEPFRONTKICK_MAX_GAP){f.plan=null;return false;}return true;}if(!b.entryPolicy?.enabled||(!hasEntrySpaceCheck(t)&&!f.entrySpaceHistory?.[t.id]))return true;const q=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT,{force:true});if(!q.spaceSafe){rememberEntryFailure(b,f,t.id,'precharge-current-space');f.plan=null;}return !q.pending&&q.spaceSafe;}
 
 // rig45 split: the two frontkick trajectories are separate techniques
 // now, so there is no per-launch motion selection left to make. キック
