@@ -1,3 +1,4 @@
+import{profileGiA,giPlayCloth,giSleeveFabric,profileBattleArt,profileClothQuad,profileClothSegment,profileFacePlane,profileFaceDetails,giSilhouette,giFinish,giInk,giLight,giHemDrape,giWaistOperations,giCollarOperations,giLegFabric,giFrontFromShoulders,paintGiRearNeckFabric}from'./approved-body.js';
 import{fullbodyHookPose,fullbodyHookRig}from'./hook-body-trace.js';
 import {paintSpearAnatomicalBody} from './spear-anatomical-painter.js';
 import{frameFrom2D,blendDutchFrames}from'./dutchlow-r19-join.js';import{dutchHeadAngles}from'./dutchlow-r19-painter.js';
@@ -85,13 +86,15 @@ function redMix(color,alpha){const rgb=color.slice(1).match(/../g).map(v=>parseI
  * The leg mask is local to the receiving lead/support knee, not both legs. */
 function damagePalette(c,P,flashes,target,knee=null){
  const flash=flashes?.find(f=>f.target===target);if(!flash)return P;
- return Object.fromEntries(Object.entries(P).map(([key,color])=>{
+ const painted=Object.fromEntries(Object.entries(P).map(([key,color])=>{
   if(typeof color!=='string'||!/^#[a-fA-F0-9]{6}$/.test(color))return[key,color];
   const tinted=redMix(color,flash.alpha);
   if(!knee)return [key,tinted];
   const gradient=c.createRadialGradient(knee.x,knee.y,3,knee.x,knee.y,15);
   gradient.addColorStop(0,tinted);gradient.addColorStop(1,color);return [key,gradient];
  }));
+ if(knee&&P.outfit==='gi'&&profileBattleArt.has(c))painted.giClothBase=P;
+ return painted;
 }
 const TECH_BY_ID={...Object.fromEntries(TECHNIQUES.map(t=>[t.id,t])),frontkickLegacy:FRONTKICK_LEGACY};
 /** Finish low/airborne poses and the approved HIGH after a result. The fixed
@@ -166,7 +169,7 @@ function line(c,a,b,color,w){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c
 function oval(c,x,y,rx,ry,color,angle=0){c.beginPath();c.ellipse(x,y,rx,ry,angle,0,Math.PI*2);c.fillStyle=color;c.fill();}
 function ik(a,target,l1,l2,bend=1){let dx=target.x-a.x,dy=target.y-a.y,d=Math.hypot(dx,dy)||.001;let reach=clamp(d,Math.abs(l1-l2)+.7,l1+l2-.7);dx/=d;dy/=d;let along=(l1*l1-l2*l2+reach*reach)/(2*reach),h=Math.sqrt(Math.max(0,l1*l1-along*along));return {a,b:pt(a.x+dx*along-dy*h*bend,a.y+dy*along+dx*h*bend),c:pt(a.x+dx*reach,a.y+dy*reach)};}
 // A tapered, rounded anatomical volume, not a rotated rectangular sprite.
-function segment(c,a,b,r1,r2,color,light,shade){let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<.001){oval(c,a.x,a.y,Math.max(r1,r2),Math.max(r1,r2),color);return;}let nx=-dy/len,ny=dx/len;c.beginPath();c.moveTo(a.x+nx*r1,a.y+ny*r1);c.bezierCurveTo(a.x+dx*.38+nx*r1,a.y+dy*.38+ny*r1,b.x+nx*r2,b.y+ny*r2,b.x+nx*r2,b.y+ny*r2);c.quadraticCurveTo(b.x+dx/len*r2,b.y+dy/len*r2,b.x-nx*r2,b.y-ny*r2);c.bezierCurveTo(a.x+dx*.35-nx*r1,a.y+dy*.35-ny*r1,a.x-nx*r1,a.y-ny*r1,a.x-nx*r1,a.y-ny*r1);c.quadraticCurveTo(a.x-dx/len*r1,a.y-dy/len*r1,a.x+nx*r1,a.y+ny*r1);c.closePath();c.fillStyle=color;c.fill();c.strokeStyle='#2b3035';c.lineWidth=.55;c.stroke();line(c,lerp(a,b,.2),lerp(a,b,.73),light,r2*.46);if(shade)line(c,pt(a.x-nx*r1*.6,a.y-ny*r1*.6),pt(b.x-nx*r2*.7,b.y-ny*r2*.7),shade,.6);}
+function segment(c,a,b,r1,r2,color,light,shade,softCloth=false){let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<.001){oval(c,a.x,a.y,Math.max(r1,r2),Math.max(r1,r2),color);return;}let nx=-dy/len,ny=dx/len;c.beginPath();c.moveTo(a.x+nx*r1,a.y+ny*r1);c.bezierCurveTo(a.x+dx*.38+nx*r1,a.y+dy*.38+ny*r1,b.x+nx*r2,b.y+ny*r2,b.x+nx*r2,b.y+ny*r2);c.quadraticCurveTo(b.x+dx/len*r2,b.y+dy/len*r2,b.x-nx*r2,b.y-ny*r2);c.bezierCurveTo(a.x+dx*.35-nx*r1,a.y+dy*.35-ny*r1,a.x-nx*r1,a.y-ny*r1,a.x-nx*r1,a.y-ny*r1);c.quadraticCurveTo(a.x-dx/len*r1,a.y-dy/len*r1,a.x+nx*r1,a.y+ny*r1);c.closePath();c.fillStyle=color;c.fill();c.strokeStyle='#2b3035';c.lineWidth=.55;c.stroke();if(!softCloth&&profileClothSegment(c,color,a.x,a.y,b.x,b.y,r1,r2))return;line(c,lerp(a,b,.2),lerp(a,b,.73),light,r2*.46);if(shade)line(c,pt(a.x-nx*r1*.6,a.y-ny*r1*.6),pt(b.x-nx*r2*.7,b.y-ny*r2*.7),shade,.6);}
 function recoilLegacy(p,f){if(!f.recoil)return p;const o={...p},r=f.recoil,q=clamp(r.elapsed/r.seconds),dx=(r.targetX-r.startX)*.41*f.facing,now=(f.x-r.startX)*.41*f.facing;for(const[key,start]of[['rearFoot',0],['frontFoot',.45]]){const w=clamp((q-start)/.55);o[key]=pt(o[key].x+dx*recoilEase(w)-now,o[key].y-Math.sin(Math.PI*w)*3);}const lean=Math.sin(Math.PI*q)*3;o.chest=pt(o.chest.x-lean,o.chest.y+lean*.2);o.head=pt(o.head.x-lean,o.head.y+lean*.2);return o;}
 export function poseFor(f,t,guardContact=null,bodyAim=0){
  if(f.action?.technique==='frontkickLegacy')f={...f,action:{...f.action,technique:'frontkick'}};
@@ -323,13 +326,14 @@ function sweepUntagged_leg(c,hip,target,P,far,angle=0,pivot=0,pointed=0,chain=nu
  const thigh=()=>segment(c,s.a,s.b,5.5,3.6,skin,light,P.shade),shin=()=>segment(c,s.b,s.c,3.5,2.1,skin,light,P.shade),shorts=()=>segment(c,s.a,lerp(s.a,s.b,.53),6,5.1,far?P.cloth:P.bright,P.cloth),end=()=>{const wrap=lerp(s.b,s.c,.88);segment(c,wrap,s.c,2.3,2.1,P.wrap,'#fff5de');const footAngle=mix(angle,Math.atan2(s.c.y-s.b.y,s.c.x-s.b.x)+.08,pointed);if(continuous)continuousSupportFoot(c,s.c,footAngle,P,far,pivot);else foot(c,s.c,footAngle,P,far,pivot,pointed,s.footProjection??1);};
  // A source-hidden lower leg is still connected, but lies behind its nearer
  // thigh and the torso. Never expose a collapsing invented foot at the knee.
+ if(P.outfit==='gi'&&profileBattleArt.has(c)){giFinish(c,giSilhouette([s.a.x,s.a.y],[s.b.x,s.b.y],[s.c.x,s.c.y],true),...giLegFabric(P,far));end();return s;}
  thigh();shin();shorts();end();
  // Only the overlapping upper-thigh volume is brought forward gradually;
  // the connected lower limb never fades out or changes order in one tick.
  if(s.occludedShinWeight>0){c.save();c.globalAlpha*=s.occludedShinWeight;thigh();shorts();c.restore();}return s;}
 
 function sweepUntagged_hand(c,p,elbow,P,far){let a=Math.atan2(p.y-elbow.y,p.x-elbow.x);c.save();c.translate(p.x,p.y);c.rotate(a);path(c,[pt(-2,-2.7),pt(1.5,-3),pt(4,-1.8),pt(4,1.7),pt(1,3),pt(-2,2.2)],far?P.shade:P.skin);line(c,pt(1,-2),pt(1,1),P.shade,.5);c.restore();}
-function sweepUntagged_arm(c,shoulder,target,P,far,bend=1,chain=null){let s=chain||ik(shoulder,target,18,17,bend),skin=far?P.shade:P.skin;segment(c,s.a,s.b,3.8,2.7,skin,far?P.skin:P.light,P.shade);if(['tee','gi'].includes(P.outfit))segment(c,s.a,lerp(s.a,s.b,P.outfit==='gi'?1:.48),3.9,3,far?P.cloth:P.bright,P.cloth);segment(c,s.b,s.c,2.9,1.8,P.outfit==='gi'?(far?P.cloth:P.bright):skin,far?P.skin:P.light,P.shade);segment(c,lerp(s.b,s.c,.72),s.c,2.2,2.2,P.wrap,'#fff4dd');hand(c,s.c,s.b,P,far);}
+function sweepUntagged_arm(c,shoulder,target,P,far,bend=1,chain=null){let s=chain||ik(shoulder,target,18,17,bend),skin=far?P.shade:P.skin;if(P.outfit==='gi'&&profileBattleArt.has(c)){giFinish(c,giSilhouette([s.a.x,s.a.y],[s.b.x,s.b.y],[s.c.x,s.c.y],false),far?P.cloth:P.bright,far?giInk(P.cloth):P.cloth,far?P.bright:giLight(P.bright,P.cloth));segment(c,lerp(s.b,s.c,.72),s.c,2.2,2.2,P.wrap,'#fff4dd');hand(c,s.c,s.b,P,far);return;}segment(c,s.a,s.b,3.8,2.7,skin,far?P.skin:P.light,P.shade);if(['tee','gi'].includes(P.outfit))segment(c,s.a,lerp(s.a,s.b,P.outfit==='gi'?1:.48),3.9,3,far?P.cloth:P.bright,P.cloth);segment(c,s.b,s.c,2.9,1.8,P.outfit==='gi'?(far?P.cloth:P.bright):skin,far?P.skin:P.light,P.shade);segment(c,lerp(s.b,s.c,.72),s.c,2.2,2.2,P.wrap,'#fff4dd');hand(c,s.c,s.b,P,far);}
 export function upperBodyRig(o){
  if(Number.isFinite(o.hookTraceWeight)){const base=upperBodyRig({...o,hookTraceWeight:undefined}),w=o.hookTraceWeight;return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,lerp(v,o["hook"+k[0].toUpperCase()+k.slice(1)],w)]));}
  const turn=o.bodyTurn||0,spin=o.spinWeight||0,yaw=o.spinYaw||0,cos=Math.cos(yaw),sin=Math.sin(yaw);
@@ -406,7 +410,45 @@ export function chinUppercutActualContact(att,def,time=0,battle=null){
  const af=att.action.facing??att.facing??1,df=def.action?.facing??def.facing??-af,ax=combatDrawX(att,battle,battle?.fighters.indexOf(att)),dx=combatDrawX(def,battle,battle?.fighters.indexOf(def)),offset=(ax-dx)*.41,punch=chinFistOutline(row).map(v=>[offset+af*v[0],v[1]]);surfaces=surfaces.map(s=>s.kind==='polygon'?{...s,points:s.points.map(v=>[df*v[0],v[1]])}:{...s,center:[df*s.center[0],s.center[1]],...(s.angle===undefined?{}:{angle:s.angle*df})});
  return{reaches:surfaces.some(s=>bf?backfistPunchTouchesSurface(punch,s):punchTouchesSurface(punch,s)),target:'head',surface:'approved-right-fist',punch,surfaces,sourceIndex:p.sourceIndex,sourceElapsed:p.sourceElapsed,coordinateSystem:'draw pixels relative to receiver root, +y down'};
 }
-function sweepUntagged_torso(c,o,P,outfit=P){const h=o.hip,s=o.chest,dx=s.x-h.x,dy=s.y-h.y,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;const turn=o.bodyTurn||0,spin=o.spinWeight||0,yaw=o.spinYaw||0,back=spin>.5&&Math.cos(yaw)<-.2,width=(1-Math.abs(turn)*.25)*mix(1,.55+.45*Math.abs(Math.cos(yaw)),spin);const at=(p,w)=>pt(p.x+nx*w*width,p.y+ny*w*width);const roots=o.hookTorsoNear&&o.hookTorsoFar?[o.hookTorsoNear,o.hookTorsoFar].sort((a,b)=>a.x-b.x):null,edge=(side,legacy)=>roots?lerp(legacy,pt(roots[side].x+(side?3.8:-3.8),roots[side].y),o.hookTraceWeight):legacy;path(c,[edge(0,at(s,-7)),pt(s.x-3,s.y-3),edge(1,at(s,9)),at(lerp(s,h,.32),9),at(h,6),pt(h.x,h.y+5),at(h,-6),at(lerp(s,h,.3),-8)],P.outfit&&P.outfit!=='shorts'?P.bright:P.skin);const side=mix(mix(-1,1,clamp(turn)),-Math.cos(yaw),spin);path(c,[at(s,7*side),at(lerp(s,h,.5),6*side),at(h,6*side),at(h,side),at(lerp(s,h,.55),2*side),at(s,2*side)],P.outfit&&P.outfit!=='shorts'?P.cloth:P.shade,null);if(roots){const rear=smooth((-Math.cos(yaw)+.2)/.8)*spin,col=P.outfit&&P.outfit!=='shorts'?P.cloth:P.shade;c.save();c.globalAlpha*=1-rear;if(P.outfit&&P.outfit!=='shorts'){line(c,pt(s.x-4,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);line(c,pt(s.x+5,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);}else{line(c,pt(s.x+2,s.y+7),pt(s.x+6,s.y+8),P.shade,.7);line(c,pt(s.x+2,s.y+8),pt(h.x+2,h.y-9),'#b37a58',.6);}c.restore();c.save();c.globalAlpha*=rear;line(c,pt(s.x,s.y+4),pt(h.x,h.y-8),col,.7);line(c,pt(s.x-5,s.y+5),pt(s.x-2,s.y+12),col,.65);line(c,pt(s.x+5,s.y+5),pt(s.x+2,s.y+12),col,.65);c.restore();}else if(P.outfit&&P.outfit!=='shorts'){line(c,pt(s.x-4,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);line(c,pt(s.x+5,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);}else if(back){line(c,pt(s.x,s.y+4),pt(h.x,h.y-8),P.shade,.7);line(c,pt(s.x-5,s.y+5),pt(s.x-2,s.y+12),P.shade,.65);line(c,pt(s.x+5,s.y+5),pt(s.x+2,s.y+12),P.shade,.65);}else{line(c,pt(s.x+2,s.y+7),pt(s.x+6,s.y+8),P.shade,.7);line(c,pt(s.x+2,s.y+8),pt(h.x+2,h.y-9),'#b37a58',.6);line(c,lerp(pt(h.x+2,h.y-8),at(lerp(s,h,.78),.5),o.shoulderFit||0),lerp(pt(h.x+5,h.y-7),at(lerp(s,h,.81),2.5),o.shoulderFit||0),P.shade,.5);}/* Rounded pelvis cloth replaces the detached rectangular overlay; pose and leg attachments stay intact. */path(c,[[-7,-3],[7,-3],[7.7,-1.5],[8,.4],[7.4,2.9],[5.5,5.1],[2,6],[-1,6],[-4.8,5.5],[-7.3,3.7],[-8,1.1],[-7.8,-1.2]].map(([x,y])=>pt(h.x+(roots&&back?-x:x),h.y+y)),outfit.bright,null);path(c,[[-7,-3],[-5.6,-2.3],[-5.2,1.1],[-3.4,5.9],[-4.8,5.5],[-7.3,3.7],[-8,1.1],[-7.8,-1.2]].map(([x,y])=>pt(h.x+(roots&&back?-x:x),h.y+y)),outfit.cloth,null);line(c,pt(h.x-7,h.y-2),pt(h.x+7,h.y-2),outfit.accent||outfit.wrap,2);if(!back)line(c,pt(h.x+2-5*turn,h.y-1),pt(h.x+3-5*turn,h.y+5),outfit.wrap,1);}
+function giKeepFront(o){return o.spinWeight>=.5&&o.raw?.torsoView?.startsWith('front');}
+function giHeadFront(o){return giKeepFront(o)?1:giTorsoFront(o);}
+function giTorsoFront(o){
+ const spin=o.spinWeight||0,yaw=o.spinYaw||0,turn=o.bodyTurn||0;
+ const rotation=o.hookTorsoNear&&o.hookTorsoFar?o.hookTorsoFar.x-o.hookTorsoNear.x:spin>.01?-8*Math.cos(yaw)*spin-8*(1-spin):-8+17.5*turn;
+ const front=o.giFront??giFrontFromShoulders(rotation);
+ return o.raw?.torsoView?.startsWith('back')?front*(1-smooth((spin-.48)/.34)):front;
+}
+function sweepUntagged_torso(c,o,P,outfit=P,clothLegs=null){const h=o.hip,s=o.chest,dx=s.x-h.x,dy=s.y-h.y,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;const turn=o.bodyTurn||0,spin=o.spinWeight||0,yaw=o.spinYaw||0,back=spin>.5&&Math.cos(yaw)<-.2,width=(1-Math.abs(turn)*.25)*mix(1,.55+.45*Math.abs(Math.cos(yaw)),spin);const at=(p,w)=>pt(p.x+nx*w*width,p.y+ny*w*width);const roots=o.hookTorsoNear&&o.hookTorsoFar?[o.hookTorsoNear,o.hookTorsoFar].sort((a,b)=>a.x-b.x):null,edge=(side,legacy)=>roots?lerp(legacy,pt(roots[side].x+(side?3.8:-3.8),roots[side].y),o.hookTraceWeight):legacy;if(P.outfit==='gi'&&profileBattleArt.has(c)){
+ const at2=(t,w)=>at(lerp(h,s,t),w);
+ const shellAt=(t,w)=>at2(t,w-Math.sign(w)*Math.max(0,Math.abs(w)-6)*.22);
+ const g=(p,col,outline=false)=>path(c,p,col,outline?giInk(col):null,.82);
+ g([shellAt(.02,-6.5),shellAt(.35,-8.5),shellAt(.78,-10),shellAt(.96,-8),shellAt(1.08,-3),shellAt(1.10,3),shellAt(.96,9),shellAt(.78,10),shellAt(.42,8),shellAt(.02,6.5)],P.bright,true);
+ if(profileGiA.has(c)){
+  g([shellAt(.23,-7.8),shellAt(.58,-9.2),shellAt(.82,-9.1),shellAt(.9,-6.8),shellAt(.56,-4.9),shellAt(.43,-1.3),shellAt(.33,-5.6),shellAt(.12,-4.7)],giLight(P.cloth,P.bright,.10));
+  g([shellAt(.65,8.5),shellAt(.78,9.6),shellAt(.98,6.7),shellAt(.93,1.8),shellAt(.84,4.2),shellAt(.77,2.6),shellAt(.69,7.2)],giLight(P.bright,P.cloth,.21));
+ }else g([shellAt(.08,-6),shellAt(.42,-8.5),shellAt(.78,-10),shellAt(.91,-7),shellAt(.56,-4),shellAt(.27,-3),shellAt(.06,-1)],P.cloth);
+ // Preserve the same neckline across all display poses. It can be
+ // physically occluded by a raised sleeve, but is never removed by phase.
+ const T=(x,t)=>{const q=at2(t,x*.5);return[q.x*2,q.y*2];};
+ const collar=giCollarOperations(T,P,giTorsoFront(o),giKeepFront(o));
+ for(const op of collar){op.collar=true;Object.defineProperty(op,'contactPart',{value:'body'});}
+ c.save();c.scale(.5,.5);paintApprovedOperations(c,[['region','body'],...collar]);c.restore();
+ const rig=clothLegs||(o.points?['left','right'].map(side=>({a:o.points[side+'Hip'],b:o.points[side+'Knee']})):o.rearFoot&&o.frontFoot?(()=>{const r=upperBodyRig(o);return[ik(r.farHip,o.rearFoot,26,25,-1),ik(r.nearHip,o.frontFoot,26,25,-1)];})():null);
+ if(o.jumpProfileWaist||profileGiA.has(c)){
+ const xy=p=>p&&[p.x*2,p.y*2];
+ const waist=giWaistOperations(xy(h),xy(rig?.[0]?.a),xy(rig?.[0]?.b),xy(rig?.[1]?.a),xy(rig?.[1]?.b),{...P,accent:outfit.accent||outfit.wrap});
+ c.save();c.scale(.5,.5);
+ for(const op of waist)Object.defineProperty(op,'contactPart',{value:'body'});
+ paintApprovedOperations(c,[['region','body'],...waist]);c.restore();return;
+ }
+ const xy=p=>p&&[p.x,p.y], drape=giHemDrape(xy(rig?.[0]?.a),xy(rig?.[0]?.b),xy(rig?.[1]?.a),xy(rig?.[1]?.b));
+ const hem=p=>p.map(q=>{const[x,y]=drape(q);return pt(h.x+x,h.y+y);});
+ g(hem([[-7,-2.4],[7,-2.4],[9,2],[11,8.2],[10,10.6],[3,10.3],[0,8],[-5,10],[-11,8.8],[-9.6,2]]),P.bright,true);
+ g(hem([[-9,2],[-4,-1],[-2.5,-1],[-6,4],[-5,6.5],[-8,9],[-9,9.4]]),P.cloth);
+ g(hem([[5,-2],[7,.7],[9,6.5],[9,8.5],[4,8.8],[3,7],[6.6,6.5],[4,1]]),P.cloth);
+ g(hem([[1,-1],[-4,4],[-8,8],[-3,8.2],[2,4],[5,5],[9,5.4],[7,1.5]]),giLight(P.bright,P.cloth),true);
+ line(c,pt(h.x-7,h.y-2),pt(h.x+7,h.y-2),outfit.accent||outfit.wrap,2);return;
+ }path(c,[edge(0,at(s,-7)),pt(s.x-3,s.y-3),edge(1,at(s,9)),at(lerp(s,h,.32),9),at(h,6),pt(h.x,h.y+5),at(h,-6),at(lerp(s,h,.3),-8)],P.outfit&&P.outfit!=='shorts'?P.bright:P.skin);if(P.outfit&&P.outfit!=='shorts')profileClothSegment(c,P.bright,s.x,s.y,h.x,h.y,8*width,6*width);const side=mix(mix(-1,1,clamp(turn)),-Math.cos(yaw),spin);path(c,[at(s,7*side),at(lerp(s,h,.5),6*side),at(h,6*side),at(h,side),at(lerp(s,h,.55),2*side),at(s,2*side)],P.outfit&&P.outfit!=='shorts'?P.cloth:P.shade,null);if(roots){const rear=smooth((-Math.cos(yaw)+.2)/.8)*spin,col=P.outfit&&P.outfit!=='shorts'?P.cloth:P.shade;c.save();c.globalAlpha*=1-rear;if(P.outfit&&P.outfit!=='shorts'){line(c,pt(s.x-4,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);line(c,pt(s.x+5,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);}else{line(c,pt(s.x+2,s.y+7),pt(s.x+6,s.y+8),P.shade,.7);line(c,pt(s.x+2,s.y+8),pt(h.x+2,h.y-9),'#b37a58',.6);}c.restore();c.save();c.globalAlpha*=rear;line(c,pt(s.x,s.y+4),pt(h.x,h.y-8),col,.7);line(c,pt(s.x-5,s.y+5),pt(s.x-2,s.y+12),col,.65);line(c,pt(s.x+5,s.y+5),pt(s.x+2,s.y+12),col,.65);c.restore();}else if(P.outfit&&P.outfit!=='shorts'){line(c,pt(s.x-4,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);line(c,pt(s.x+5,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);}else if(back){line(c,pt(s.x,s.y+4),pt(h.x,h.y-8),P.shade,.7);line(c,pt(s.x-5,s.y+5),pt(s.x-2,s.y+12),P.shade,.65);line(c,pt(s.x+5,s.y+5),pt(s.x+2,s.y+12),P.shade,.65);}else{line(c,pt(s.x+2,s.y+7),pt(s.x+6,s.y+8),P.shade,.7);line(c,pt(s.x+2,s.y+8),pt(h.x+2,h.y-9),'#b37a58',.6);line(c,lerp(pt(h.x+2,h.y-8),at(lerp(s,h,.78),.5),o.shoulderFit||0),lerp(pt(h.x+5,h.y-7),at(lerp(s,h,.81),2.5),o.shoulderFit||0),P.shade,.5);}/* Rounded pelvis cloth replaces the detached rectangular overlay; pose and leg attachments stay intact. */path(c,[[-7,-3],[7,-3],[7.7,-1.5],[8,.4],[7.4,2.9],[5.5,5.1],[2,6],[-1,6],[-4.8,5.5],[-7.3,3.7],[-8,1.1],[-7.8,-1.2]].map(([x,y])=>pt(h.x+(roots&&back?-x:x),h.y+y)),outfit.bright,null);path(c,[[-7,-3],[-5.6,-2.3],[-5.2,1.1],[-3.4,5.9],[-4.8,5.5],[-7.3,3.7],[-8,1.1],[-7.8,-1.2]].map(([x,y])=>pt(h.x+(roots&&back?-x:x),h.y+y)),outfit.cloth,null);line(c,pt(h.x-7,h.y-2),pt(h.x+7,h.y-2),outfit.accent||outfit.wrap,2);if(!back)line(c,pt(h.x+2-5*turn,h.y-1),pt(h.x+3-5*turn,h.y+5),outfit.wrap,1);}
 // Hook display-only interpolation between the two EXISTING head outlines.
 // This is a 2D view transition, not measured facial yaw or reconstructed anatomy.
 const hookSideHead=[[-5,-6],[1,-7],[5,-4],[5,0],[7,2],[5,3],[5,6],[1,8],[-3,6],[-5,2]],hookBackHead=[[-5,-5],[0,-8],[5,-5],[6,2],[3,7],[-3,7],[-6,2]],hookSideHair=[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]],hookBackHair=[[-6,2],[-6,-3],[-3,-7],[2,-8],[6,-4],[6,3],[3,5],[0,3],[-3,5]];
@@ -497,29 +539,48 @@ function paintOpsWithBattleHair(c,ops,flashes,hair){
  if(hair.id==='H50'){paintApprovedOperations(c,ops.filter((_,i)=>i!==hi),flashes);return true;}
  const img=battleHairReadyImage(hair);if(!img)return false;
  paintApprovedOperations(c,ops.slice(0,hi),flashes);
- c.save();c.translate(oval[1][0],oval[1][1]);c.rotate(oval[5]||0);drawBattleHairImage(c,img,BATTLE_HAIR_OPS_BOX);c.restore();
+ const prev=c.contactPart;c.contactPart='head';c.save();c.translate(oval[1][0],oval[1][1]);c.rotate(oval[5]||0);drawBattleHairImage(c,img,BATTLE_HAIR_OPS_BOX);c.restore();c.contactPart=prev;
  paintApprovedOperations(c,[['region','head'],...ops.slice(hi+1)],flashes);
  return true;
 }
 function paintApprovedBodyHair(c,j,face,alt,flashes,appearance,headTilt=0){
+ if(profileGiA.has(c)&&appearance?.outfit==='gi')return paintRestyledBody(c,j,face,alt,flashes,appearance,headTilt);
  if(!battleHairValid(appearance?.customHair)){paintApprovedBody(c,j,face,alt,flashes,appearance,headTilt);return;}
- if(!paintOpsWithBattleHair(c,sweepCommonOperations(j,face,alt,appearance,headTilt),flashes,appearance.customHair))
+ if(!paintOpsWithBattleHair(c,(profileBattleArt.has(c)&&appearance?.outfit==='gi'?approvedBodyOperations(j,face,alt,appearance,headTilt,true):sweepCommonOperations(j,face,alt,appearance,headTilt)),flashes,appearance.customHair))
   paintApprovedBody(c,j,face,alt,flashes,appearance,headTilt);
 }
 function paintDutchHair(c,p,alt,flashes,appearance,contactOnly){
- if(contactOnly||!battleHairValid(appearance?.customHair)){paintDutch(c,p,alt,flashes,appearance,contactOnly);return;}
- const ops=dutchOperations(p,{alt,appearance,contactOnly});
+ const tailored=!contactOnly&&profileBattleArt.has(c)&&appearance?.outfit==='gi';
+ if(!tailored&&(contactOnly||!battleHairValid(appearance?.customHair))){paintDutch(c,p,alt,flashes,appearance,contactOnly);return;}
+ const ops=dutchOperations(p,{alt,appearance,contactOnly,tailored});
  if(!paintOpsWithBattleHair(c,ops,flashes,appearance.customHair))paintApprovedOperations(c,ops,flashes);
 }
 function paintSpearBattleHair(c,j,options){
+ if(profileGiA.has(c)&&options.appearance?.outfit==='gi')return;
  const hair=options?.appearance?.customHair;if(!battleHairValid(hair)||!j?.head)return;
  c.save();c.translate(j.head[0]*2,-j.head[1]*2);c.rotate(options.headTilt||0);
  if(hair.id==='H50')eraseApprovedHair(c,options.appearance,options.alt);
  else{const img=battleHairReadyImage(hair);if(img){eraseApprovedHair(c,options.appearance,options.alt);drawBattleHairImage(c,img,BATTLE_HAIR_OPS_BOX);}}
  c.restore();
 }
+function paintSpearProfile(c,j,options,flashes){
+ if(!profileGiA.has(c)||options.appearance?.outfit!=='gi')return paintSpearAnatomicalBody(c,j,options,flashes);
+ const i=options.alt?1:0,P=appearancePalette(options.appearance,pal[i],i);P.customHair=options.appearance.customHair??null;
+ return paintSpearAnatomicalBody(c,j,{...options,headA:()=>{
+  c.save();c.translate(j.head[0]*2,-j.head[1]*2);c.rotate(options.headTilt||0);
+  c.scale(2,2);paintOrdinaryProfile(c,damagePalette(c,P,flashes,'head'));c.restore();
+ }},flashes);
+}
 function paintThreeCombatHair(c,id,p,P,alt,flash,appearance){
- paintThreeCombat(c,id,p,P,alt,flash,appearance);
+ if((id==='bolopunch'||profileGiA.has(c))&&P.outfit==='gi'&&profileBattleArt.has(c)){
+  const opts={palette:P,aCloth:profileGiA.has(c),paintHead:(g)=>{
+   const H=damagePalette(c,P,flash,'head');
+   c.save();c.translate(g.head[0]*2,-g.head[1]*2);c.scale(2,2);paintOrdinaryProfile(c,H);c.restore();
+  }};
+  paintThreeCombat(c,id,p,P,alt,flash,appearance,opts);
+  return;
+ }
+ paintThreeCombat(c,id,p,P,alt,flash,appearance,profileGiA.has(c)?{palette:P,aCloth:true}:null);
  const hair=appearance?.customHair;if(!battleHairValid(hair))return;
  let j=null;try{j=threePaintGeometry(id,p)?.joints??null;}catch{j=null;}
  if(!j?.head)return;
@@ -528,8 +589,8 @@ function paintThreeCombatHair(c,id,p,P,alt,flash,appearance){
  else{const img=battleHairReadyImage(hair);if(img){eraseApprovedHair(c,appearance,alt);drawBattleHairImage(c,img,BATTLE_HAIR_OPS_BOX);}}
  c.restore();
 }
-function paintFourTraceHair(c,rig,P,flash){
- paintFourTrace(c,rig,P,flash);
+function paintFourTraceHair(c,rig,P,flash,sideArt=false){
+ paintFourTrace(c,rig,P,flash,sideArt);
  const hair=P?.customHair;if(!battleHairValid(hair))return;
  const o=rig;if(!o?.head||!o?.chest||o.headView==='front')return;
  const yaw=o.headView?.includes('back')?Math.PI:o.headView?.includes('left')?Math.PI/2:0,w=o.weight??0;
@@ -567,7 +628,7 @@ function paintBodyUppercutHair(c,row,P){
  else{const img=battleHairReadyImage(hair);if(img){eraseProfileHair(c,P);drawBattleHairImage(c,img,[-20,-20,36,48]);}}
  c.restore();
 }
-function paintOrdinaryProfile(c,P){path(c,[pt(-5,-6),pt(1,-7),pt(5,-4),pt(5,0),pt(7,2),pt(5,3),pt(5,6),pt(1,8),pt(-3,6),pt(-5,2)],P.skin);if(!paintBattleHair(c,P.customHair))path(c,(hairShape(P.hairStyle)||[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]]).map(p=>pt(...p)),P.hair);oval(c,-2,1,1.5,2,P.light);line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);}
+function paintOrdinaryProfile(c,P){path(c,[pt(-5,-6),pt(1,-7),pt(5,-4),pt(5,0),pt(7,2),pt(5,3),pt(5,6),pt(1,8),pt(-3,6),pt(-5,2)],P.skin);profileFacePlane(c,P);if(!paintBattleHair(c,P.customHair)){path(c,(hairShape(P.hairStyle)||[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]]).map(p=>pt(...p)),P.hair);if(profileBattleArt.has(c)){c.save();c.clip();path(c,[pt(-6,-7),pt(-2,-8),pt(2,-6.4),pt(4,-5),pt(-1,-5.3),pt(-4,-4.8)],'#a6a5b450',null);c.restore();}}if(!profileFaceDetails(c,P)){oval(c,-2,1,1.5,2,P.light);line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);}}
 // rig29 restyle painter (inserted into renderer.js by make-rig29-renderer.py).
 // Production painter for the approved "rest" display routes: accepted-neutral,
 // accepted-knee (all phases), interrupted-knee and the targeted mid/low guards.
@@ -592,7 +653,14 @@ const restyleSurfaces=[];
 function restyleSurface(w,h){for(const s of restyleSurfaces){if(!s.used&&s.canvas.width>=w&&s.canvas.height>=h){s.used=true;const x=s.canvas.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);return s;}}const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const s={canvas,used:true};restyleSurfaces.push(s);return s;}
 function restyleShapePath(x,op){x.beginPath();if(op[0]==='poly'){op[1].forEach(([px,py],k)=>k?x.lineTo(px,py):x.moveTo(px,py));x.closePath();}else if(op[0]==='oval'){x.ellipse(op[1][0],op[1][1],op[2],op[3],op[5]||0,0,Math.PI*2);}else if(op[0]==='line'){x.moveTo(op[1][0],op[1][1]);x.lineTo(op[2][0],op[2][1]);}}
 function restyleDrawShape(x,op,color){restyleShapePath(x,op);x.fillStyle=x.strokeStyle=color;if(op[0]==='line'){x.lineWidth=op[3];x.lineCap='round';x.stroke();}else x.fill();}
-function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null){
+function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headTilt=0){
+ if(profileBattleArt.has(c)&&appearance?.outfit==='gi'){
+  const ops=approvedBodyOperations(j,face,alt,appearance,headTilt,true),start=ops.findIndex(o=>o[0]==='region'&&o[1]==='head'),end=ops.findIndex((o,k)=>k>start&&o[0]==='region');
+  const P=appearancePalette(appearance,pal[alt?1:0],alt?1:0);P.customHair=appearance?.customHair??null;
+  paintApprovedOperations(c,ops.slice(0,start),flashes);
+  const prev=c.contactPart;c.contactPart='head';c.save();c.translate(j.head[0]*2,-j.head[1]*2);if(headTilt)c.rotate(headTilt);c.scale(2,2);paintOrdinaryProfile(c,damagePalette(c,P,flashes,'head'));c.restore();c.contactPart=prev;
+  paintApprovedOperations(c,ops.slice(end),flashes);return;
+ }
  try{
   const M=c.getTransform();
   if(!M||Math.abs(M.b)>1e-9||Math.abs(M.c)>1e-9||!M.a||!M.d)throw Error('restyle transform');
@@ -617,7 +685,7 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null){
    const setId=x=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;};
    const blit=(x,src,w,h)=>x.drawImage(src,0,0,w,h,0,0,w,h);
    const wipeQ=x=>{setId(x);x.clearRect(0,0,LW,LH);};
-   const bx=body.getContext('2d');setOps(bx);
+   const bx=body.getContext('2d');setOps(bx);const profileColors=profileBattleArt.get(c);if(profileColors)profileBattleArt.set(bx,profileColors);else profileBattleArt.delete(bx);
    const normalPal=appearancePalette(appearance,pal[alt?1:0],alt?1:0);normalPal.customHair=appearance?.customHair??null;
    const commonPal=appearancePalette(appearance,alt?{skin:'#aa7458',light:'#d69a76',shade:'#794f41',cloth:'#773e43',bright:'#a95b58'}:{skin:'#ce956b',light:'#f0bb81',shade:'#9c684c',cloth:'#255660',bright:'#3f7d83'},alt?1:0);
    const remap=new Map(['skin','light','shade','cloth','bright'].map(k=>[commonPal[k],normalPal[k]]));
@@ -677,10 +745,10 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null){
    bx.drawImage(fxFull,0,0,W,H,0,0,W,H);
    c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0,W,H,devMinX,devMinY,W,H);c.restore();
   }finally{for(const s of held)s.used=false;}
- }catch(err){paintApprovedBodyHair(c,j,face,alt,flashes,appearance);}
+ }catch(err){paintApprovedBody(c,j,face,alt,flashes,appearance);}
 }
 
-function sweepUntagged_head(c,h,s,P,turn,spinYaw=0,spinWeight=0){const oldHeadPart=c.contactPart;if(P.hookPreserveHair)c.contactPart='hookNeck';segment(c,pt(s.x,s.y+1),pt(h.x-1,h.y+5),3.1,2.8,P.skin,P.light);c.contactPart=oldHeadPart;c.save();c.translate(h.x,h.y);if(P.hookPreserveHair){paintHookContinuousHead(c,h,s,P,spinWeight);c.restore();return;}if(spinWeight>.5&&Math.cos(spinYaw)<-.25){path(c,[pt(-5,-5),pt(0,-8),pt(5,-5),pt(6,2),pt(3,7),pt(-3,7),pt(-6,2)],P.skin);path(c,P.hookPreserveHair&&hairShape(P.hairStyle)?hairShape(P.hairStyle).map(p=>pt(...p)):[pt(-6,2),pt(-6,-3),pt(-3,-7),pt(2,-8),pt(6,-4),pt(6,3),pt(3,5),pt(0,3),pt(-3,5)],P.hair);line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();return;}if(spinWeight>.5?Math.sin(spinYaw)>.3:turn>1.4)c.scale(-1,1);c.rotate(Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25);paintOrdinaryProfile(c,P);c.restore();}
+function sweepUntagged_head(c,h,s,P,turn,spinYaw=0,spinWeight=0,giFront=null){const oldHeadPart=c.contactPart;if(P.hookPreserveHair)c.contactPart='hookNeck';const lo=pt(s.x,s.y+1),hi=pt(h.x-1,h.y+5);segment(c,lo,hi,3.1,2.8,P.skin,P.light);if(giFront!==null&&P.outfit==='gi'&&profileBattleArt.has(c)){c.contactPart='body';paintGiRearNeckFabric(c,lo,hi,P,giFront);}c.contactPart=oldHeadPart;c.save();c.translate(h.x,h.y);if(P.hookPreserveHair){paintHookContinuousHead(c,h,s,P,spinWeight);c.restore();return;}if(spinWeight>.5&&Math.cos(spinYaw)<-.25){path(c,[pt(-5,-5),pt(0,-8),pt(5,-5),pt(6,2),pt(3,7),pt(-3,7),pt(-6,2)],P.skin);path(c,P.hookPreserveHair&&hairShape(P.hairStyle)?hairShape(P.hairStyle).map(p=>pt(...p)):[pt(-6,2),pt(-6,-3),pt(-3,-7),pt(2,-8),pt(6,-4),pt(6,3),pt(3,5),pt(0,3),pt(-3,5)],P.hair);line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();return;}if(spinWeight>.5?Math.sin(spinYaw)>.3:turn>1.4)c.scale(-1,1);c.rotate(Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25);paintOrdinaryProfile(c,P);c.restore();}
 /** The original character, retargeted to measured projected segments. */
 function idleSpinRig(t){
  const o=poseFor({pose:'idle'},t),r=upperBodyRig(o),la=ik(r.nearShoulder,o.frontHand,18,17,1),ra=ik(r.farShoulder,o.rearHand,18,17,1),ll=ik(r.nearHip,o.frontFoot,26,25,-1),rl=ik(r.farHip,o.rearFoot,26,25,-1);
@@ -692,7 +760,7 @@ export function humanSpinPoseFor(f,t=0,targetX=null){return spinHumanPose(f.acti
 function sweepUntagged_spinHead(c,o,P){
  if(o.headView!=='front'){
   const yaw=o.headView.includes('back')?Math.PI:o.headView.includes('left')?Math.PI/2:0;
-  return head(c,o.head,o.chest,P,0,yaw,o.weight);
+  return head(c,o.head,o.chest,P,0,yaw,o.weight,giHeadFront(o));
  }
  const h=o.head,s=o.chest;segment(c,pt(s.x,s.y+1),pt(h.x,h.y+5),3.1,2.8,P.skin,P.light);c.save();c.translate(h.x,h.y);
  path(c,[pt(-5,-5),pt(0,-7),pt(5,-5),pt(6,1),pt(4,6),pt(0,8),pt(-4,6),pt(-6,1)],P.skin);
@@ -725,6 +793,15 @@ function spinFoot(c,p,side,P,far){
   oval(c,ankle.x,ankle.y,2.7,2.1,far?P.shade:P.skin);oval(c,ankle.x-.5,ankle.y-.5,1.3,.8,P.light);
  }
 }
+// Draw-only palette; geometry and clipping stay unchanged.
+function legacyGiSleeve(c,P,far){
+ return P.outfit==='gi'&&profileBattleArt.has(c)?[...giSleeveFabric(P,far),true]:null;
+}
+function legacyGiTrouser(c,P,far){
+ if(P.outfit!=='gi'||!profileBattleArt.has(c))return null;
+ const [base,shade,light]=giLegFabric(P,far);
+ return [base,light,shade];
+}
 function paintHumanSpin(c,o,P,flash=null){
  const p=o.points,order=o.partOrder,legP=damagePalette(c,P,flash,'leg',p.leftKnee);
  const bodyP=damagePalette(c,P,flash,'body'),headP=damagePalette(c,P,flash,'head');
@@ -735,11 +812,12 @@ function paintHumanSpin(c,o,P,flash=null){
   if(part==='torso'){torso(c,o,bodyP,P);continue;}
   if(part==='head'){spinHead(c,o,headP);continue;}
   const side=part.startsWith('left')?'left':'right',partP=side==='left'&&/Thigh|Shin|Foot/.test(part)?legP:P,isFar=part.includes('Arm')||part.includes('Hand')?farArm(side):far(side),skin=isFar?partP.shade:partP.skin,light=isFar?partP.skin:partP.light;
-  if(part.endsWith('Thigh')){const a=p[side+'Hip'],b=p[side+'Knee'];if(a&&b){segment(c,a,b,5.5,3.6,skin,light,partP.shade);segment(c,a,lerp(a,b,.53),6,5.1,isFar?P.cloth:P.bright,P.cloth);}}
-  else if(part.endsWith('Shin')){const a=p[side+'Knee'],b=p[side+'Ankle'];if(a&&b){segment(c,a,b,3.5,2.1,skin,light,partP.shade);segment(c,lerp(a,b,.88),b,2.3,2.1,partP.wrap,'#fff5de');}}
+  const fabric=(part.endsWith('Thigh')||part.endsWith('Shin'))?legacyGiTrouser(c,partP,isFar):/UpperArm|Forearm/.test(part)?legacyGiSleeve(c,P,isFar):null;
+  if(part.endsWith('Thigh')){const a=p[side+'Hip'],b=p[side+'Knee'];if(a&&b){if(!giPlayCloth(c,p,side,part,partP,isFar)){segment(c,a,b,5.5,3.6,...(fabric||[skin,light,partP.shade]));segment(c,a,lerp(a,b,.53),6,5.1,isFar?P.cloth:P.bright,P.cloth);}}}
+  else if(part.endsWith('Shin')){const a=p[side+'Knee'],b=p[side+'Ankle'];if(a&&b){if(!giPlayCloth(c,p,side,part,partP,isFar))segment(c,a,b,3.5,2.1,...(fabric||[skin,light,partP.shade]));segment(c,lerp(a,b,.88),b,2.3,2.1,partP.wrap,'#fff5de');}}
   else if(part.endsWith('Foot'))spinFoot(c,p,side,partP,isFar);
-  else if(part.endsWith('UpperArm')){const a=p[side+'Shoulder'],b=p[side+'Elbow'];if(a&&b)segment(c,a,b,3.8,2.7,skin,light,P.shade);}
-  else if(part.endsWith('Forearm')){const guide=o.guides[part],a=guide?.start||p[side+'Elbow'],b=guide?.end||p[side+'Wrist'];if(a&&b){segment(c,a,b,2.9,1.8,skin,light,P.shade);segment(c,lerp(a,b,.72),b,2.2,2.2,P.wrap,'#fff4dd');}}
+  else if(part.endsWith('UpperArm')){const a=p[side+'Shoulder'],b=p[side+'Elbow'];if(a&&b&&!giPlayCloth(c,p,side,part,P,isFar))segment(c,a,b,3.8,2.7,...(fabric||[skin,light,P.shade]));}
+  else if(part.endsWith('Forearm')){const guide=o.guides[part],a=guide?.start||p[side+'Elbow'],b=guide?.end||p[side+'Wrist'];if(a&&b){if(!giPlayCloth(c,p,side,part,P,isFar,guide))segment(c,a,b,2.9,1.8,...(fabric||[skin,light,P.shade]));segment(c,lerp(a,b,.72),b,2.2,2.2,P.wrap,'#fff4dd');}}
   else if(part.endsWith('Hand')){const wrist=p[side+'Wrist'],handPoint=p[side+'Hand'];if(wrist&&handPoint){if(Math.hypot(wrist.x-handPoint.x,wrist.y-handPoint.y)>.1)segment(c,wrist,handPoint,1.8,2.2,skin,light,P.shade);hand(c,handPoint,Math.hypot(wrist.x-handPoint.x,wrist.y-handPoint.y)>.1?wrist:p[side+'Elbow']||wrist,P,isFar);}}
  }
 }
@@ -756,12 +834,13 @@ function paintLegacyHigh(c,o,P,flash){
   if(part==='torso'){torso(c,o,bodyP,P);continue;}
   if(part==='head'){spinHead(c,{...o,weight:1},headP);continue;}
   const side=part.startsWith('left')?'left':'right',isArm=/Arm|Hand/.test(part),isFar=far(side,isArm?'UpperArm':'Thigh'),Q=side==='left'&&!isArm?legP:P,skin=isFar?Q.shade:Q.skin,light=isFar?Q.skin:Q.light;
-  if(part.endsWith('Thigh')){segment(c,p[side+'Hip'],p[side+'Knee'],5.5,3.6,skin,light,Q.shade);segment(c,p[side+'Hip'],lerp(p[side+'Hip'],p[side+'Knee'],.53),6,5.1,isFar?P.cloth:P.bright,P.cloth);}
-  else if(part.endsWith('Shin')){segment(c,p[side+'Knee'],p[side+'Ankle'],3.5,2.1,skin,light,Q.shade);segment(c,lerp(p[side+'Knee'],p[side+'Ankle'],.88),p[side+'Ankle'],2.3,2.1,Q.wrap,'#fff5de');}
+  const fabric=(part.endsWith('Thigh')||part.endsWith('Shin'))?legacyGiTrouser(c,Q,isFar):/UpperArm|Forearm/.test(part)?legacyGiSleeve(c,P,isFar):null;
+  if(part.endsWith('Thigh')){if(!giPlayCloth(c,p,side,part,Q,isFar)){segment(c,p[side+'Hip'],p[side+'Knee'],5.5,3.6,...(fabric||[skin,light,Q.shade]));segment(c,p[side+'Hip'],lerp(p[side+'Hip'],p[side+'Knee'],.53),6,5.1,isFar?P.cloth:P.bright,P.cloth);}}
+  else if(part.endsWith('Shin')){if(!giPlayCloth(c,p,side,part,Q,isFar))segment(c,p[side+'Knee'],p[side+'Ankle'],3.5,2.1,...(fabric||[skin,light,Q.shade]));segment(c,lerp(p[side+'Knee'],p[side+'Ankle'],.88),p[side+'Ankle'],2.3,2.1,Q.wrap,'#fff5de');}
   else if(part.endsWith('Foot')){const a=p[side+'Ankle'],f=o.feet[side];if(side==='right')continuousSupportFoot(c,a,f.angle,Q,isFar,f.pivot);else foot(c,a,f.angle,Q,isFar,0,f.pointed?1:0,f.projection);}
-  else if(part.endsWith('UpperArm'))segment(c,p[side+'Shoulder'],p[side+'Elbow'],3.8,2.7,skin,light,Q.shade);
+  else if(part.endsWith('UpperArm')){if(!giPlayCloth(c,p,side,part,P,isFar))segment(c,p[side+'Shoulder'],p[side+'Elbow'],3.8,2.7,...(fabric||[skin,light,Q.shade]));}
   else {c.save();if(side==='left'&&o.armClip?.length){c.beginPath();for(const poly of o.armClip){poly.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();}c.clip();}
-   if(part.endsWith('Forearm')){segment(c,p[side+'Elbow'],p[side+'Wrist'],2.9,1.8,skin,light,Q.shade);if(!(side==='left'&&o.suppressFullLeftFist))segment(c,lerp(p[side+'Elbow'],p[side+'Wrist'],.72),p[side+'Wrist'],2.2,2.2,Q.wrap,'#fff4dd');}
+   if(part.endsWith('Forearm')){if(!giPlayCloth(c,p,side,part,P,isFar))segment(c,p[side+'Elbow'],p[side+'Wrist'],2.9,1.8,...(fabric||[skin,light,Q.shade]));if(!(side==='left'&&o.suppressFullLeftFist))segment(c,lerp(p[side+'Elbow'],p[side+'Wrist'],.72),p[side+'Wrist'],2.2,2.2,Q.wrap,'#fff4dd');}
    else if(!(side==='left'&&o.suppressFullLeftFist))hand(c,p[side+'Hand'],p[side+'Elbow'],Q,isFar);c.restore();}
  }
 }
@@ -907,7 +986,7 @@ export function backfistTraceReceiverPaint(f,time=0,battle=null,index=0,postResu
  return {rig,branch:rest?'traceRestRig':'fourTraceInterrupted-jab',time,phase:f.action?.phase??null,
   drawX:clamp((Number(shownX)||0)/800)*800,facing:f.facing??(index?-1:1)};
 }
-function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=false,dutchPaintOperations=null,skipShadow=false,readOnlyFatigue=false,restDisplay=false){
+function fighterDraw(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=false,dutchPaintOperations=null,skipShadow=false,readOnlyFatigue=false,restDisplay=false){
  const status=staminaStatus(f),breath=sampleFatigue(battle?.fighters?.[i]||f,t,breathingEligible(f,battle),Math.max(0,(status.required-status.current)/STAMINA_RULES.restRecovery),readOnlyFatigue);
  const newImpact=(battle?.events||[]).filter(e=>e.fighter===i&&e.type==='hit'&&(TECH_BY_ID[e.technique]?.postureKind||e.receiverPosture)).at(-1),hitAge=newImpact?(battle.tick-newImpact.tick)/60+(battle.done?Math.max(0,postResultSeconds):0):Infinity,hitEase=smooth(hitAge/.12);
  const shownX=Number.isFinite(f.finishFrozenRootX)?f.finishFrozenRootX:traceDisplayRoot(battle,f,i,postResultSeconds);
@@ -930,20 +1009,20 @@ function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=
  if(f.finishFourTraceEntry){const blend=smooth((Math.max(0,postResultSeconds)-.18)/.08),alpha=c.globalAlpha;c.save();c.globalAlpha=alpha*(1-blend);paintFourTraceHair(c,f.finishFourTraceEntry.rig,P,flash);c.restore();if(blend>0){c.save();c.globalAlpha=alpha*blend;c.scale(.5,.5);paintApprovedBodyHair(c,f.finishFourTraceEntry.joints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();}c.restore();return;}
  const sharedTrace=backfistTraceReceiverPaint(f,t,battle,i,postResultSeconds);
  if(sharedTrace){paintFourTraceHair(c,sharedTrace.rig,P,flash);c.restore();return;}
- if(f.interruptedStrike?.fourTrace&&!f.finishFallJoints){const p=fourTraceInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime);paintFourTraceHair(c,p.rig,P,flash);c.restore();return;}
- if(isFourTrace(f.action?.technique)&&!f.finishFallJoints){const p=fourTracePose(f.action.technique,f.action.elapsed,f.action.contactLimit);paintFourTraceHair(c,p.rig,P,flash);c.restore();return;}
+ if(f.interruptedStrike?.fourTrace&&!f.finishFallJoints){const p=fourTraceInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime);paintFourTraceHair(c,p.rig,P,flash,f.interruptedStrike.action?.technique==='sidekick');c.restore();return;}
+ if(isFourTrace(f.action?.technique)&&!f.finishFallJoints){const p=fourTracePose(f.action.technique,f.action.elapsed,f.action.contactLimit);paintFourTraceHair(c,p.rig,P,flash,f.action.technique==='sidekick');c.restore();return;}
  if(f.interruptedStrike?.action?.technique==='dutchlow'&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintDutchHair(c,dutchlowInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
- if(f.interruptedStrike?.action?.technique==='spear'&&f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);paintSpearBattleHair(c,j,{face,alt:i%2!==0,appearance:f.appearance});c.restore();c.restore();return;}
+ if(f.interruptedStrike?.action?.technique==='spear'&&f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);paintSpearProfile(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);paintSpearBattleHair(c,j,{face,alt:i%2!==0,appearance:f.appearance});c.restore();c.restore();return;}
  if(f.interruptedStrike?.joints&&!f.finishFallJoints){const j=interruptedPose(f.interruptedStrike,t-f.interruptedStrike.createdTime);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&f.interruptedStrike.action?.technique==='knee')paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBodyHair(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
  if(f.finishFallJoints&&f.bodyUppercutFall?.weight>0){paintBodyUppercut(c,f.finishFallJoints,f.bodyUppercutFall.frameIndex,f.bodyUppercutFall.weight,P,i%2!==0,flash,f.appearance);c.restore();return;}
  if(f.finishFallJoints&&f.interruptedStrike?.action?.technique==='dutchlow'){
   const p=dutchlowKO(f.interruptedStrike,f.finishFallJoints,postResultSeconds,f.finishHeadTilt||0);
   c.save();c.scale(.5,.5);paintDutchHair(c,p,i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;
  }
- if(f.finishFallJoints&&f.interruptedStrike?.action?.technique==='spear'){c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,f.finishFallJoints,{face,alt:i%2!==0,appearance:f.appearance,headTilt:f.finishHeadTilt},flash);paintSpearBattleHair(c,f.finishFallJoints,{face,alt:i%2!==0,appearance:f.appearance,headTilt:f.finishHeadTilt});c.restore();c.restore();return;}
+ if(f.finishFallJoints&&f.interruptedStrike?.action?.technique==='spear'){c.save();c.scale(.5,.5);paintSpearProfile(c,f.finishFallJoints,{face,alt:i%2!==0,appearance:f.appearance,headTilt:f.finishHeadTilt},flash);paintSpearBattleHair(c,f.finishFallJoints,{face,alt:i%2!==0,appearance:f.appearance,headTilt:f.finishHeadTilt});c.restore();c.restore();return;}
  if(f.finishFallJoints){c.save();c.scale(.5,.5);paintApprovedBodyHair(c,f.finishFallJoints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();c.restore();return;}
  if(f.action?.technique==='dutchlow'){c.save();c.scale(.5,.5);if(dutchPaintOperations){if(!paintOpsWithBattleHair(c,dutchPaintOperations,flash,f.appearance?.customHair))paintApprovedOperations(c,dutchPaintOperations,flash);}else paintDutchHair(c,dutchlowPose(f.action.elapsed,f.action.contactLimit),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
- if(f.action?.technique==='spear'){const j=acceptedGamePose('spear',f.action.elapsed,f.action.contactLimit).joints;c.save();c.scale(.5,.5);paintSpearAnatomicalBody(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);paintSpearBattleHair(c,j,{face,alt:i%2!==0,appearance:f.appearance});c.restore();c.restore();return;}
+ if(f.action?.technique==='spear'){const j=acceptedGamePose('spear',f.action.elapsed,f.action.contactLimit).joints;c.save();c.scale(.5,.5);paintSpearProfile(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);paintSpearBattleHair(c,j,{face,alt:i%2!==0,appearance:f.appearance});c.restore();c.restore();return;}
  if(acceptedMove(f.action?.technique)||(!f.action&&f.techniques?.some(acceptedIdleMove))){const j=f.action?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:fatigueApprovedPose(acceptedNeutral(f,t),breath);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&(!f.action||f.action.technique==='knee'))paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBodyHair(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
  const other=battle?.fighters?.[1-i];let guardContact=null;
  const tracedSpin=f.action?.technique==='spinkick'&&f.pose!=='down';
@@ -1010,6 +1089,10 @@ function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=
  // New-posture contacts show contact first, then ease into the existing recoil.
  // This never changes HP/position/action or any old-standing matchup artwork.
  if(f.pose==='hit'&&hitAge>=0&&hitAge<.12){const before=poseFor({...f,pose:'idle'},t,guardContact,bodyAim);o=Object.fromEntries(Object.keys(o).map(k=>[k,typeof o[k]==='number'?mix(before[k],o[k],hitEase):lerp(before[k],o[k],hitEase)]));}
+ // The vertical jump uses the legacy torso, not the forward-jump native rig.
+ // Use the same belt/hem artwork as neutral on this visual path only.
+ if(profileBattleArt.has(c)&&P.outfit==='gi'&&(f.action?.technique==='jumpkick'||f.interruptedStrike?.action?.technique==='jumpkick'))
+  o={...o,jumpProfileWaist:true,giFront:smooth((Math.min(-o.rearFoot.y,-o.frontFoot.y)-4)/18)};
  const responseAge=response&&Number.isFinite(battle?.tick)&&Number.isFinite(response.tick)?(battle.tick-response.tick)/60:Infinity;
  if(response?.type==='block'&&responseAge>=0&&responseAge<.16&&f.action?.technique==='guard'&&f.pose!=='hit'){const recoil=Math.sin(responseAge/.16*Math.PI)*2.2;for(const k of ['chest','head','rearHand','frontHand'])o[k]=pt(o[k].x-recoil,o[k].y+recoil*.25);}
 
@@ -1023,13 +1106,13 @@ function fighter(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryOnly=
   arm(c,nearShoulder,o.frontHand,P,true,1);
   leg(c,farHip,o.rearFoot,P,false,0,o.rearPivot);torso(c,o,bodyP,P);
   if(sweepingForward)leg(c,nearHip,o.frontFoot,legP,false,o.footAngle,o.frontPivot,o.footPoint);
-  head(c,o.head,o.chest,headP,o.turn,o.spinYaw,o.spinWeight);arm(c,farShoulder,o.rearHand,P,false,1);
+  head(c,o.head,o.chest,headP,o.turn,o.spinYaw,o.spinWeight,giHeadFront(o));arm(c,farShoulder,o.rearHand,P,false,1);
  }else{
   const crossFoot=Number.isFinite(o.hookTraceWeight)?(o.hookRearFootAngle||0):interruptedCross?(o.crossRearFootAngle||0):f.pose!=='hit'?(f.action?.technique==='cross'?observedCrossPose(f.action,o,o,o).rearFootAngle:['highkick','roundkick'].includes(f.action?.technique)?observedKickPose(f.action,o,o,o).rearFootAngle:0):0;
   if(hookRearLegForward)leg(c,nearHip,o.frontFoot,legP,true,o.footAngle,o.frontPivot,o.footPoint,measuredRig?.frontLeg);else leg(c,farHip,o.rearFoot,P,true,crossFoot,o.rearPivot,0,measuredRig?.rearLeg,['highkick','roundkick'].includes(f.action?.technique)&&f.pose!=='hit');
   // Rotation brings the rear straight in front, without hiding the fist.
   if(crossForward)arm(c,nearShoulder,o.frontHand,P,true,1,measuredRig?.frontArm);else if(f.action?.technique!=='hook'||!o.hookWeight)arm(c,farShoulder,o.rearHand,P,true,1,measuredRig?.rearArm);
-  if(hookRearLegForward)leg(c,farHip,o.rearFoot,P,false,crossFoot,o.rearPivot,0,measuredRig?.rearLeg);else leg(c,nearHip,o.frontFoot,legP,false,o.footAngle,o.frontPivot,o.footPoint,measuredRig?.frontLeg);torso(c,Number.isFinite(o.hookTraceWeight)?{...o,spinWeight:o.hookTraceWeight,spinYaw:o.hookTorsoYaw,hookTorsoNear:nearShoulder,hookTorsoFar:farShoulder}:o,bodyP,P);head(c,o.head,o.chest,Number.isFinite(o.hookTraceWeight)?{...headP,hookPreserveHair:true}:headP,o.turn,Number.isFinite(o.hookTraceWeight)?Math.PI:o.spinYaw,Number.isFinite(o.hookTraceWeight)?o.hookHeadBackWeight:o.spinWeight);
+  if(hookRearLegForward)leg(c,farHip,o.rearFoot,P,false,crossFoot,o.rearPivot,0,measuredRig?.rearLeg);else leg(c,nearHip,o.frontFoot,legP,false,o.footAngle,o.frontPivot,o.footPoint,measuredRig?.frontLeg);torso(c,Number.isFinite(o.hookTraceWeight)?{...o,spinWeight:o.hookTraceWeight,spinYaw:o.hookTorsoYaw,hookTorsoNear:nearShoulder,hookTorsoFar:farShoulder}:o,bodyP,P,measuredRig?[measuredRig.rearLeg,measuredRig.frontLeg]:null);head(c,o.head,o.chest,Number.isFinite(o.hookTraceWeight)?{...headP,hookPreserveHair:true}:headP,o.turn,Number.isFinite(o.hookTraceWeight)?Math.PI:o.spinYaw,Number.isFinite(o.hookTraceWeight)?o.hookHeadBackWeight:o.spinWeight,giHeadFront(Number.isFinite(o.hookTraceWeight)?{...o,spinWeight:o.hookTraceWeight,spinYaw:o.hookTorsoYaw,hookTorsoNear:nearShoulder,hookTorsoFar:farShoulder}:o));
   if(f.action?.technique==='hook'&&o.hookWeight)arm(c,farShoulder,o.rearHand,P,false,1);
   if(crossForward)arm(c,farShoulder,o.rearHand,P,false,1,measuredRig?.rearArm);else arm(c,nearShoulder,o.frontHand,P,false,1,f.action?.technique==='hook'&&o.hookWeight>0?{a:nearShoulder,b:o.hookElbow,c:o.frontHand}:measuredRig?.frontArm);
  }
@@ -1047,20 +1130,34 @@ function background(c,key){const [wall,wood,view]=THEMES[key]||THEMES.japan;c.fi
 // Game-authored inter-character depth: a round low kick's foot passes
 // behind the receiving leg. Damage still requires visible lower-shin contact.
 // This does not claim recovered3D depth or alter any accepted rig coordinates.
-function lowLegOcclusion(c,battle,time,postSeconds,restDisplay=false){if(!battle||battle.done||!Array.isArray(battle.fighters)||battle.fighters.length<2)return;for(let i=0;i<2;i++){const att=battle.fighters[i],def=battle.fighters[1-i];if(att.action?.technique!=='lowkick')continue;const info=acceptedContact(att,def,time);if(!info||info.footClearance===null||info.footClearance>=.3||!info.legOcclusionReceivers?.length)continue;const p=fourTracePose('lowkick',att.action.elapsed,att.action.contactLimit),x=28+att.x*.41,face=att.action.facing??att.facing,floor=189;function capsule(a,b,r1,r2){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,n=[-dy/l,dx/l],v=[[a[0]+n[0]*r1,a[1]+n[1]*r1],[b[0]+n[0]*r2,b[1]+n[1]*r2],[b[0]-n[0]*r2,b[1]-n[1]*r2],[a[0]-n[0]*r1,a[1]-n[1]*r1]];v.forEach((q,j)=>j?c.lineTo(...q):c.moveTo(...q));c.closePath();for(const[q,r]of[[a,r1],[b,r2]]){c.moveTo(q[0]+r,q[1]);c.ellipse(q[0],q[1],r,r,0,0,Math.PI*2);}}c.save();c.beginPath();for(const[a,b,r1,r2]of info.legOcclusionReceivers)capsule([x+a[0],floor-a[1]],[x+b[0],floor-b[1]],r1,r2);c.clip();c.beginPath();const k=p.rig.points.leftKnee,a=p.rig.points.leftAnkle;capsule([x+face*k.x,floor+k.y],[x+face*a.x,floor+a.y],3.5,2.1);fourTraceFootOutline(p.rig).forEach((q,j)=>{const v=[x+face*q[0],floor-q[1]];j?c.lineTo(...v):c.moveTo(...v)});c.closePath();c.clip();const idx=1-i,f=presentationFighter(def,battle,postSeconds),flash=damageFlashesFor(battle,idx,postSeconds),response=(battle.events||[]).filter(e=>e.fighter===idx&&(e.type==='block'||e.type==='dodge')).at(-1);fighter(c,f,idx,time,flash,battle,response,postSeconds,false,null,false,false,restDisplay);c.restore();}}
+// Separate from the contact-geometry contexts; this is a display-only flag.
+function fighter(...args){
+ const [c,f,,,,,,,geometryOnly]=args, 
+       wanted=!(args[8]===true)&&f.appearance?.outfit==='gi'&&profileBattleArt.has(c);
+ const saved=profileGiA.has(c);if(wanted)profileGiA.add(c);
+ try{return fighterDraw(...args);}finally{if(!saved)profileGiA.delete(c);}
+}
+// Scope match-only tailoring per fighter, even when the other fighter wears a gi.
+function withGiFighter(c,f,giOnly,paint){
+ const colors=giOnly&&f.appearance?.outfit!=='gi'?profileBattleArt.get(c):null;
+ if(!colors)return paint();
+ profileBattleArt.delete(c);
+ try{return paint();}finally{profileBattleArt.set(c,colors);}
+}
+function lowLegOcclusion(c,battle,time,postSeconds,restDisplay=false,profileGiOnly=false){if(!battle||battle.done||!Array.isArray(battle.fighters)||battle.fighters.length<2)return;for(let i=0;i<2;i++){const att=battle.fighters[i],def=battle.fighters[1-i];if(att.action?.technique!=='lowkick')continue;const info=acceptedContact(att,def,time);if(!info||info.footClearance===null||info.footClearance>=.3||!info.legOcclusionReceivers?.length)continue;const p=fourTracePose('lowkick',att.action.elapsed,att.action.contactLimit),x=28+att.x*.41,face=att.action.facing??att.facing,floor=189;function capsule(a,b,r1,r2){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,n=[-dy/l,dx/l],v=[[a[0]+n[0]*r1,a[1]+n[1]*r1],[b[0]+n[0]*r2,b[1]+n[1]*r2],[b[0]-n[0]*r2,b[1]-n[1]*r2],[a[0]-n[0]*r1,a[1]-n[1]*r1]];v.forEach((q,j)=>j?c.lineTo(...q):c.moveTo(...q));c.closePath();for(const[q,r]of[[a,r1],[b,r2]]){c.moveTo(q[0]+r,q[1]);c.ellipse(q[0],q[1],r,r,0,0,Math.PI*2);}}c.save();c.beginPath();for(const[a,b,r1,r2]of info.legOcclusionReceivers)capsule([x+a[0],floor-a[1]],[x+b[0],floor-b[1]],r1,r2);c.clip();c.beginPath();const k=p.rig.points.leftKnee,a=p.rig.points.leftAnkle;capsule([x+face*k.x,floor+k.y],[x+face*a.x,floor+a.y],3.5,2.1);fourTraceFootOutline(p.rig).forEach((q,j)=>{const v=[x+face*q[0],floor-q[1]];j?c.lineTo(...v):c.moveTo(...v)});c.closePath();c.clip();const idx=1-i,f=presentationFighter(def,battle,postSeconds),flash=damageFlashesFor(battle,idx,postSeconds),response=(battle.events||[]).filter(e=>e.fighter===idx&&(e.type==='block'||e.type==='dodge')).at(-1);withGiFighter(c,f,profileGiOnly,()=>fighter(c,f,idx,time,flash,battle,response,postSeconds,false,null,false,false,restDisplay));c.restore();}}
 // View-only Dutch near-shin/sock/strike-foot scene layer. Reuses exactly the
 // already approved R22 foreground operations; no geometry, clock or save changes.
 const dutchLegPart=p=>/Leg|Thigh|Shin|Foot/.test(p||'');
 const dutchSceneShadow=style=>style==='#26333d26'||style==='#314c4650';
-function dutchForegroundMask(raw,accept){let part=null,fill=raw.fillStyle,stroke=raw.strokeStyle;const stack=[];return new Proxy(raw,{get(o,k){if(k==='contactPart')return part;if(k==='save')return()=>{stack.push([fill,stroke]);o.save();};if(k==='restore')return()=>{o.restore();[fill,stroke]=stack.pop()||[o.fillStyle,o.strokeStyle];};if(['fill','stroke','fillRect','strokeRect'].includes(k))return(...args)=>{if(!accept(part,k,k.startsWith('stroke')?stroke:fill)||o.globalAlpha===0)return;return o[k](...args)};const v=o[k];return typeof v==='function'?v.bind(o):v},set(o,k,v){if(k==='contactPart'){part=v;return true;}if(k==='fillStyle')fill=v;if(k==='strokeStyle')stroke=v;o[k]=v;return true;}});}
+function dutchForegroundMask(raw,accept){let part=null,fill=raw.fillStyle,stroke=raw.strokeStyle;const stack=[];const proxy=new Proxy(raw,{get(o,k){if(k==='contactPart')return part;if(k==='drawImage'&&profileBattleArt.has(proxy))return(...args)=>{if(accept(part,k,fill))return o.drawImage(...args);};if(k==='save')return()=>{stack.push([fill,stroke]);o.save();};if(k==='restore')return()=>{o.restore();[fill,stroke]=stack.pop()||[o.fillStyle,o.strokeStyle];};if(['fill','stroke','fillRect','strokeRect'].includes(k))return(...args)=>{if(!accept(part,k,k.startsWith('stroke')?stroke:fill)||o.globalAlpha===0)return;return o[k](...args)};const v=o[k];return typeof v==='function'?v.bind(o):v},set(o,k,v){if(k==='contactPart'){part=v;return true;}if(k==='fillStyle')fill=v;if(k==='strokeStyle')stroke=v;o[k]=v;return true;}});return proxy;}
 
 function dutchForegroundPair(shown,battle,time){const a=shown[0]?.f;if(a?.action?.technique!=='dutchlow'||a.action.elapsed<=0||a.action.elapsed>=.9)return false;return !(a.finishFallJoints||a.interruptedStrike||a.pose==='down'||sweepReceiving(a,time)||backfistReceiving(a,time)||ownsAxe(a)||a.jumpFallState||jumpStateFor(a,time)||a.backstep||a.reviewedThreeFall||threeReceiving(a,time)||a.finishFourTraceEntry);}
 
-function dutchForegroundOperations(f){const ops=dutchOperations(dutchlowPose(f.action.elapsed,f.action.contactLimit),{alt:false,appearance:f.appearance}),at=ops.findLastIndex(o=>o[0]==='region'&&o[1]==='leg'),end=ops.findIndex((o,i)=>i>at&&o[0]==='region');if(at<0||end<=at)throw Error('Dutch foreground section missing');const foreground=ops.slice(at+1,end);if(foreground.filter(o=>o.contactPart==='strikeLeg').length!==7||!foreground.some(o=>o.contactPart==='supportFoot'))throw Error('Dutch existing foreground contract changed');const front=new Set(foreground);return{base:ops.filter(o=>!front.has(o)),front:[['region','leg'],...foreground]};}
+function dutchForegroundOperations(f,tailored=false){const ops=dutchOperations(dutchlowPose(f.action.elapsed,f.action.contactLimit),{alt:false,appearance:f.appearance,tailored}),at=ops.findLastIndex(o=>o[0]==='region'&&o[1]==='leg'),end=ops.findIndex((o,i)=>i>at&&o[0]==='region');if(at<0||end<=at)throw Error('Dutch foreground section missing');const foreground=ops.slice(at+1,end);if(foreground.filter(o=>o.contactPart==='strikeLeg').length!==(tailored&&f.appearance?.outfit==='gi'?4:7)||!foreground.some(o=>o.contactPart==='supportFoot'))throw Error('Dutch existing foreground contract changed');const front=new Set(foreground);return{base:ops.filter(o=>!front.has(o)),front:[['region','leg'],...foreground]};}
 
-function paintDutchForeground(c,f,battle,flash,postResultSeconds,ops){const x=28+clamp((Number(Number.isFinite(f.finishFrozenRootX)?f.finishFrozenRootX:traceDisplayRoot(battle,f,0,postResultSeconds))||0)/800)*328;c.save();c.translate(x,189);c.scale((f.facing??1)*.5,.5);paintApprovedOperations(c,ops,flash);c.restore();}
+function paintDutchForeground(c,f,battle,flash,postResultSeconds,ops){const x=28+clamp((Number(Number.isFinite(f.finishFrozenRootX)?f.finishFrozenRootX:traceDisplayRoot(battle,f,0,postResultSeconds))||0)/800)*328;c.save();c.translate(x,189);c.scale((f.facing??1)*.5,.5);const A=profileBattleArt.has(c)&&f.appearance?.outfit==='gi';if(A)profileGiA.add(c);try{paintApprovedOperations(c,ops,flash);}finally{if(A)profileGiA.delete(c);c.restore();}}
 
-export function drawArena(canvas,battle,country='japan',time=0,{postResultSeconds=0,sceneKind='dojo',backgroundImage=null}={}){if(!canvas)return;const c=canvas.getContext('2d');if(!c)return;const restDisplay=canvas.id==='arena'||c.canvas!==canvas;if(canvas.width!==1152)canvas.width=1152;if(canvas.height!==648)canvas.height=648;c.setTransform(3,0,0,3,0,0);c.imageSmoothingEnabled=true;const raw=typeof country==='string'?country:(country?.id||'japan'),key=({jp:'japan',th:'thailand',br:'brazil',kr:'korea',fr:'france',us:'usa'})[raw]||raw;const street=backgroundImage||sceneImage(sceneKind,raw);if(street){c.imageSmoothingEnabled=false;c.drawImage(street,0,0,384,216);c.imageSmoothingEnabled=true;}else if(sceneKind==='street'){c.fillStyle='#433653';c.fillRect(0,0,384,151);c.fillStyle='#514b5d';c.fillRect(0,151,384,65);}else background(c,key.toLowerCase());const shown=[];(battle?.fighters||[{x:270,facing:1,pose:'idle'},{x:530,facing:-1,pose:'guard'}]).forEach((original,i)=>{const f=presentationFighter(original,battle,postResultSeconds);const flash=damageFlashesFor(battle,i,postResultSeconds);const response=(battle?.events||[]).filter(e=>e.fighter===i&&(e.type==='block'||e.type==='dodge')).at(-1);shown[i]={f,flash,response};});const t=Number.isFinite(time)?time:0,paint=(ctx,i,dutchOps=null,skipShadow=false,masked=false)=>{const q=shown[i];fighter(ctx,q.f,i,t,q.flash,battle,q.response,postResultSeconds,false,dutchOps,skipShadow,false,restDisplay&&!masked);};if(dutchForegroundPair(shown,battle,t)&&shown.length===2){const ops=dutchForegroundOperations(shown[0].f);paint(c,0,ops.base);const d=shown[1].f,sx=28+clamp((Number(Number.isFinite(d.finishFrozenRootX)?d.finishFrozenRootX:traceDisplayRoot(battle,d,1,postResultSeconds))||0)/800)*328;oval(c,sx,191,24,3,'#26333d26');paint(dutchForegroundMask(c,(part,kind,style)=>dutchLegPart(part)||!part&&dutchSceneShadow(style)),1,null,true,true);paintDutchForeground(c,shown[0].f,battle,shown[0].flash,postResultSeconds,ops.front);paint(dutchForegroundMask(c,(part,kind,style)=>!dutchLegPart(part)&&!(!part&&dutchSceneShadow(style))),1,null,true,true);}else shown.forEach((q,i)=>paint(c,i));lowLegOcclusion(c,battle,Number.isFinite(time)?time:0,postResultSeconds,restDisplay);if(battle?.done&&postResultSeconds>=FINISH_PRESENTATION.titleStart){c.save();c.globalAlpha=Math.min(1,(postResultSeconds-FINISH_PRESENTATION.titleStart)/.18);c.fillStyle='#101b27e8';c.fillRect(66,25,252,55);c.font='bold 30px sans-serif';c.textAlign='center';c.fillStyle=battle.winner==='player'?'#f2cf77':'#efaa9b';c.fillText(battle.winner==='player'?'勝利':battle.winner==='opponent'?'敗北':'引き分け',192,65);c.restore();}}
+function drawArenaNative(canvas,battle,country='japan',time=0,{postResultSeconds=0,sceneKind='dojo',backgroundImage=null,profileGiOnly=false}={}){if(!canvas)return;const c=canvas.getContext('2d');if(!c)return;const restDisplay=canvas.id==='arena'||c.canvas!==canvas;if(canvas.width!==1152)canvas.width=1152;if(canvas.height!==648)canvas.height=648;c.setTransform(3,0,0,3,0,0);c.imageSmoothingEnabled=true;const raw=typeof country==='string'?country:(country?.id||'japan'),key=({jp:'japan',th:'thailand',br:'brazil',kr:'korea',fr:'france',us:'usa'})[raw]||raw;const street=backgroundImage||sceneImage(sceneKind,raw);if(street){c.imageSmoothingEnabled=false;c.drawImage(street,0,0,384,216);c.imageSmoothingEnabled=true;}else if(sceneKind==='street'){c.fillStyle='#433653';c.fillRect(0,0,384,151);c.fillStyle='#514b5d';c.fillRect(0,151,384,65);}else background(c,key.toLowerCase());const shown=[];(battle?.fighters||[{x:270,facing:1,pose:'idle'},{x:530,facing:-1,pose:'guard'}]).forEach((original,i)=>{const f=presentationFighter(original,battle,postResultSeconds);const flash=damageFlashesFor(battle,i,postResultSeconds);const response=(battle?.events||[]).filter(e=>e.fighter===i&&(e.type==='block'||e.type==='dodge')).at(-1);shown[i]={f,flash,response};});const t=Number.isFinite(time)?time:0,paint=(ctx,i,dutchOps=null,skipShadow=false,masked=false)=>{const q=shown[i];withGiFighter(ctx,q.f,profileGiOnly,()=>fighter(ctx,q.f,i,t,q.flash,battle,q.response,postResultSeconds,false,dutchOps,skipShadow,false,restDisplay&&(!masked||profileBattleArt.has(ctx))));};const mask=(accept)=>{const proxy=dutchForegroundMask(c,accept);if(shown[1].f.appearance?.outfit==='gi'&&profileBattleArt.has(c))profileBattleArt.set(proxy,profileBattleArt.get(c));return proxy;};if(dutchForegroundPair(shown,battle,t)&&shown.length===2){const ops=dutchForegroundOperations(shown[0].f,profileBattleArt.has(c));paint(c,0,ops.base);const d=shown[1].f,sx=28+clamp((Number(Number.isFinite(d.finishFrozenRootX)?d.finishFrozenRootX:traceDisplayRoot(battle,d,1,postResultSeconds))||0)/800)*328;oval(c,sx,191,24,3,'#26333d26');paint(mask((part,kind,style)=>dutchLegPart(part)||!part&&dutchSceneShadow(style)),1,null,true,true);paintDutchForeground(c,shown[0].f,battle,shown[0].flash,postResultSeconds,ops.front);paint(mask((part,kind,style)=>!dutchLegPart(part)&&!(!part&&dutchSceneShadow(style))),1,null,true,true);}else shown.forEach((q,i)=>paint(c,i));lowLegOcclusion(c,battle,Number.isFinite(time)?time:0,postResultSeconds,restDisplay,profileGiOnly);if(battle?.done&&postResultSeconds>=FINISH_PRESENTATION.titleStart){c.save();c.globalAlpha=Math.min(1,(postResultSeconds-FINISH_PRESENTATION.titleStart)/.18);c.fillStyle='#101b27e8';c.fillRect(66,25,252,55);c.font='bold 30px sans-serif';c.textAlign='center';c.fillStyle=battle.winner==='player'?'#f2cf77':'#efaa9b';c.fillText(battle.winner==='player'?'勝利':battle.winner==='opponent'?'敗北':'引き分け',192,65);c.restore();}}
 
 // Game-authored join adapter only: capture current legacy geometry for the
 // existing .108 action-time prefix. Approved core samples/times stay intact.
@@ -1090,7 +1187,7 @@ export function paintJumpNativeJoints(c,j,P,flash=[]){
  c.part='rightLeg';leg(c,p('support_hip'),p('support_ankle'),P,true,angle('support'),0,0,chain('support'));
  c.part='leftArm';arm(c,p('far_shoulder'),p('far_wrist'),P,true,1,{a:p('far_shoulder'),b:p('far_elbow'),c:p('far_wrist')});
  c.part='leftLeg';leg(c,p('strike_hip'),p('strike_ankle'),legP,false,angle('strike'),0,0,chain('strike'));
- c.part='torso';torso(c,{hip:p('center'),chest:p('chest'),bodyTurn:0,spinWeight:0},bodyP,P);c.part='head';head(c,p('head'),p('chest'),headP,0,0,0);
+ c.part='torso';torso(c,{hip:p('center'),chest:p('chest'),bodyTurn:0,spinWeight:0},bodyP,P,[chain('support'),chain('strike')]);c.part='head';head(c,p('head'),p('chest'),headP,0,0,0,0);
  c.part='rightArm';arm(c,p('near_shoulder'),p('near_wrist'),P,false,1,{a:p('near_shoulder'),b:p('near_elbow'),c:p('near_wrist')});
 }
 
@@ -1257,3 +1354,18 @@ function torso(...a){const c=a[0],old=c.contactPart;c.contactPart='body';try{ret
 function head(...a){const c=a[0],old=c.contactPart;c.contactPart='head';try{return sweepUntagged_head(...a);}finally{c.contactPart=old;}}
 
 function spinHead(...a){const c=a[0],old=c.contactPart;c.contactPart='head';try{return sweepUntagged_spinHead(...a);}finally{c.contactPart=old;}}
+
+export function drawArena(canvas,battle,country='japan',time=0,options={}){
+ const c=canvas?.getContext('2d');
+ if(!c||options.profileBattleArt===false||options.profileGiOnly&&!battle?.fighters?.some(f=>f.appearance?.outfit==='gi'))return drawArenaNative(canvas,battle,country,time,options);
+ const colors=new Set();
+ for(const [i,f]of (battle?.fighters??[]).entries()){
+  if(options.profileGiOnly?f.appearance?.outfit!=='gi':!['gi','tee','tank','shorts'].includes(f.appearance?.outfit))continue;
+  for(const base of [pal[i%2],APPROVED_HAIR_BASE[i%2]]){
+   const p=appearancePalette(f.appearance,base,i);colors.add(p.bright);colors.add(p.cloth);
+  }
+ }
+ profileBattleArt.set(c,colors);
+ try{return drawArenaNative(canvas,battle,country,time,options);}
+ finally{profileBattleArt.delete(c);}
+}

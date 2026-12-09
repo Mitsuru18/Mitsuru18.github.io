@@ -1,32 +1,43 @@
+import {profileGiA,giFinish,giSilhouette,giLegFabric,giSleeveFabric,paintGiRearNeckFabric,profileFacePlane,profileFaceDetails,giLight} from './approved-body.js';
 // Local isolated character rendering. Existing legacy Canvas palette/capsules/cloth retained.
 import {characterPalettes,leg,arm,torso,head,segment,hand,line,lerp,pt,path as drawPath,oval} from './chin-uppercut-art.js';
 function createPainter(initialPalette){let P=initialPalette;
+const art=c=>profileGiA.has(c)&&P.outfit==='gi';
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function legSurface(c,a,b,r1,r2,skin,light,weight){if(weight<1)segment(c,a,b,r1,r2,skin,light,P.shade);if(weight>0){c.save();c.globalAlpha*=weight;posteriorSegment(c,a,b,r1,r2,skin,light);c.restore();}}
 function drawTorsoSurface(c,p,yaw){
+ if(art(c)){
+ const front=Math.max(0,Math.cos(yaw));
+ torso(c,{hip:p.pelvis,chest:p.chest,bodyTurn:(8+5*front)/17.5,spinWeight:1,spinYaw:yaw,points:{leftHip:p.left_hip,leftKnee:p.left_knee,rightHip:p.right_hip,rightKnee:p.right_knee}},P);
+ return;
+ }
  const h=p.pelvis,s=p.chest,dx=s.x-h.x,dy=s.y-h.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,width=.55+.45*Math.abs(Math.cos(yaw));const at=(p,w)=>pt(p.x+nx*w*width,p.y+ny*w*width),back=ease((yaw-1.4)/.55);
  drawPath(c,[at(s,-7),pt(s.x-3,s.y-3),at(s,9),at(lerp(s,h,.32),9),at(h,6),pt(h.x,h.y+5),at(h,-6),at(lerp(s,h,.3),-8)],P.outfit&&P.outfit!=='shorts'?P.bright:P.skin);
  const side=-Math.cos(yaw);drawPath(c,[at(s,7*side),at(lerp(s,h,.5),6*side),at(h,6*side),at(h,side),at(lerp(s,h,.55),2*side),at(s,2*side)],P.outfit&&P.outfit!=='shorts'?P.cloth:P.shade,null);
  if(P.outfit&&P.outfit!=='shorts'){line(c,pt(s.x-4,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);line(c,pt(s.x+5,s.y),pt(s.x+1,s.y+7),P.cloth,1.5);}else if(back>0){c.save();c.globalAlpha*=back;line(c,pt(s.x,s.y+4),pt(h.x,h.y-8),P.shade,.7);line(c,pt(s.x-5,s.y+5),pt(s.x-2,s.y+12),P.shade,.65);line(c,pt(s.x+5,s.y+5),pt(s.x+2,s.y+12),P.shade,.65);c.restore();}
  if(back<1&&(!P.outfit||P.outfit==='shorts')){c.save();c.globalAlpha*=1-back;line(c,pt(s.x+2,s.y+7),pt(s.x+6,s.y+8),P.shade,.7);line(c,pt(s.x+2,s.y+8),pt(h.x+2,h.y-9),'#b37a58',.6);line(c,pt(h.x+2,h.y-8),pt(h.x+5,h.y-7),P.shade,.5);c.restore();}
 }
-function drawHeadSurface(c,h,s,back,pitch,finishTilt=null){
+function drawHeadSurface(c,h,s,back,pitch,finishTilt=null,torsoYaw=0){
  if(finishTilt!==null)pitch=finishTilt-(1-back)*Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25;
  // Head center stays fixed. Shape morph controls only appearance between the
  // existing right-profile and rear glyphs. No measured camera/anatomical yaw.
- if(back<1e-9&&Math.abs(pitch)<1e-9)return head(c,h,s,P,0);
- if(back>1-1e-9&&Math.abs(pitch)<1e-9)return head(c,h,s,P,0,2.65,1);
- segment(c,pt(s.x,s.y+1),pt(h.x-1,h.y+5),3.1,2.8,P.skin,P.light);
+ if(!art(c)&&back<1e-9&&Math.abs(pitch)<1e-9)return head(c,h,s,P,0);
+ if(!art(c)&&back>1-1e-9&&Math.abs(pitch)<1e-9)return head(c,h,s,P,0,2.65,1);
+ const lo=pt(s.x,s.y+1),hi=pt(h.x-1,h.y+5);segment(c,lo,hi,3.1,2.8,P.skin,P.light);if(art(c))paintGiRearNeckFabric(c,lo,hi,P,Math.max(0,Math.cos(torsoYaw)));
  const mixPoly=(a,b)=>a.map((p,i)=>pt(p[0]*(1-back)+b[i][0]*back,p[1]*(1-back)+b[i][1]*back));
  c.save();c.translate(h.x,h.y);c.rotate(pitch+(1-back)*Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25);
  const faceA=[[-5,-6],[1,-7],[5,-4],[5,0],[7,2],[5,3],[5,6],[1,8],[-3,6],[-5,2]],faceB=[[-5,-5],[0,-8],[5,-5],[6,2],[6.1,3],[5,4.2],[3,7],[0,7],[-3,7],[-6,2]];
  drawPath(c,mixPoly(faceA,faceB),P.skin);
+ if(art(c)){c.save();c.clip();c.globalAlpha*=1-.77*back;profileFacePlane(c,P);c.restore();}
+
  const hairA=[[-5,2],[-6,-2],[-5,-6],[-1,-8],[3,-7],[5,-4],[1,-4],[-1,-2],[-3,-2],[-3,2]],hairB=[[-6,2],[-6,-3],[-3,-7],[2,-8],[5,-6],[6,-4],[6,3],[3,5],[0,3],[-3,5]];
  drawPath(c,mixPoly(hairA,hairB),P.hair);
+ if(art(c)){c.save();c.clip();drawPath(c,[pt(-6,-7),pt(-2,-8),pt(2,-6.4),pt(4,-5),pt(-1,-5.3),pt(-4,-4.8)],giLight(P.hair,'#101421',.27),null);c.restore();}
+
  // Rear-oblique view exposes only a narrow right ear/cheek edge. Eye and mouth
  // disappear while the head is still predominantly rear-facing.
  const earAlpha=back<.6?1:clamp((1-back)/.4);if(earAlpha>0){c.save();c.globalAlpha*=earAlpha;oval(c,-2+7.4*back,1.2+back,1.5*(1-.3*back),2*(1-.05*back),P.light);c.restore();}
- const faceAlpha=clamp((.60-back)/.60);if(faceAlpha>0){c.save();c.globalAlpha*=faceAlpha;line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);c.restore();}
+ const faceAlpha=clamp((.60-back)/.60);if(faceAlpha>0){c.save();c.globalAlpha*=faceAlpha;if(art(c)){profileFaceDetails(c,P);}else{line(c,pt(2,-1),pt(4,-.6),'#343036',.8);line(c,pt(3,4),pt(5,4),P.shade,.6);line(c,pt(0,6),pt(3,6),P.shade,.7);}c.restore();}
  if(back>.35){c.save();c.globalAlpha*=clamp((back-.35)/.65);line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();}
  c.restore();
 }
@@ -49,11 +60,20 @@ function drawPelvis(c,h,yaw){
 function paint(c,row,diagnostic=false,tint=()=>initialPalette){const p=Object.fromEntries(Object.entries(row.game_fit.points).map(([k,v])=>[k,pt(...v)])),surf=row.surface_application;
  const limb=(s,type)=>{c.contactPart=s+(type==='leg'?'Leg':'Arm');P=tint(type==='leg'?'leg':null);const far=s==='left',skin=P.outfit==='gi'?(far?P.cloth:P.bright):(far?P.shade:P.skin),light=P.outfit==='gi'?P.bright:(far?P.skin:P.light);
  if(type==='leg'){const a=p[s+'_hip'],b=p[s+'_knee'],e=p[s+'_ankle'],posterior=s==='right'?surf.right_leg_posterior_weight:0;
+ if(art(c)){
+  giFinish(c,giSilhouette(...[a,b,e].map(v=>[v.x,v.y]),true),...giLegFabric(P,far));
+  segment(c,lerp(b,e,.88),e,2.3,2.1,P.wrap,'#fff5de');drawFoot(c,row,s);return;
+ }
  legSurface(c,a,b,5.5,3.6,skin,light,posterior);legSurface(c,b,e,3.5,2.1,skin,light,posterior);
  segment(c,a,lerp(a,b,.53),6,5.1,far?P.cloth:P.bright,P.cloth);segment(c,lerp(b,e,.88),e,2.3,2.1,P.wrap,'#fff5de');drawFoot(c,row,s);
  if(posterior){const v={x:e.x-b.x,y:e.y-b.y},L=Math.hypot(v.x,v.y),n={x:-v.y/L,y:v.x/L};c.save();c.globalAlpha*=posterior;line(c,pt(b.x-n.x*1.4,b.y-n.y*1.4),pt(b.x+n.x*1.1,b.y+n.y*1.1),P.shade,.45);c.restore();}}
- else{const a=p[s+'_shoulder'],b=p[s+'_elbow'],w=p[s+'_wrist'],f=p[s+'_fist'];segment(c,a,b,3.8,2.7,skin,light,P.shade);if(['tee','gi'].includes(P.outfit))segment(c,a,lerp(a,b,P.outfit==='gi'?1:.48),3.85,3,far?P.cloth:P.bright,P.bright,P.cloth);segment(c,b,w,2.9,1.8,skin,light,P.shade);segment(c,lerp(b,w,.72),w,2.2,2.2,P.wrap,'#fff4dd');hand(c,f,row.r3_fit?.fist_orientation_reference_elbow?.[s]?pt(...row.r3_fit.fist_orientation_reference_elbow[s]):b,P,far);}};
- limb('left','leg');limb('left','arm');limb('right','leg');c.contactPart='body';P=tint('body');drawTorsoSurface(c,p,surf.torso_yaw);drawPelvis(c,p.pelvis,surf.pelvis_yaw);c.contactPart='head';P=tint('head');drawHeadSurface(c,p.head,p.chest,surf.head_back_weight,surf.head_pitch_display_radians,row.finishHeadTilt??null);limb('right','arm');
+ else{const a=p[s+'_shoulder'],b=p[s+'_elbow'],w=p[s+'_wrist'],f=p[s+'_fist'];if(art(c)){
+ const [base,lit,shade]=giSleeveFabric(P,far);
+ giFinish(c,giSilhouette(...[a,b,w].map(v=>[v.x,v.y]),false),base,shade,lit);
+ segment(c,lerp(b,w,.72),w,2.2,2.2,P.wrap,'#fff4dd');
+ hand(c,f,row.r3_fit?.fist_orientation_reference_elbow?.[s]?pt(...row.r3_fit.fist_orientation_reference_elbow[s]):b,P,far);return;
+ }segment(c,a,b,3.8,2.7,skin,light,P.shade);if(['tee','gi'].includes(P.outfit))segment(c,a,lerp(a,b,P.outfit==='gi'?1:.48),3.85,3,far?P.cloth:P.bright,P.bright,P.cloth);segment(c,b,w,2.9,1.8,skin,light,P.shade);segment(c,lerp(b,w,.72),w,2.2,2.2,P.wrap,'#fff4dd');hand(c,f,row.r3_fit?.fist_orientation_reference_elbow?.[s]?pt(...row.r3_fit.fist_orientation_reference_elbow[s]):b,P,far);}};
+ limb('left','leg');limb('left','arm');limb('right','leg');c.contactPart='body';P=tint('body');drawTorsoSurface(c,p,surf.torso_yaw);if(!art(c))drawPelvis(c,p.pelvis,surf.pelvis_yaw);c.contactPart='head';P=tint('head');drawHeadSurface(c,p.head,p.chest,surf.head_back_weight,surf.head_pitch_display_radians,row.finishHeadTilt??null,surf.torso_yaw);limb('right','arm');
  if(diagnostic){c.save();c.globalAlpha=.8;for(const s of ['left','right'])for(const[a,b]of[['hip','knee'],['knee','ankle'],['shoulder','elbow'],['elbow','fist']])line(c,p[s+'_'+a],p[s+'_'+b],s==='right'?'#ffdf8a':'#8fd8ff',.5);for(const[k,v]of Object.entries(p)){if(['chest','pelvis','head'].includes(k)||k.endsWith('_hip')||k.endsWith('_knee')){c.beginPath();c.arc(v.x,v.y,1,0,Math.PI*2);c.fillStyle=(row.completion[k]||k==='pelvis')?'#f49fe6':'#b0f1c3';c.fill();}}c.restore();}
 }
 
