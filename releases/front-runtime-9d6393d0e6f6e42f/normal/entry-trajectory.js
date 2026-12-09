@@ -9,7 +9,7 @@ import{frontkickSpaceForecast,frontLegIntrusion}from'./frontkick-space.js';
 import{spaceForecast,lowkickPastBody,sidekickSpaceForecast,sidekickSpaceInfo}from'./space-interruption.js';
 import{visibleFourSnapshot}from'./four-trace-ko.js';
 const clone=(source)=>{const memo=new Map();const walk=(v)=>{if(v===null||typeof v!=="object")return v;if(memo.has(v))return memo.get(v);if(Array.isArray(v)){const out=new Array(v.length);memo.set(v,out);for(const k of Object.keys(v))out[k]=walk(v[k]);return out;}const proto=Object.getPrototypeOf(v);if(proto!==Object.prototype&&proto!==null)return structuredClone(v);const out={};memo.set(v,out);for(const k of Object.keys(v))out[k]=walk(v[k]);return out;};return walk(source);},S=.41,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),round=v=>Math.round(v*1e4)/1e4,clock=()=>globalThis.performance?.now?.()??Date.now();
-const spaces={frontkick:frontkickSpaceForecast,lowkick:spaceForecast,sidekick:sidekickSpaceForecast};
+const spaces={frontkick:frontkickSpaceForecast,sidekick:sidekickSpaceForecast};
 export const hasEntrySpaceCheck=t=>isFourTrace(t?.id)&&!!spaces[t.id];
 const stores=new WeakMap();function store(b){let x=stores.get(b);if(!x){x={cache:new Map(),last:new Map(),metrics:{queries:0,evaluations:0,hits:0,pending:0,totalMs:0,maxMs:0,samples:0,spaceRejected:0,stepDenied:0}};stores.set(b,x);}return x;}
 export const entryMetrics=b=>clone(store(b).metrics);

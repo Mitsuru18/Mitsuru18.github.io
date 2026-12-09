@@ -339,7 +339,7 @@ export const JAB_LAUNCH_RANGE=130,JAB_APPROACH=112;
 // the plan slot in mixed kits (3 starts in 16 matches). The mid-motion space-forecast still
 // aborts launches the opponent escapes. Technique definition, damage and
 // the approved joint data are unchanged.
-export const STEPFRONTKICK_MIN_GAP=150,STEPFRONTKICK_MAX_GAP=195,STEPFRONTKICK_APPROACH=172;
+export const STEPFRONTKICK_MIN_GAP=150,STEPFRONTKICK_MAX_GAP=195,STEPFRONTKICK_APPROACH=172;export const LOWKICK_MIN_GAP=85,LOWKICK_MAX_GAP=220;
 // rig48 (user report 2026-12-08: 前蹴り enters the motion but cancels at the
 // knee-lift): the mid-motion space-forecast aborted stepfrontkick actions
 // during windup — measured space-cancels 35% of starts vs early opponents
@@ -876,7 +876,7 @@ function tryEntryBackstep(b,f,entry,options){if(f.cooldown>0&&!f.disengage)retur
 export function inspectEntry(b,index,id,options={}){return evaluateEntry(b,index,INDEX[id],ENTRY_CONTEXT,options);}
 
 // Counter replies use the same pre-charge geometry check, rather than bypassing it.
-function entryLaunchSafe(b,f,t){if(t?.id==='frontkick'||t?.id==='frontkickLegacy')return true;if(t?.id==='stepfrontkick'){const e=b.fighters[1-b.fighters.indexOf(f)],d=targetDistance(f,e,t);return d>=STEPFRONTKICK_MIN_GAP&&d<=STEPFRONTKICK_MAX_GAP;}if(!b.entryPolicy?.enabled||(!hasEntrySpaceCheck(t)&&!f.entrySpaceHistory?.[t.id]))return true;const q=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT);if(!q.pending&&!q.spaceSafe)rememberEntryFailure(b,f,t.id,'preflight-space');return !q.pending&&q.spaceSafe;}
+function entryLaunchSafe(b,f,t){if(t?.id==='frontkick'||t?.id==='frontkickLegacy')return true;if(t?.id==='stepfrontkick'){const e=b.fighters[1-b.fighters.indexOf(f)],d=targetDistance(f,e,t);return d>=STEPFRONTKICK_MIN_GAP&&d<=STEPFRONTKICK_MAX_GAP;}if(t?.id==='lowkick'){const e=b.fighters[1-b.fighters.indexOf(f)],d=targetDistance(f,e,t);return d>=LOWKICK_MIN_GAP&&d<=LOWKICK_MAX_GAP;}if(!b.entryPolicy?.enabled||(!hasEntrySpaceCheck(t)&&!f.entrySpaceHistory?.[t.id]))return true;const q=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT);if(!q.pending&&!q.spaceSafe)rememberEntryFailure(b,f,t.id,'preflight-space');return !q.pending&&q.spaceSafe;}
 
 // Six-motion release candidate: automatic backstep trial is disabled by default.
 // Independent isolated trials may explicitly opt in; public legacy movement is unchanged.
@@ -885,7 +885,7 @@ export function createBattle(options={}){const b=createTrialBattleCore(options);
 // Independent behavior-fix trial: a throttled/planning result is not a charge
 // authorization. Keep the original per-eligible-tick probability, then obtain
 // current geometry before spending SP. No bypass of actual contact/collision.
-function entryChargeSafe(b,f,t){if(t?.id==='frontkick'||t?.id==='frontkickLegacy')return true;if(t?.id==='stepfrontkick'){const e=b.fighters[1-b.fighters.indexOf(f)],d=targetDistance(f,e,t);if(d<STEPFRONTKICK_MIN_GAP||d>STEPFRONTKICK_MAX_GAP){f.plan=null;return false;}return true;}if(!b.entryPolicy?.enabled||(!hasEntrySpaceCheck(t)&&!f.entrySpaceHistory?.[t.id]))return true;const q=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT,{force:true});if(!q.spaceSafe){rememberEntryFailure(b,f,t.id,'precharge-current-space');f.plan=null;}return !q.pending&&q.spaceSafe;}
+function entryChargeSafe(b,f,t){if(t?.id==='frontkick'||t?.id==='frontkickLegacy')return true;if(t?.id==='stepfrontkick'){const e=b.fighters[1-b.fighters.indexOf(f)],d=targetDistance(f,e,t);if(d<STEPFRONTKICK_MIN_GAP||d>STEPFRONTKICK_MAX_GAP){f.plan=null;return false;}return true;}if(t?.id==='lowkick'){const e=b.fighters[1-b.fighters.indexOf(f)],d=targetDistance(f,e,t);if(d>LOWKICK_MAX_GAP){f.plan=null;return false;}return d>=LOWKICK_MIN_GAP;}if(!b.entryPolicy?.enabled||(!hasEntrySpaceCheck(t)&&!f.entrySpaceHistory?.[t.id]))return true;const q=evaluateEntry(b,b.fighters.indexOf(f),t,ENTRY_CONTEXT,{force:true});if(!q.spaceSafe){rememberEntryFailure(b,f,t.id,'precharge-current-space');f.plan=null;}return !q.pending&&q.spaceSafe;}
 
 // rig45 split: the two frontkick trajectories are separate techniques
 // now, so there is no per-launch motion selection left to make. キック
