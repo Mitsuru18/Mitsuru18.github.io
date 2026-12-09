@@ -422,6 +422,34 @@ export const MOTION_DATA={
       "manualEquip": true,
       "available": true,
       "inactiveReason": null
+    },
+    {
+      "id": "push",
+      "name": "押し出し",
+      "type": "push",
+      "target": "body",
+      "power": 0,
+      "cost": 8,
+      "range": 108,
+      "windup": 0.16,
+      "active": 0.1,
+      "recovery": 0.28,
+      "manualEquip": true,
+      "available": true,
+      "inactiveReason": null
+    },
+    {
+      "id": "stepfrontkick",
+      "name": "前蹴り",
+      "type": "kick",
+      "target": "body",
+      "power": 12,
+      "cost": 10,
+      "range": 156,
+      "windup": 0.24,
+      "recovery": 0.4,
+      "available": true,
+      "inactiveReason": null
     }
   ],
   "cup": [
@@ -1903,6 +1931,44 @@ export const MOTION_DATA={
       "place": "マニラ・巡回稽古",
       "prerequisite": "国の通常コースをクリアし、巡回を順に解放。Lv50以上の巡回相手に勝利（未習得時）。自分のレベル条件ではありません。",
       "firstOrdinalBasis": "日本開始の現行進行。既存の旅の開始国で巡回のレベル・初回番号が異なる場合があります。"
+    },
+    {
+      "skill": "stepfrontkick",
+      "country": "jp",
+      "countryName": "日本",
+      "opponentId": "jp-stage-11",
+      "opponentName": "伊藤 烈臣",
+      "place": "沖縄・海辺の道場",
+      "stage": 12,
+      "index": 11,
+      "kind": "dojo",
+      "prerequisite": "同じ国の前の全ステージに勝利し、この相手に勝利。初訪問は旅費45G（再訪0G）。",
+      "priorIds": [
+        "jp-dojo-0",
+        "jp-stage-1",
+        "jp-stage-2",
+        "jp-stage-3",
+        "jp-stage-4",
+        "jp-stage-5",
+        "jp-dojo-1",
+        "jp-stage-7",
+        "jp-stage-8",
+        "jp-dojo-2",
+        "jp-stage-10"
+      ]
+    },
+    {
+      "skill": "push",
+      "country": "ph",
+      "countryName": "フィリピン",
+      "kind": "rival",
+      "minLevel": 65,
+      "firstOpponentId": "ph-rival-4",
+      "firstOrdinal": 4,
+      "firstLevel": 68,
+      "place": "マニラ・巡回稽古",
+      "prerequisite": "国の通常コースをクリアし、巡回を順に解放。Lv65以上の巡回相手に勝利（未習得時）。自分のレベル条件ではありません。",
+      "firstOrdinalBasis": "日本開始の現行進行。既存の旅の開始国で巡回のレベル・初回番号が異なる場合があります。"
     }
   ],
   "defaults": [
@@ -2033,5 +2099,5 @@ export const MOTION_DATA={
     }
   ],
   "acquisitionNote": "通常戦での勝利報酬。learnCostの定義値は現在の購入操作を意味しません。大会で技の習得報酬はありません。本編連携では本編の装備を使用し、大会の種別で禁止技を除外します。旧独立大会の初期装備はパンチ・キック・上段ガード・スウェイ。",
-  "coverageNote": "現行通常30技と大会定義、現行自動variant、共通移動・反応・KOの表示見本、保持中の旧描画と停止資産を区別します。原本の全フレームを復元・検証したという意味ではありません。"
+  "coverageNote": "現行通常32技と大会定義、現行自動variant、共通移動・反応・KOの表示見本、保持中の旧描画と停止資産を区別します。原本の全フレームを復元・検証したという意味ではありません。"
 };
