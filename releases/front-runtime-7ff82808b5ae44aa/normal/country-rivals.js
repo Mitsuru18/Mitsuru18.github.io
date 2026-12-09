@@ -20,11 +20,11 @@ export function rivalLevel(base,ordinal){const end=rivalsThrough300(base);return
 // teachers (see PACING_REWARDS in progression.js), midguard moved from the
 // China rival lesson to the Japan rival lesson, and the sway/crouchpunch/
 // crouchlowkick anchors were lowered per the revised final plan.
-export const ADVANCED_LESSONS=Object.freeze([Object.freeze({country:'jp',minLevel:8,skill:'midguard'}),Object.freeze({country:'th',minLevel:12,skill:'lowguard'}),Object.freeze({country:'mm',minLevel:60,skill:'crouchpunch'}),Object.freeze({country:'ng',minLevel:75,skill:'crouchlowkick'})]);
+export const ADVANCED_LESSONS=Object.freeze([Object.freeze({country:'jp',minLevel:8,skill:'midguard'}),Object.freeze({country:'th',minLevel:12,skill:'lowguard'}),Object.freeze({country:'mm',minLevel:60,skill:'crouchpunch'}),Object.freeze({country:'ng',minLevel:75,skill:'crouchlowkick'}),Object.freeze({country:'ph',minLevel:65,skill:'push'})]);
 // Existing canonical techniques retain their historical 2D eligibility. New IDs
 // need separate, reviewed motion acceptance, even if availableIn2D defaults true.
 export const BASE_LESSON_TECHNIQUE_IDS=Object.freeze(["jab","frontkick","cross","hook","roundkick","sidekick","lowkick","knee","highkick","spinkick","jumpkick","crouchpunch","crouchlowkick","crouch","jump","guard","sway","pushkick","dutchlow","elbow","bolopunch","spear","axekick","midguard","lowguard"]);
-export const APPROVED_ADVANCED_2D=Object.freeze(['bodyuppercut','horizontalelbow','backfist']);
+export const APPROVED_ADVANCED_2D=Object.freeze(['bodyuppercut','horizontalelbow','backfist','push']);
 export function lessonTechniqueAvailable(id,{techniques=TECHNIQUES,approvedAdvanced2D=APPROVED_ADVANCED_2D}={}){return techniques.some(t=>t.id===id)&&availableIn2D(id)&&(BASE_LESSON_TECHNIQUE_IDS.includes(id)||approvedAdvanced2D.includes(id));}
 export const TECHNIQUE_LEVEL_BANDS=Object.freeze([{from:1,to:50},{from:51,to:100},{from:101,to:200},{from:201,to:300}].map(Object.freeze));
 export function rivalLessons(country,level,lessons=ADVANCED_LESSONS){return lessons.filter(x=>x.country===country&&Number.isSafeInteger(x.minLevel)&&x.minLevel>=1&&x.minLevel<=level&&lessonTechniqueAvailable(x.skill)).map(x=>x.skill);}

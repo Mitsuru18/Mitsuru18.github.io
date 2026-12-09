@@ -78,7 +78,7 @@ export function defenseOutcome(tech,defenseId,stamina=100){
 }
 export const SKILL_LIMITS={strike:4,defense:2,other:2};
 export const SKILL_CATEGORIES={strike:'打撃',defense:'守備',other:'その他'};
-export function skillCategory(id){if(RETIRED_SKILLS.includes(id))return null;const t=typeof id==='string'?INDEX[id]:null;return t?.type==='defense'?'defense':t?.type==='evasion'?'other':t?'strike':null;}
+export function skillCategory(id){if(RETIRED_SKILLS.includes(id))return null;const t=typeof id==='string'?INDEX[id]:null;return t?.type==='defense'?'defense':t?.type==='evasion'?'other':t?.type==='push'?'other':t?'strike':null;}
 /** Keep only known, unique skills within the same limits for either fighter. */
 export function limitLoadout(ids=[],known=ids){if(!Array.isArray(ids)||!Array.isArray(known))return [];const counts={strike:0,defense:0,other:0};return [...new Set(ids)].filter(id=>{if(id==='frontkickLegacy'||typeof id!=='string'||RETIRED_SKILLS.includes(id)||!TECHNIQUES.some(t=>t.id===id)||!known.includes(id))return false;const cat=skillCategory(id);return counts[cat]++<SKILL_LIMITS[cat];});}
 export const LOCOMOTION_RULES=Object.freeze({forward:90,backward:90});
@@ -153,7 +153,7 @@ function end(b){
 }
 function emitCombat(b,event){if(event.technique==='frontkick'){const af=Number.isInteger(event.attacker)?b.fighters[event.attacker]:null;if(af?.action?.publicSkillId==='stepfrontkick')event={...event,technique:'stepfrontkick',motionVariant:'approved-57'};}if(event.interruptedTechnique==='frontkick'){const df=Number.isInteger(event.fighter)?b.fighters[event.fighter]:null;if(df?.interruptedStrike?.action?.publicSkillId==='stepfrontkick')event={...event,interruptedTechnique:'stepfrontkick',interruptedMotionVariant:'approved-57'};}if(event.technique===SWEEP_INTERNAL_ID)event={...event,technique:'crouchlowkick',motionVariant:'sweep-r50'};if(event.interruptedTechnique===SWEEP_INTERNAL_ID)event={...event,interruptedTechnique:'crouchlowkick',interruptedMotionVariant:'sweep-r50'};if(event.technique==='frontkickLegacy'){event={...event,technique:'frontkick',motionVariant:'legacy-close'};}else if(event.technique==='frontkick')event={...event,motionVariant:'approved-57'};if(event.interruptedTechnique==='frontkickLegacy')event={...event,interruptedTechnique:'frontkick',interruptedMotionVariant:'legacy-close'};if(event.interruptedTechnique==='jumpkick101')event={...event,interruptedTechnique:'forwardjumpkick',interruptedMotionVariant:'approved101-experimental'};if(event.technique==='jumpkick101')event={...event,technique:'forwardjumpkick',motionVariant:'approved101-experimental'};b.events.push(event);if(!b.report||!['hit','block','miss','dodge'].includes(event.type))return;const receiver=event.receiver??event.fighter;if(!Number.isInteger(receiver)||!b.report.fighters[receiver])return;const records=b.report.fighters[receiver].moves,row=records[event.technique]??={technique:event.technique,target:event.target,hits:0,guards:0,misses:0,evades:0,damage:0,guardDamage:0};if(event.type==='hit'){row.hits++;row.damage+=event.appliedDamage??event.damage??0}if(event.type==='block'){row.guards++;row.damage+=event.appliedDamage??event.damage??0;row.guardDamage+=event.appliedDamage??event.damage??0}if(event.type==='miss')row.misses++;if(event.type==='dodge')row.evades++;}
 // Solid contact extends only the original kick; it does not make it a traced/retargeted move.
-export const solidContactMove=id=>(id==='frontkick'||id==='frontkickLegacy'||id==='stepfrontkick')||acceptedMove(id);
+export const solidContactMove=id=>(id==='frontkick'||id==='frontkickLegacy'||id==='stepfrontkick')||(acceptedMove(id)&&id!=='push');
 function contactBodyJoints(def,time){const sp=sweepReceiving(def,time);if(sp)return sp.joints;const bf=backfistReceiving(def,time);if(bf)return bf.joints;if(ownsAxe(def))return axePrototypePose(def,time).joints;const jp=jumpStateFor(def,time);if(jp)return jp.joints;if(def._entryFrozenJoints)return def._entryFrozenJoints;const receiver=threeReceiving(def,time);if(receiver)return threeReceiverSurface(receiver).joints;if(def.backstep)return backstepPose(def).joints;if(!def.action&&def.pose==='idle'&&def.traceRestRig)return fourTraceJoints(def.traceRestRig);
  if(targetedGuard(def.action?.technique))return targetedGuardPose(def.action.technique,def.action.elapsed);
  if(def.interruptedStrike?.joints)return interruptedPose(def.interruptedStrike,time-def.interruptedStrike.createdTime);
@@ -291,7 +291,7 @@ function resolveAttackCore(b,att,def,tech,temporal=null){
  const appliedDamage=Math.min(def.hp,damage);def.hp=Math.max(0,def.hp-damage);att.stats.hits++;att.stats.damage+=damage;
  if(appliedDamage>0){interruptBackstep(b,def,acceptedNeutral({...def,action:null,pose:'hit'},b.time));convertSpaceToDamage(def,b);}
  const r16Rebase=appliedDamage>0&&def.interruptedStrike?.r16Plan?{joints:jumpStateFor(def,b.time).joints,action:structuredClone(def.interruptedStrike.action),count:(def.interruptedStrike.rebaseCount||0)+1}:null;
- const canceled=appliedDamage>0&&def.action&&isStrike(INDEX[def.action.technique])?{...def.action}:null;
+ const canceled=appliedDamage>0&&def.action&&(isStrike(INDEX[def.action.technique])||def.action.technique==='push')?{...def.action}:null;
  if(canceled){const snapshot={...(canceled.technique===SWEEP_INTERNAL_ID?{sweepEntry:sweepPose(canceled.elapsed),sweepRecoveryPolicy:'fixed3D-snapshot-return-r50'}:{}),action:canceled,createdTime:b.time,createdTick:b.tick,duration:.2,facing:def.facing,legacyStart:(canceled.technique==='hook'?hookPaintPose(def,b.time,b):null)??(tech.id==='backfist'?legacyBackfistReceiverPaintPose(def,b.time,b,b.fighters.indexOf(def)):null)??visibleLegacyPose(def,b.time),legacyEnd:visibleLegacyPose({...def,action:null,pose:'hit'},b.time)};if(acceptedMove(canceled.technique)){snapshot.joints=acceptedGamePose(canceled.technique,canceled.elapsed,canceled.contactLimit,canceled.contactKneeSign,canceled.kneeTheta).joints;snapshot.neutral=acceptedNeutral({...def,action:null,pose:'hit'},b.time);if(isFourTrace(canceled.technique)){snapshot.fourTrace=fourTracePose(canceled.technique,canceled.elapsed,canceled.contactLimit);snapshot.neutral=fourTraceStanding(canceled.technique).joints;delete def.traceRestRig;delete def.traceRestId;}}if(backfist(canceled.technique)){snapshot.backfistFrame=backfistPose(canceled.elapsed);snapshot.duration=.2;def.backfistPrototypeRest=backfistInterrupted(snapshot,.2);}def.interruptedStrike=snapshot;def.action=null;def.plan=null;def.cooldown=Math.max(def.cooldown,.2);def.defenseCooldown=Math.max(def.defenseCooldown,.2);def.lastAction={technique:canceled.publicSkillId??INDEX[canceled.technique].publicSkillId??canceled.technique,...(jumpKick(canceled.technique)?{motionVariant:'approved101-experimental'}:{}),name:INDEX[canceled.technique].name,type:INDEX[canceled.technique].type,phase:'interrupted',startedTick:canceled.startedTick,phaseStartedTick:b.tick,expiresTick:b.tick+12};}
 
  if(appliedDamage>0&&axeBeforeReceive){if(tech.id==='uppercut'&&def.hp>0&&!b.done&&!def.axeFinish&&!def.finishFallJoints&&def.pose!=='down')captureRegisteredReceive(def,axeBeforeReceive,b.time);else capture(def,axeBeforeReceive,'receive');}
@@ -356,6 +356,81 @@ export const STEPFRONTKICK_MIN_GAP=150,STEPFRONTKICK_MAX_GAP=195,STEPFRONTKICK_A
 export const FRONTKICK_FORECAST_WINDOW=0.12;
 function splitJumpEntry(f,time){return f.traceRestRig||f.techniques.some(acceptedIdleMove)||ownsAxe(f)?contactBodyJoints({...f,action:null},time):jumpNativeNeutral(f,time);}
 export function jumpHybridPlan(b,index,entryCapture=null){const f=b.fighters[index],capture=entryCapture&&entryCapture.x===f.x&&entryCapture.time===b.time&&entryCapture.walkTime===f.walkTime&&entryCapture.facing===f.facing?entryCapture:null;return planJumpHybrid(b,index,{entry:capture?()=>capture.rig:splitJumpEntry,prepareEntry:prepareWalkSupportedEntry,adaptRoot:true,intentForecast:true,observedPlanTarget:d=>{const t=INDEX[d.plan],s=STRATEGIES[d.strategy];if(!t||!['balanced','outside'].includes(d.strategy)||solidContactMove(t.id)||worldStrike(t.id)||!isStrike(t)||t.cost>d.stamina-STAMINA_RULES.attackReserve)return null;return{target:curriculumDistance(d,Math.max(40,Math.min(s.distance,t.range-d.approachMargin))),attackSpacing:t.range-d.attackMargin,plan:t.id};},moveRate:movementRate,worldStrike,oldRange:INDEX.jumpkick.range-f.attackMargin,commonIdle:()=>false,rate:motionRate,parts:motionMicrostepParts,sweep:motionResolutionSweepSamples,receiverSeconds:observedReceiverSeconds,walk:predictObservedWalk,head:jumpReceivingHead,technique:id=>INDEX[id]});}
+// 押し出し (push, rig57): a power-0, non-strike two-handed shove whose only
+// effect is displacement.
+//  - Contact uses the legacy distance rule: launches when the anatomical
+//    target distance is within range+5 (frontPlannedRange), connects at
+//    range+12 at resolution, whiffs beyond that (same envelope as legacy
+//    strikes in resolveAttackCore).
+//  - Clean contact shoves the receiver PUSH_KNOCKBACK units away (arena
+//    clamped to [60,740] by the recoil state, so a cornered receiver gives
+//    less room). A midguard block (the only defenseOutcome 'block' for a
+//    body-target, non-swayable technique) cuts it to PUSH_KNOCKBACK_BLOCKED.
+//  - The shove cancels the receiver's in-progress strike (windup/active),
+//    clears its plan and imposes a .30s cooldown; the slide itself rides
+//    the existing recoil state (.22s).
+export const PUSH_KNOCKBACK=100,PUSH_KNOCKBACK_BLOCKED=40,PUSH_REPLAN_SECONDS=6,PUSH_MIN_PLAN_GAP=72;
+export const PUSH_FOLLOWUPS=Object.freeze({stepfrontkick:Object.freeze({min:150,max:195}),sidekick:Object.freeze({min:145,max:195})});
+function pushFollowUpFor(f,enemy,gap){
+ const dir=f.x<enemy.x?1:-1,room=Math.max(0,dir>0?740-enemy.x:enemy.x-60),after=gap+Math.min(PUSH_KNOCKBACK,room);
+ for(const id of f.techniques){const band=PUSH_FOLLOWUPS[id];if(band&&after>=band.min&&after<=band.max)return id;}
+ return null;
+}
+// Setup value only: the push is planned solely as a bridge to a follow-up
+// whose launch band sits above the current gap and which the shove's
+// resulting gap lands inside. Pressure never plans it (closing is its game);
+// counter does not spend a pending reply on it.
+function pushSetupPlan(b,f,enemy){
+ const t=INDEX.push;if(!t||!f.techniques.includes('push'))return null;
+ if(f.strategy==='pressure'||pendingReply(b,f))return null;
+  // Measured refinement: do not shove a distance fighter who is already set up to
+  // exploit the created gap (outside strategy + a known band follow-up). In the
+  // ph-rival-7 pool this feeding behaviour cost the pusher wins (2/12 vs 6/12 base).
+  if(enemy.strategy==='outside'&&['stepfrontkick','sidekick'].some(id=>PUSH_FOLLOWUPS[id]&&enemy.techniques.includes(id)))return null;
+ if(b.time<(f.pushBanUntil??0))return null;
+ if(f.stamina<t.cost+STAMINA_RULES.attackReserve)return null;
+ const gap=targetDistance(f,enemy,t);
+ if(gap<PUSH_MIN_PLAN_GAP||!aiDistanceWithin(gap,frontPlannedRange(b,f,t)))return null;
+ return pushFollowUpFor(f,enemy,gap);
+}
+function applyShove(b,att,def,kb,cancel){
+ const dir=att.x<def.x?1:-1,targetX=Math.max(60,Math.min(740,def.x+dir*kb));
+ def.recoil={startX:def.x,targetX,elapsed:0,seconds:.22};
+ if(cancel&&def.action&&isStrike(INDEX[def.action.technique])&&def.action.phase!=='recovery'){
+  const canceled={...def.action};
+  def.interruptedStrike={action:canceled,createdTime:b.time,createdTick:b.tick,duration:.2,facing:def.facing,legacyStart:visibleLegacyPose(def,b.time),legacyEnd:visibleLegacyPose({...def,action:null,pose:'hit'},b.time)};
+  def.action=null;def.plan=null;def.cooldown=Math.max(def.cooldown,.2);def.defenseCooldown=Math.max(def.defenseCooldown,.2);
+  def.lastAction={technique:canceled.publicSkillId??canceled.technique,name:INDEX[canceled.technique].name,type:INDEX[canceled.technique].type,phase:'interrupted',startedTick:canceled.startedTick,phaseStartedTick:b.tick,expiresTick:b.tick+12};
+  return canceled;
+ }
+ return null;
+}
+function resolvePush(b,att,def,tech){
+ const gap=Math.abs(att.x-def.x);
+ const contact={attacker:b.fighters.indexOf(att),receiver:b.fighters.indexOf(def),attackerX:att.x,receiverX:def.x,facing:att.facing,distance:gap};
+ if(gap>tech.range+12){recordPushMiss(b,att,def,tech);return;}
+ const receiving=def;
+ const defenseId=receiving.action?.phase==='active'&&receiving.techniques.includes(receiving.action.technique)?receiving.action.technique:null;
+ const outcome=defenseOutcome(tech,defenseId,receiving.stamina);
+ if(outcome==='block'){
+  defenseSucceeded(b,def);def.stats.blocked++;att.stats.hits++;
+  applyShove(b,att,def,PUSH_KNOCKBACK_BLOCKED,false);
+  def.pose='guard';def.poseTimer=.2;
+  emitCombat(b,{type:'block',fighter:b.fighters.indexOf(def),damage:0,appliedDamage:0,technique:tech.id,target:tech.target,defenseTechnique:defenseId,tick:b.tick,...contact,push:{knockback:PUSH_KNOCKBACK_BLOCKED,fromGap:gap,toGap:Math.abs(att.x-def.x)+0,blocked:true}});
+  log(b,`${att.name}：${tech.name}（${INDEX[defenseId].name}）押し戻しはわずかだった`);
+  return;
+ }
+ att.stats.hits++;
+ const canceled=applyShove(b,att,def,PUSH_KNOCKBACK,true);
+ def.pose='hit';def.poseTimer=.2;def.plan=null;def.cooldown=Math.max(def.cooldown,.30);
+ emitCombat(b,{type:'hit',fighter:b.fighters.indexOf(def),damage:0,appliedDamage:0,technique:tech.id,target:tech.target,defenseTechnique:null,tick:b.tick,...contact,push:{knockback:PUSH_KNOCKBACK,fromGap:gap,toGap:gap+PUSH_KNOCKBACK},...(canceled?{interruptedTechnique:canceled.technique,interruptedStartedTick:canceled.startedTick}:{})});
+ log(b,`${att.name}：${tech.name}！ ${def.name} を押し戻した`);
+ // Commit the follow-up: the next plan selection prefers the technique the
+ // shove was bridging to, while the created gap is still there.
+ const fu=pushFollowUpFor(att,def,gap);
+ if(fu)att.planAfterPush={id:fu,until:b.time+3};
+}
+function recordPushMiss(b,att,def,tech){att.stats.missed++;emitCombat(b,{type:'miss',reason:'range',fighter:b.fighters.indexOf(att),attacker:b.fighters.indexOf(att),receiver:b.fighters.indexOf(def),attackerX:att.x,receiverX:def.x,facing:att.facing,distance:Math.abs(att.x-def.x),tick:b.tick,technique:tech.id,target:tech.target});}
 function startAction(b,f,tech,entryCapture=null){
  if(f.sweepEnabled&&tech?.id==='crouchlowkick')tech=INDEX[SWEEP_INTERNAL_ID];
  if(tech?.id==='frontkick'||tech?.id==='frontkickLegacy')tech=contextualTechnique(b,f,'frontkick');
@@ -381,6 +456,7 @@ function startAction(b,f,tech,entryCapture=null){
  if(tech.id==='dutchlow'){const enemy=b.fighters[1-b.fighters.indexOf(f)],entryJoints=contactBodyJoints(enemy,b.time);f.action.stepTarget=Math.max(0,Math.min(DUTCH_STEP.distance,Math.abs(enemy.x-f.x)-DUTCH_STEP.minimumGap));f.action.stepApplied=0;f.action.dutchlowEntry={wallRangeStart:(f.action.facing??f.facing)===1?[8-(28+f.x*WORLD_TO_DRAW),376-(28+f.x*WORLD_TO_DRAW)]:[(28+f.x*WORLD_TO_DRAW)-376,(28+f.x*WORLD_TO_DRAW)-8],plannedStep:f.action.stepTarget,joints:Object.fromEntries(["center","chest","head","support_hip","support_knee","support_ankle","strike_hip","strike_knee","strike_ankle"].map(k=>[k,structuredClone(entryJoints[k])])),gap:Math.max(0,Math.abs(enemy.x-f.x)-f.action.stepTarget)*WORLD_TO_DRAW,face:f.action.facing??f.facing,defFace:enemy.action?.facing??enemy.facing};}
  f.lastAction={technique:tech.publicSkillId??stepPublic?.id??tech.id,...(jumpKick(tech.id)?{motionVariant:'approved101-experimental'}:{}),name:(stepPublic??tech).name,type:tech.type,phase:'windup',startedTick:b.tick,phaseStartedTick:b.tick,expiresTick:b.tick+Math.ceil(Math.max(.65,duration)*60/(motionRate(f)))};
  f.stamina=Math.max(0,f.stamina-tech.cost);
+ if(tech.id==='push')f.pushBanUntil=b.time+PUSH_REPLAN_SECONDS;
  if(isReactive(tech)){f.stats.defenses++;f.stats[tech.id+'Uses']=(f.stats[tech.id+'Uses']||0)+1;f.defenseCooldown=(duration+tech.defenseCooldown)*(f.strategy==='counter'?COUNTER_RULES.defenseCooldownScale:1);}
  else {if(f.strategy==='counter'&&f.counterPending)f.stats.counterAttacks++;if(pendingReply(b,f)){f.action.counterReplyPower=COUNTER_RULES.replyPower;f.stats.replyStarts=(f.stats.replyStarts||0)+1;}delete f.counterReplyUntil;f.counterPending=false;if(f.strategy==='counter')f.counterApproach=false;if(f.comboNext===tech.id){f.stats.comboFollows=(f.stats.comboFollows||0)+1;f.comboNext=null;}f.plan=null;f.stats.attacks++;}
  if(b.fighters.indexOf(f)===1&&!b.observed.includes(stepPublic?.id??tech.publicSkillId??tech.skillId??tech.id)){b.observed.push(stepPublic?.id??tech.publicSkillId??tech.skillId??tech.id);log(b,`相手の技：${(stepPublic??tech).name}`);}
@@ -638,10 +714,11 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   // This bounds work without clamping the ability or its linear rate.
   if(isStrike(t)&&!backfist(t.id)&&!act.hit&&previous<t.windup&&act.elapsed>=t.windup+active){const elapsed=act.elapsed;for(const q of ACTIVE_SWEEP_FRACTIONS){act.elapsed=t.windup+active*q;if(isFourTrace(t.id))advanceTraceRoot(b,i,previous);act.phase='active';act.phaseProgress=q;updateStrikeLimit(b,f,enemy,t,act);if(strikeResolutionReady(b,f,enemy,t)){act.hit=true;resolveAttack(b,f,enemy,t);break;}}if(!act.hit&&!nativeQueue.some(q=>q.act===act)){act.hit=true;if(act.r3ReceiverPending)recordR3PunchMiss(b,f,enemy,t);else if(t.id==='frontkickLegacy')recordFrontkickMiss(b,f,enemy,t);else if(acceptedMove(t.id))recordAcceptedMiss(b,f,enemy,t);}act.elapsed=elapsed;if(isFourTrace(t.id))advanceTraceRoot(b,i,previous);}
   updateStrikeLimit(b,f,enemy,t,act);
+  if(t.id==='push'&&!act.hit&&previous<t.windup&&act.elapsed>=t.windup+active){const savedPush=act.elapsed;act.elapsed=t.windup+active*.5;act.phase='active';act.phaseProgress=.5;act.hit=true;resolvePush(b,f,enemy,t);act.elapsed=savedPush;}
 
   if(act.elapsed<t.windup){act.phase='windup';act.phaseProgress=Math.min(1,act.elapsed/t.windup);displayPhase(f,'windup',b.tick);if(f.poseTimer===0)f.pose='ready';}
-  else if(act.elapsed<t.windup+active){act.phase='active';act.phaseProgress=Math.min(1,(act.elapsed-t.windup)/active);displayPhase(f,'active',b.tick);if(f.poseTimer===0)f.pose=isReactive(t)?t.id:t.type;if(isStrike(t)&&!act.hit&&(t.id!=='lowkick'||act.elapsed>=t.windup+active*.5)&&(strikeResolutionReady(b,f,enemy,t))){act.hit=true;resolveAttack(b,f,enemy,t);}}
-  else if(act.elapsed<t.windup+active+t.recovery){if(act.r3ReceiverPending&&!act.hit){act.hit=true;recordR3PunchMiss(b,f,enemy,t)}if(t.id==='frontkickLegacy'&&!act.hit){act.hit=true;recordFrontkickMiss(b,f,enemy,t)}if(acceptedMove(t.id)&&!act.hit&&!nativeQueue.some(q=>q.act===act)){act.hit=true;recordAcceptedMiss(b,f,enemy,t)}act.phase='recovery';act.phaseProgress=Math.min(1,(act.elapsed-t.windup-active)/t.recovery);displayPhase(f,'recovery',b.tick);if(f.poseTimer===0)f.pose='idle';}
+  else if(act.elapsed<t.windup+active){act.phase='active';act.phaseProgress=Math.min(1,(act.elapsed-t.windup)/active);displayPhase(f,'active',b.tick);if(f.poseTimer===0)f.pose=isReactive(t)?t.id:t.type;if(isStrike(t)&&!act.hit&&(t.id!=='lowkick'||act.elapsed>=t.windup+active*.5)&&(strikeResolutionReady(b,f,enemy,t))){act.hit=true;resolveAttack(b,f,enemy,t);}if(t.id==='push'&&!act.hit&&Math.abs(f.x-enemy.x)<=t.range+12){act.hit=true;resolvePush(b,f,enemy,t);}}
+  else if(act.elapsed<t.windup+active+t.recovery){if(t.id==='push'&&!act.hit){act.hit=true;recordPushMiss(b,f,enemy,t)}if(act.r3ReceiverPending&&!act.hit){act.hit=true;recordR3PunchMiss(b,f,enemy,t)}if(t.id==='frontkickLegacy'&&!act.hit){act.hit=true;recordFrontkickMiss(b,f,enemy,t)}if(acceptedMove(t.id)&&!act.hit&&!nativeQueue.some(q=>q.act===act)){act.hit=true;recordAcceptedMiss(b,f,enemy,t)}act.phase='recovery';act.phaseProgress=Math.min(1,(act.elapsed-t.windup-active)/t.recovery);displayPhase(f,'recovery',b.tick);if(f.poseTimer===0)f.pose='idle';}
   else {if(backfist(t.id))f.backfistPrototypeRest=backfistRest(144);if(isFourTrace(t.id)){f.traceRestRig=fourTracePose(t.id,act.elapsed,act.contactLimit).rig;f.traceRestId=t.id;}if(isFourTrace(t.id))f.traceLastRoot={technique:t.id,at:b.time,rootX:f.x,sourceNative:act.traceRoot?.lastSourceNative??0};if(f.combatTheme==='punch-low'){f.comboNext=act.technique==='jab'&&f.techniques.includes('cross')?'cross':['jab','cross'].includes(act.technique)&&f.techniques.includes('dutchlow')?'dutchlow':null;}if(f.axePrototype&&t.id==='axekick')capture(f,axePrototypePose(f,b.time),'exit');f.action=null;f.cooldown=.08+(1-s.aggression)*.3;}
  }else {
   if(f.backfistPrototypeRest&&f.poseTimer===0){delete f.backfistPrototypeRest;delete f.backfistReceiverSnapshot;}
@@ -658,12 +735,17 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   if(pressureRange.length&&!pressureRange.some(t=>t.id===f.plan))f.plan=null;
   const choices=pressureRange.length?pressureRange:affordable;
   if(f.comboNext&&affordable.some(t=>t.id===f.comboNext))f.plan=f.comboNext;
+  if(f.planAfterPush&&b.time<=f.planAfterPush.until&&affordable.some(t=>t.id===f.planAfterPush.id))f.plan=f.planAfterPush.id;
   // Commit to an approach for a move. Choosing only from the current range
   // made short punches and knees disappear after learning a long kick.
-  if(!f.plan||!affordable.some(t=>t.id===f.plan)){
+  if(!f.plan||!(affordable.some(t=>t.id===f.plan)||(f.plan==='push'&&b.time-(f.pushPlanAt??-1e9)<=4))){
+   const pushFu=pushSetupPlan(b,f,enemy);
+   if(pushFu){f.plan='push';f.pushFollowUp=pushFu;f.pushPlanAt=b.time;}
+   else{
    const weights=choices.map(t=>Math.sqrt(t.power)*curriculumWeight(f,t)*(t.id==='jab'?.8:1)*(aiDistanceWithin(dist,t.range+5)?1.15:1));
    let pick=random(b)*weights.reduce((a,v)=>a+v,0);
    f.plan=choices.find((t,n)=>(pick-=weights[n])<=0)?.id??null;
+   }
   }
   if(pendingReply(b,f)){
    const legal=affordable.filter(t=>aiDistanceWithin(targetDistance(f,enemy,t),frontPlannedRange(b,f,t))&&reviewedLaunchReady(f,enemy,t,b.time,b)&&(!solidContactMove(t.id)||(f.pose==='idle'&&f.poseTimer===0)));

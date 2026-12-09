@@ -41,6 +41,10 @@ function setup(id){let m=APPROVED_2D[id],base=commonStance();
 const setups=new Map();const get=id=>{if(!setups.has(id))setups.set(id,setup(id));return setups.get(id)};
 export function kneeSourceTime(t){if(t<=KNEE_RECOVERY.unchangedUntil)return t;let q=clamp((t-KNEE_RECOVERY.unchangedUntil)/KNEE_RECOVERY.compressedDuration),a=KNEE_RECOVERY.compressedDuration,b=KNEE_RECOVERY.sourceEnd-KNEE_RECOVERY.unchangedUntil;return KNEE_RECOVERY.unchangedUntil+a*q+(b-a)*(q*q*(3-2*q));}
 function originalGamePose(id,elapsed){if(!acceptedMove(id))return null;const s=get(id),coreDuration=id==='knee'?KNEE_RECOVERY.unchangedUntil+KNEE_RECOVERY.compressedDuration:s.m.duration,suffix=id==='knee'?KNEE_RECOVERY.suffix:GAME_JOIN.suffix,t=clamp(elapsed,0,GAME_JOIN.prefix+coreDuration+suffix);let joints,stage;
+ if(id==='push'){const tp=clamp(elapsed,0,s.m.duration);return{joints:translated(poseAt(s.m,tp),s.shift),stage:'approved',total:s.m.duration,approvedDuration:s.m.duration,coreDuration:s.m.duration,sourceElapsed:tp,coreTranslation:s.shift};}
+ // push (rig57): the hand-authored draft is authored on the technique's own
+ // .54s clock with the stance at both ends, so it samples directly without
+ // the GAME_JOIN in/out blends the traced datasets need.
  if(t<GAME_JOIN.prefix){joints=join(s.base,s.first,t/GAME_JOIN.prefix,s.base.support_toe[0]);stage='join-in'}
  else if(t<=GAME_JOIN.prefix+coreDuration){joints=translated(poseAt(s.m,id==='knee'?kneeSourceTime(t-GAME_JOIN.prefix):t-GAME_JOIN.prefix),s.shift);stage='approved'}
  else{joints=join(s.last,s.base,(t-GAME_JOIN.prefix-coreDuration)/suffix,s.base.support_toe[0]);stage='join-out'}
