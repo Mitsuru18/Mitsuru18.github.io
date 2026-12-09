@@ -519,7 +519,15 @@ export function settleFight(s,ticket,battle){
  if(!battle?.done||!['player','opponent','draw'].includes(battle.winner)||!Number.isSafeInteger(ticket?.id)||ticket.id<1||ticket.id!==s.nextId-1||s.rewarded.includes(ticket.id)||!rewardsForDojo(ticket.opponent?.id)||!COUNTRIES.some(c=>c.id===fightCountry)||fightCountry!==s.country||!canonicalDojo(ticket.opponent.id).startsWith(fightCountry+'-'))return null;
  s.records=normalizeFightRecords(s,COUNTRIES.map(c=>c.id),s.wins.map(canonicalDojo).filter(id=>rewardsForDojo(id)!==null));
  const official=opponents({...s,country:fightCountry}).find(o=>canonicalDojo(o.id)===canonicalDojo(ticket.opponent.id));if(!official)return null;
- const freshWin=battle.winner==='player'&&!hasWon(s,official.id),xp=ticket.experienceRevision===1?fightExperience(opponentLevel(official),battle.winner,freshWin):legacyFightExperience(s);
+ // rig59: FIRST_DOJO opening-lesson opponents fight weakened (descriptor
+ // power x0.05, defense x0.6) but opponentLevel() reads the unweakened
+ // ability points, so a weakened Lv.155 first opponent paid the full
+ // 20+4x155=640 XP. Pay for the opponent actually fought: scale the level
+ // by the descriptor's own power factor (derived vs abilityStats). Any
+ // opponent whose power was not scaled keeps the exact previous level.
+ const xpBasePower=abilityStats(official.abilityPoints).power,xpPowerFactor=xpBasePower>0?official.power/xpBasePower:1;
+ const xpLevel=official.openingLesson&&xpPowerFactor<1?Math.max(1,Math.round(opponentLevel(official)*xpPowerFactor)):opponentLevel(official);
+ const freshWin=battle.winner==='player'&&!hasWon(s,official.id),xp=ticket.experienceRevision===1?fightExperience(xpLevel,battle.winner,freshWin):legacyFightExperience(s);
  if(!planExperience(s,xp)||!recordFinishedFight(s.records,ticket.id,fightCountry,battle.winner))return null;
  ensureGrowth(s);const before=player(s);
  s.rewarded.push(ticket.id);s.fights++;
