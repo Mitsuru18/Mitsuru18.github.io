@@ -4,7 +4,7 @@ import{receiverPose,params,fromParams,pointSegmentDistance}from'./approved-2d-co
 
 import{capsuleNearX}from'./contact-motion.js';
 const clone=(source)=>{const memo=new Map();const walk=(v)=>{if(v===null||typeof v!=="object")return v;if(memo.has(v))return memo.get(v);if(Array.isArray(v)){const out=new Array(v.length);memo.set(v,out);for(const k of Object.keys(v))out[k]=walk(v[k]);return out;}const proto=Object.getPrototypeOf(v);if(proto!==Object.prototype&&proto!==null)return structuredClone(v);const out={};memo.set(v,out);for(const k of Object.keys(v))out[k]=walk(v[k]);return out;};return walk(source);},clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,q)=>a+(b-a)*q,smooth=q=>{q=clamp(q);return q*q*(3-2*q)},point=(x,y)=>({x,y}),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-export const FOUR_TRACE_TIMING=Object.freeze({jab:{windup:.13,active:.12,recovery:.28,peak:14},frontkick:{windup:.24,active:.12,recovery:.40,peak:19},sidekick:{windup:.535,active:.29,recovery:.31,peak:56},lowkick:{windup:.072,active:.144,recovery:.42,peak:8},cross:{windup:.2,active:.12,recovery:.4,peak:29}});
+export const FOUR_TRACE_TIMING=Object.freeze({jab:{windup:.13,active:.12,recovery:.28,peak:14},frontkick:{windup:.24,active:.12,recovery:.40,peak:19},sidekick:{windup:.535,active:.29,recovery:.31,peak:56},lowkick:{windup:.15,active:.24,recovery:.42,peak:8},cross:{windup:.2,active:.12,recovery:.4,peak:29}});
 export const ENABLED_FOUR_TRACE_IDS=Object.freeze(['jab','frontkick','sidekick','lowkick','cross']);
 export const isFourTrace=id=>typeof id==='string'&&ENABLED_FOUR_TRACE_IDS.includes(id);
 const pt=point;
