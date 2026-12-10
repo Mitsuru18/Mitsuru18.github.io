@@ -116,7 +116,7 @@ function curriculumWeight(f,t){if(t?.id==='frontkickLegacy')t={...t,id:'frontkic
  'push-exit':['pushkick'], 'punch-low':['jab','cross','dutchlow'],
  'close-elbows':['elbow','knee'], 'angular-arms':['bolopunch'], 'spear-shield':['spear']
  };return preferred[f.combatTheme]?.includes(t.id)?1.8:1;}
-function curriculumDistance(f,desired){if(!f.curriculum)return desired;const close={'close-defense':88,'close-elbows':78,'boxing-levels':80,'level-change':92};return Math.min(desired,close[f.combatTheme]??Infinity);}
+function curriculumDistance(f,desired,planId){if(planId==='lowkick')return desired;if(!f.curriculum)return desired;const close={'close-defense':88,'close-elbows':78,'boxing-levels':80,'level-change':92};return Math.min(desired,close[f.combatTheme]??Infinity);}
 function random(b){ let t=b.rng+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296; }
 function makeFighter(p,i,strategy){
  const maxStamina=Math.max(1,Number(p.maxStamina??50));
@@ -339,7 +339,7 @@ export const JAB_LAUNCH_RANGE=130,JAB_APPROACH=112;
 // the plan slot in mixed kits (3 starts in 16 matches). The mid-motion space-forecast still
 // aborts launches the opponent escapes. Technique definition, damage and
 // the approved joint data are unchanged.
-export const STEPFRONTKICK_MIN_GAP=150,STEPFRONTKICK_MAX_GAP=195,STEPFRONTKICK_APPROACH=172;export const LOWKICK_MIN_GAP=85,LOWKICK_MAX_GAP=220;
+export const STEPFRONTKICK_MIN_GAP=150,STEPFRONTKICK_MAX_GAP=195,STEPFRONTKICK_APPROACH=172;export const LOWKICK_MIN_GAP=115,LOWKICK_MAX_GAP=220,LOWKICK_APPROACH=165;
 // rig48 (user report 2026-12-08: 前蹴り enters the motion but cancels at the
 // knee-lift): the mid-motion space-forecast aborted stepfrontkick actions
 // during windup — measured space-cancels 35% of starts vs early opponents
@@ -777,7 +777,7 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   if(axePlan?.supported)f.axeApproach={distance:axePlan.approachDesired,facing:f.facing};
   else if(planned?.id!=='axekick'||f.axeApproach?.facing!==f.facing)delete f.axeApproach;
   const axeWalkDesired=f.axeApproach?.distance,holdForClosingCross=axePlan?.observedClosingWalk&&!axePlan.ready&&dist<=axeWalkDesired+7;
-  let desired=Number.isFinite(axeWalkDesired)?(holdForClosingCross?dist:axeWalkDesired):planned?.id==='forwardjumpkick'?(jumpHybridPlan(b,i).allowed?dist:FORWARD_JUMP_APPROACH):planned?.id==='horizontalelbow'?elbowApproachPlan(f,enemy,b.time).desired:frontInterceptState(b,f,planned)?.ready?dist:f.openingSpacing?.approach??curriculumDistance(f,pressureReady?dist:solidContactMove(planned?.id)?(planned.id==='jab'?JAB_APPROACH:(planned.id==='stepfrontkick'?STEPFRONTKICK_APPROACH:planned.range-(planned.id==='frontkick'?20:12))):planned?Math.max(40,Math.min(s.distance,planned.range-f.approachMargin)):s.distance+25);
+  let desired=Number.isFinite(axeWalkDesired)?(holdForClosingCross?dist:axeWalkDesired):planned?.id==='forwardjumpkick'?(jumpHybridPlan(b,i).allowed?dist:FORWARD_JUMP_APPROACH):planned?.id==='horizontalelbow'?elbowApproachPlan(f,enemy,b.time).desired:frontInterceptState(b,f,planned)?.ready?dist:f.openingSpacing?.approach??curriculumDistance(f,pressureReady?dist:solidContactMove(planned?.id)?(planned.id==='jab'?JAB_APPROACH:(planned.id==='stepfrontkick'?STEPFRONTKICK_APPROACH:planned.id==='lowkick'?LOWKICK_APPROACH:planned.range-(planned.id==='frontkick'?20:12))):planned?Math.max(40,Math.min(s.distance,planned.range-f.approachMargin)):s.distance+25,planned?.id);
   // Behavior correction only: keep a currently legal selected traced strike
   // from being disabled forever by voluntary retreat toward its ideal spacing.
   // Reuse the existing affordable/current-range eligibility. Existing geometry
