@@ -668,8 +668,18 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
   const hStart=ops.findIndex(o=>o[0]==='region'&&o[1]==='head');
   const hEnd=ops.findIndex((o,k)=>k>hStart&&o[0]==='region');
   if(hStart<0||hEnd!==hStart+6)throw Error('restyle head contract');
+  // Tight bounds from the operation list itself (plus the profile head /
+  // battle-hair box) instead of joint bounds with a fixed 30/36-unit margin:
+  // every layer below is sized from this box, so the margin was pure cost.
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  for(const p of Object.values(j)){if(Array.isArray(p)&&p.length>=2&&isFinite(p[0])&&isFinite(p[1])){const x=p[0]*2,y=-p[1]*2;if(x-30<minX)minX=x-30;if(y-36<minY)minY=y-36;if(x+30>maxX)maxX=x+30;if(y+30>maxY)maxY=y+30;}}
+  const grow=(x,y)=>{if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;};
+  for(const op of ops){
+   if(op[0]==='poly'){for(const[px,py]of op[1])grow(px,py);}
+   else if(op[0]==='oval'){const r=Math.max(op[2],op[3]);grow(op[1][0]-r,op[1][1]-r);grow(op[1][0]+r,op[1][1]+r);}
+   else if(op[0]==='line'){const w=op[3]/2+1;grow(op[1][0]-w,op[1][1]-w);grow(op[1][0]+w,op[1][1]+w);grow(op[2][0]-w,op[2][1]-w);grow(op[2][0]+w,op[2][1]+w);}
+  }
+  const hx=j.head[0]*2,hy=-j.head[1]*2;grow(hx-42,hy-42);grow(hx+34,hy+58);
+  minX-=4;minY-=4;maxX+=4;maxY+=4;
   if(!isFinite(minX))throw Error('restyle joints');
   const corners=[[minX,minY],[minX,maxY],[maxX,minY],[maxX,maxY]].map(([x,y])=>[M.a*x+M.e,M.d*y+M.f]);
   const devMinX=Math.floor(Math.min(...corners.map(p=>p[0]))),devMinY=Math.floor(Math.min(...corners.map(p=>p[1])));
@@ -678,7 +688,7 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
   if(W<4||H<4||W>1200||H>1200)throw Error('restyle size');
   const Q=RESTYLE_FX_SCALE,LW=Math.max(2,Math.ceil(W*Q)),LH=Math.max(2,Math.ceil(H*Q));
   const held=[];const layer=(w,h)=>{const s=restyleSurface(w,h);held.push(s);return s.canvas;};
-  const body=layer(W,H),fx=layer(LW,LH),fxFull=layer(W,H),protFull=layer(W,H),clipC=layer(W,H),maskC=layer(LW,LH),tmpC=layer(LW,LH),workC=layer(LW,LH),bandC=layer(LW,LH),aboveC=layer(LW,LH),protC=layer(LW,LH);
+  const body=layer(W,H),fx=layer(LW,LH),tmpC=layer(LW,LH),tmp2C=layer(LW,LH),workC=layer(LW,LH),bandC=layer(LW,LH),aboveC=layer(LW,LH),protC=layer(LW,LH);
   try{
    const setOps=x=>x.setTransform(M.a,0,0,M.d,M.e-devMinX,M.f-devMinY);
    const setOpsQ=x=>x.setTransform(M.a*Q,0,0,M.d*Q,(M.e-devMinX)*Q,(M.f-devMinY)*Q);
@@ -704,11 +714,11 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
    const fxX=fx.getContext('2d');wipeQ(fxX);
    const ax=aboveC.getContext('2d');wipeQ(ax);
    const segFor=part=>{if(part==='body')return[['center','chest']];const side=part.startsWith('near')?'near':part.startsWith('far')?'far':part.startsWith('strike')?'strike':part.startsWith('support')?'support':null;if(!side)return[];if(part.endsWith('Arm'))return[[side+'_shoulder',side+'_elbow'],[side+'_elbow',side+'_wrist']];if(part.endsWith('Leg'))return[[side+'_hip',side+'_knee'],[side+'_knee',side+'_ankle']];return[];};
-   const erode=(src,dst,d)=>{const x=dst.getContext('2d');wipeQ(x);blit(x,src,LW,LH);x.globalCompositeOperation='source-in';const r=d*Math.SQRT1_2;for(const[dx,dy]of[[d,0],[-d,0],[0,d],[0,-d],[r,r],[r,-r],[-r,r],[-r,-r]])x.drawImage(src,0,0,LW,LH,dx,dy,LW,LH);x.globalCompositeOperation='source-over';};
+   const erode=(src,dst,d)=>{const x=dst.getContext('2d');wipeQ(x);blit(x,src,LW,LH);x.globalCompositeOperation='source-in';for(const[dx,dy]of[[d,0],[-d,0],[0,d],[0,-d]])x.drawImage(src,0,0,LW,LH,dx,dy,LW,LH);x.globalCompositeOperation='source-over';};
    for(let gi=groups.length-1;gi>=0;gi--){
     const g=groups[gi];
-    const mx=maskC.getContext('2d');wipeQ(mx);setOpsQ(mx);for(const op of g.ops)restyleDrawShape(mx,op,'#fff');setId(mx);
-    const wx=workC.getContext('2d');wipeQ(wx);blit(wx,maskC,LW,LH);wx.globalCompositeOperation='destination-out';blit(wx,aboveC,LW,LH);wx.globalCompositeOperation='source-over';
+    const wx=workC.getContext('2d');wipeQ(wx);setOpsQ(wx);for(const op of g.ops)restyleDrawShape(wx,op,'#fff');setId(wx);
+    wx.globalCompositeOperation='destination-out';blit(wx,aboveC,LW,LH);wx.globalCompositeOperation='source-over';
     if(g.part!=='head'){
      const segs=segFor(g.part);
      if(segs.length){
@@ -716,33 +726,28 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
       for(const[a,b]of segs){const A=j[a],B=j[b];if(!A||!B)continue;const axp=A[0]*2,ayp=-A[1]*2,bxp=B[0]*2,byp=-B[1]*2,dx=bxp-axp,dy=byp-ayp,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,ox=-1.2*nx,oy=-1.2*ny;
        lx.globalAlpha=.10;lx.lineWidth=2.8;lx.beginPath();lx.moveTo(axp+ox,ayp+oy);lx.lineTo(bxp+ox,byp+oy);lx.stroke();
        lx.globalAlpha=.16;lx.lineWidth=1.4;lx.beginPath();lx.moveTo(axp+ox,ayp+oy);lx.lineTo(bxp+ox,byp+oy);lx.stroke();}
-      lx.globalAlpha=1;setId(lx);lx.globalCompositeOperation='destination-in';blit(lx,workC,LW,LH);lx.globalCompositeOperation='destination-out';blit(lx,protC,LW,LH);lx.globalCompositeOperation='source-over';
+      lx.globalAlpha=1;setId(lx);lx.globalCompositeOperation='destination-in';blit(lx,workC,LW,LH);lx.globalCompositeOperation='source-over';
       blit(fxX,tmpC,LW,LH);
      }
-     for(const[d,alpha]of RESTYLE_INK_BANDS){
-      erode(workC,tmpC,d*Q);
-      const kx=bandC.getContext('2d');wipeQ(kx);blit(kx,workC,LW,LH);kx.globalCompositeOperation='destination-out';blit(kx,tmpC,LW,LH);kx.globalCompositeOperation='source-in';kx.fillStyle=RESTYLE_INK;kx.fillRect(0,0,LW,LH);kx.globalCompositeOperation='destination-out';blit(kx,protC,LW,LH);kx.globalCompositeOperation='source-over';
-      fxX.globalAlpha=alpha;blit(fxX,bandC,LW,LH);fxX.globalAlpha=1;
-     }
+     erode(workC,tmpC,RESTYLE_INK_BANDS[1][0]*Q);
+     erode(workC,tmp2C,RESTYLE_INK_BANDS[0][0]*Q);
+     const kx=bandC.getContext('2d');wipeQ(kx);kx.fillStyle=RESTYLE_INK;kx.fillRect(0,0,LW,LH);
+     kx.globalCompositeOperation='destination-in';blit(kx,workC,LW,LH);
+     kx.globalCompositeOperation='destination-out';blit(kx,tmp2C,LW,LH);
+     kx.globalAlpha=1-RESTYLE_INK_BANDS[0][1];blit(kx,tmpC,LW,LH);kx.globalAlpha=1;
+     kx.globalCompositeOperation='source-over';
+     blit(fxX,bandC,LW,LH);
     }
-    blit(ax,maskC,LW,LH);
+    setOpsQ(ax);for(const op of g.ops)restyleDrawShape(ax,op,'#fff');setId(ax);
    }
+   // Wrap protection and the silhouette clip run once on the half-resolution
+   // overlay (protC is the dilated wrap mask; aboveC is the union of the part
+   // masks), then the overlay upscales straight onto the body layer.
    setId(fxX);
-   // Re-apply the wrap protection at full frame resolution before the
-   // half-resolution overlay is composited, so no ink or light can bleed
-   // across a wrap boundary when the overlay is upscaled.
-   const ffx=fxFull.getContext('2d');setId(ffx);ffx.clearRect(0,0,W,H);ffx.drawImage(fx,0,0,LW,LH,0,0,W,H);
-   const pfx=protFull.getContext('2d');setId(pfx);pfx.clearRect(0,0,W,H);
-   for(const[ox,oy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){pfx.setTransform(M.a,0,0,M.d,M.e-devMinX+ox,M.f-devMinY+oy);for(const op of wrapOps)restyleDrawShape(pfx,op,'#fff');}
-   setId(pfx);
-   ffx.globalCompositeOperation='destination-out';ffx.drawImage(protFull,0,0,W,H,0,0,W,H);
-   // Clip the overlay to the fighter's own silhouette at full resolution:
-   // no ink or light may land outside the body (e.g. on the other fighter).
-   const ccx=clipC.getContext('2d');setId(ccx);ccx.clearRect(0,0,W,H);setOps(ccx);
-   for(const op of ops){if(op[0]!=='region'&&op.contactPart)restyleDrawShape(ccx,op,'#fff');}
-   setId(ccx);
-   ffx.globalCompositeOperation='destination-in';ffx.drawImage(clipC,0,0,W,H,0,0,W,H);ffx.globalCompositeOperation='source-over';
-   bx.drawImage(fxFull,0,0,W,H,0,0,W,H);
+   fxX.globalCompositeOperation='destination-out';blit(fxX,protC,LW,LH);
+   fxX.globalCompositeOperation='destination-in';blit(fxX,aboveC,LW,LH);
+   fxX.globalCompositeOperation='source-over';
+   bx.drawImage(fx,0,0,LW,LH,0,0,W,H);
    c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0,W,H,devMinX,devMinY,W,H);c.restore();
   }finally{for(const s of held)s.used=false;}
  }catch(err){paintApprovedBody(c,j,face,alt,flashes,appearance);}
