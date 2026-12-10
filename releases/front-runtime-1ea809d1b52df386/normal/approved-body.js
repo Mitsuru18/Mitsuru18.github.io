@@ -44,7 +44,7 @@ export function profileFacePlane(c,P){
  if(!profileBattleArt.has(c))return false;
  const alpha=c.globalAlpha;c.save();
  // Small matte planes, restricted to the existing profile silhouette.
- tintB(c,[[-4.55,-2.3],[-1.5,-1],[-.45,2.1],[2.1,3.0],[4.6,3.25],[4.6,5.65],[1,7.55],[-2.8,5.6],[-4.6,1.8]],P.shade,alpha*.79);
+ tintB(c,[[-4.6,1.8],[-2.8,5.6],[1,7.55],[4.6,5.65],[4.6,3.25],[3.4,3.7],[3.4,4.9],[1,6.0],[-2.7,4.15],[-4.6,.45]],P.shade,alpha*.35);
  tintB(c,[[.4,-4.8],[3.9,-3.5],[4.2,-.3],[5.8,1.45],[4.1,2.12],[2.8,.3],[.85,.5]],P.light,alpha*.64);
  c.restore();return true;
 }
