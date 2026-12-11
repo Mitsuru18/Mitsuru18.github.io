@@ -650,7 +650,7 @@ const RESTYLE_INK_BANDS=[[2.35,.3],[1.24,1]];
 const RESTYLE_FX_SCALE=.5;
 const approvedBodyOperations=sweepCommonOperations;
 const restyleSurfaces=[];
-function restyleSurface(w,h){for(const s of restyleSurfaces){if(!s.used&&s.canvas.width>=w&&s.canvas.height>=h){s.used=true;const x=s.canvas.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);return s;}}const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const s={canvas,used:true};restyleSurfaces.push(s);return s;}
+function restyleSurface(w,h,clear=true){for(const s of restyleSurfaces){if(!s.used&&s.canvas.width>=w&&s.canvas.height>=h){s.used=true;const x=s.canvas.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;if(clear)x.clearRect(0,0,w,h);return s;}}const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const s={canvas,used:true};restyleSurfaces.push(s);return s;}
 function restyleShapePath(x,op){x.beginPath();if(op[0]==='poly'){op[1].forEach(([px,py],k)=>k?x.lineTo(px,py):x.moveTo(px,py));x.closePath();}else if(op[0]==='oval'){x.ellipse(op[1][0],op[1][1],op[2],op[3],op[5]||0,0,Math.PI*2);}else if(op[0]==='line'){x.moveTo(op[1][0],op[1][1]);x.lineTo(op[2][0],op[2][1]);}}
 function restyleDrawShape(x,op,color){restyleShapePath(x,op);x.fillStyle=x.strokeStyle=color;if(op[0]==='line'){x.lineWidth=op[3];x.lineCap='round';x.stroke();}else x.fill();}
 function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headTilt=0){
@@ -687,68 +687,95 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
   const W=devMaxX-devMinX+2,H=devMaxY-devMinY+2;
   if(W<4||H<4||W>1200||H>1200)throw Error('restyle size');
   const Q=RESTYLE_FX_SCALE,LW=Math.max(2,Math.ceil(W*Q)),LH=Math.max(2,Math.ceil(H*Q));
-  const held=[];const layer=(w,h)=>{const s=restyleSurface(w,h);held.push(s);return s.canvas;};
-  const body=layer(W,H),fx=layer(LW,LH),tmpC=layer(LW,LH),tmp2C=layer(LW,LH),workC=layer(LW,LH),bandC=layer(LW,LH),aboveC=layer(LW,LH),protC=layer(LW,LH);
+  const held=[];const layer=(w,h,clear=true)=>{const s=restyleSurface(w,h,clear);held.push(s);return s.canvas;};
+  const fx=layer(LW,LH),tmpC=layer(LW,LH,false),tmp2C=layer(LW,LH,false),workC=layer(LW,LH,false),bandC=layer(LW,LH,false),aboveC=layer(LW,LH),protC=layer(LW,LH);
   try{
-   const setOps=x=>x.setTransform(M.a,0,0,M.d,M.e-devMinX,M.f-devMinY);
    const setOpsQ=x=>x.setTransform(M.a*Q,0,0,M.d*Q,(M.e-devMinX)*Q,(M.f-devMinY)*Q);
    const setId=x=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;};
    const blit=(x,src,w,h)=>x.drawImage(src,0,0,w,h,0,0,w,h);
    const wipeQ=x=>{setId(x);x.clearRect(0,0,LW,LH);};
-   const bx=body.getContext('2d');setOps(bx);const profileColors=profileBattleArt.get(c);if(profileColors)profileBattleArt.set(bx,profileColors);else profileBattleArt.delete(bx);
    const normalPal=appearancePalette(appearance,pal[alt?1:0],alt?1:0);normalPal.customHair=appearance?.customHair??null;
    const commonPal=appearancePalette(appearance,alt?{skin:'#aa7458',light:'#d69a76',shade:'#794f41',cloth:'#773e43',bright:'#a95b58'}:{skin:'#ce956b',light:'#f0bb81',shade:'#9c684c',cloth:'#255660',bright:'#3f7d83'},alt?1:0);
    const remap=new Map(['skin','light','shade','cloth','bright'].map(k=>[commonPal[k],normalPal[k]]));
    const remapOps=list=>list.map(op=>{if(op[0]==='region')return op;const a=op.slice(),ci=op[0]==='poly'?2:4;if(remap.has(a[ci]))a[ci]=remap.get(a[ci]);Object.defineProperty(a,'contactPart',{value:op.contactPart});return a;});
-   paintApprovedOperations(bx,remapOps(ops.slice(0,hStart)),flashes);
-   bx.save();bx.translate(j.head[0]*2,-j.head[1]*2);bx.scale(2,2);paintOrdinaryProfile(bx,damagePalette(bx,normalPal,flashes,'head'));bx.restore();
-   paintApprovedOperations(bx,remapOps(ops.slice(hEnd)),flashes);
-   setId(bx);
    const groups=[];for(const op of ops){if(op[0]==='region')continue;const part=op.contactPart;if(!part)continue;if(groups.length&&groups[groups.length-1].part===part)groups[groups.length-1].ops.push(op);else groups.push({part,ops:[op]});}
    // Wrap-coloured shapes stay clean: no ink and no light plane on or beside
    // them (the mask is dilated by one frame pixel, mirroring the AA guard).
-   const px=protC.getContext('2d');wipeQ(px);
+   const px=protC.getContext('2d');
    const wrapOps=ops.filter(op=>op[0]!=='region'&&op.contactPart&&RESTYLE_WRAP_COLORS.has(op[0]==='poly'?op[2]:op[4]));
    for(const[ox,oy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){px.setTransform(M.a*Q,0,0,M.d*Q,(M.e-devMinX+ox)*Q,(M.f-devMinY+oy)*Q);for(const op of wrapOps)restyleDrawShape(px,op,'#fff');}
    setId(px);
-   const fxX=fx.getContext('2d');wipeQ(fxX);
-   const ax=aboveC.getContext('2d');wipeQ(ax);
+   const fxX=fx.getContext('2d');
+   const ax=aboveC.getContext('2d');
+   const wx=workC.getContext('2d'),lx=tmpC.getContext('2d'),kx=bandC.getContext('2d');
    const segFor=part=>{if(part==='body')return[['center','chest']];const side=part.startsWith('near')?'near':part.startsWith('far')?'far':part.startsWith('strike')?'strike':part.startsWith('support')?'support':null;if(!side)return[];if(part.endsWith('Arm'))return[[side+'_shoulder',side+'_elbow'],[side+'_elbow',side+'_wrist']];if(part.endsWith('Leg'))return[[side+'_hip',side+'_knee'],[side+'_knee',side+'_ankle']];return[];};
-   const erode=(src,dst,d)=>{const x=dst.getContext('2d');wipeQ(x);blit(x,src,LW,LH);x.globalCompositeOperation='source-in';for(const[dx,dy]of[[d,0],[-d,0],[0,d],[0,-d]])x.drawImage(src,0,0,LW,LH,dx,dy,LW,LH);x.globalCompositeOperation='source-over';};
+   // Per-group crop: every composite in the group loop only touches the
+   // group's own bounding box (plus a margin covering the erosion reach and
+   // the AA fringe). Work/band/light alpha is zero outside that box, so
+   // cropped blits with integer origins are pixel-identical to the
+   // full-layer versions while touching a fraction of the pixels.
+   const toLayerX=x=>(M.a*x+M.e-devMinX)*Q,toLayerY=y=>(M.d*y+M.f-devMinY)*Q;
+   const groupCrop=g=>{
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    const grow=(x,y)=>{const lx=toLayerX(x),ly=toLayerY(y);if(lx<x0)x0=lx;if(ly<y0)y0=ly;if(lx>x1)x1=lx;if(ly>y1)y1=ly;};
+    for(const op of g.ops){
+     if(op[0]==='poly'){for(const[qx,qy]of op[1])grow(qx,qy);}
+     else if(op[0]==='oval'){const r=Math.max(op[2],op[3]);grow(op[1][0]-r,op[1][1]-r);grow(op[1][0]+r,op[1][1]+r);}
+     else if(op[0]==='line'){const w=op[3]/2+1;grow(op[1][0]-w,op[1][1]-w);grow(op[1][0]+w,op[1][1]+w);grow(op[2][0]-w,op[2][1]-w);grow(op[2][0]+w,op[2][1]+w);}
+    }
+    for(const[a,b]of segFor(g.part)){const A=j[a],B=j[b];if(A)grow(A[0]*2,-A[1]*2);if(B)grow(B[0]*2,-B[1]*2);}
+    if(!isFinite(x0))return[0,0,LW,LH];
+    const m=4,cx=Math.max(0,Math.floor(x0)-m),cy=Math.max(0,Math.floor(y0)-m);
+    return[cx,cy,Math.max(1,Math.min(LW,Math.ceil(x1)+m)-cx),Math.max(1,Math.min(LH,Math.ceil(y1)+m)-cy)];
+   };
+   const blitC=(x,src,crop)=>x.drawImage(src,crop[0],crop[1],crop[2],crop[3],crop[0],crop[1],crop[2],crop[3]);
+   const wipeC=(x,crop)=>{setId(x);x.clearRect(crop[0],crop[1],crop[2],crop[3]);};
+   const erode=(src,dst,d,crop)=>{const x=dst.getContext('2d');wipeC(x,crop);blitC(x,src,crop);x.globalCompositeOperation='source-in';for(const[dx,dy]of[[d,0],[-d,0],[0,d],[0,-d]])x.drawImage(src,crop[0],crop[1],crop[2],crop[3],crop[0]+dx,crop[1]+dy,crop[2],crop[3]);x.globalCompositeOperation='source-over';};
    for(let gi=groups.length-1;gi>=0;gi--){
-    const g=groups[gi];
-    const wx=workC.getContext('2d');wipeQ(wx);setOpsQ(wx);for(const op of g.ops)restyleDrawShape(wx,op,'#fff');setId(wx);
-    wx.globalCompositeOperation='destination-out';blit(wx,aboveC,LW,LH);wx.globalCompositeOperation='source-over';
+    const g=groups[gi],crop=groupCrop(g);
+    wipeC(wx,crop);setOpsQ(wx);for(const op of g.ops)restyleDrawShape(wx,op,'#fff');setId(wx);
+    wx.globalCompositeOperation='destination-out';blitC(wx,aboveC,crop);wx.globalCompositeOperation='source-over';
     if(g.part!=='head'){
      const segs=segFor(g.part);
      if(segs.length){
-      const lx=tmpC.getContext('2d');wipeQ(lx);setOpsQ(lx);lx.strokeStyle=normalPal.light;lx.lineCap='round';
+      wipeC(lx,crop);setOpsQ(lx);lx.strokeStyle=normalPal.light;lx.lineCap='round';
       for(const[a,b]of segs){const A=j[a],B=j[b];if(!A||!B)continue;const axp=A[0]*2,ayp=-A[1]*2,bxp=B[0]*2,byp=-B[1]*2,dx=bxp-axp,dy=byp-ayp,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,ox=-1.2*nx,oy=-1.2*ny;
        lx.globalAlpha=.10;lx.lineWidth=2.8;lx.beginPath();lx.moveTo(axp+ox,ayp+oy);lx.lineTo(bxp+ox,byp+oy);lx.stroke();
        lx.globalAlpha=.16;lx.lineWidth=1.4;lx.beginPath();lx.moveTo(axp+ox,ayp+oy);lx.lineTo(bxp+ox,byp+oy);lx.stroke();}
-      lx.globalAlpha=1;setId(lx);lx.globalCompositeOperation='destination-in';blit(lx,workC,LW,LH);lx.globalCompositeOperation='source-over';
-      blit(fxX,tmpC,LW,LH);
+      lx.globalAlpha=1;setId(lx);lx.globalCompositeOperation='destination-in';blitC(lx,workC,crop);lx.globalCompositeOperation='source-over';
+      blitC(fxX,tmpC,crop);
      }
-     erode(workC,tmpC,RESTYLE_INK_BANDS[1][0]*Q);
-     erode(workC,tmp2C,RESTYLE_INK_BANDS[0][0]*Q);
-     const kx=bandC.getContext('2d');wipeQ(kx);kx.fillStyle=RESTYLE_INK;kx.fillRect(0,0,LW,LH);
-     kx.globalCompositeOperation='destination-in';blit(kx,workC,LW,LH);
-     kx.globalCompositeOperation='destination-out';blit(kx,tmp2C,LW,LH);
-     kx.globalAlpha=1-RESTYLE_INK_BANDS[0][1];blit(kx,tmpC,LW,LH);kx.globalAlpha=1;
+     erode(workC,tmpC,RESTYLE_INK_BANDS[1][0]*Q,crop);
+     erode(workC,tmp2C,RESTYLE_INK_BANDS[0][0]*Q,crop);
+     wipeC(kx,crop);kx.fillStyle=RESTYLE_INK;kx.fillRect(crop[0],crop[1],crop[2],crop[3]);
+     kx.globalCompositeOperation='destination-in';blitC(kx,workC,crop);
+     kx.globalCompositeOperation='destination-out';blitC(kx,tmp2C,crop);
+     kx.globalAlpha=1-RESTYLE_INK_BANDS[0][1];blitC(kx,tmpC,crop);kx.globalAlpha=1;
      kx.globalCompositeOperation='source-over';
-     blit(fxX,bandC,LW,LH);
+     blitC(fxX,bandC,crop);
     }
     setOpsQ(ax);for(const op of g.ops)restyleDrawShape(ax,op,'#fff');setId(ax);
    }
-   // Wrap protection and the silhouette clip run once on the half-resolution
-   // overlay (protC is the dilated wrap mask; aboveC is the union of the part
-   // masks), then the overlay upscales straight onto the body layer.
+   // Wrap protection runs once on the half-resolution overlay (protC is the
+   // dilated wrap mask). The old silhouette-clip pass (destination-in the
+   // union mask) is dropped: band/light alpha is already clipped to each
+   // group's visible region, a subset of that union.
    setId(fxX);
    fxX.globalCompositeOperation='destination-out';blit(fxX,protC,LW,LH);
    fxX.globalCompositeOperation='destination-in';blit(fxX,aboveC,LW,LH);
    fxX.globalCompositeOperation='source-over';
-   bx.drawImage(fx,0,0,LW,LH,0,0,W,H);
-   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(body,0,0,W,H,devMinX,devMinY,W,H);c.restore();
+   // Composite directly onto the target canvas (no full-size body layer):
+   // body ops and the profile head draw under the entry transform M, then
+   // the overlay upscales over them. All fallible computation above happens
+   // before the target canvas is touched, so the fallback stays clean.
+   const prevPart=c.contactPart,prevAlpha=c.globalAlpha,prevComp=c.globalCompositeOperation;
+   c.globalAlpha=1;c.globalCompositeOperation='source-over';
+   paintApprovedOperations(c,remapOps(ops.slice(0,hStart)),flashes);
+   c.save();c.translate(j.head[0]*2,-j.head[1]*2);c.scale(2,2);paintOrdinaryProfile(c,damagePalette(c,normalPal,flashes,'head'));c.restore();
+   paintApprovedOperations(c,remapOps(ops.slice(hEnd)),flashes);
+   c.contactPart=prevPart;
+   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(fx,0,0,LW,LH,devMinX,devMinY,W,H);c.restore();
+   c.globalAlpha=prevAlpha;c.globalCompositeOperation=prevComp;
   }finally{for(const s of held)s.used=false;}
  }catch(err){paintApprovedBody(c,j,face,alt,flashes,appearance);}
 }
