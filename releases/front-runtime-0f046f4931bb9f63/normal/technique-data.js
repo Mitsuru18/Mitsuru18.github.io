@@ -17,7 +17,7 @@ export const TECHNIQUES = [
  {id:'hook',target:'head',swayable:true,name:'フック',style:'ボクシング',type:'punch',power:19,range:75,cost:14,windup:.26,recovery:.45,learnCost:80},
  {id:'roundkick',target:'body',swayable:false,name:'回し蹴り',style:'空手',type:'kick',power:20,range:137,cost:15,windup:.31,recovery:.46,learnCost:75},
  {id:'sidekick',target:'body',swayable:false,name:'横蹴り',style:'空手',type:'kick',power:22,range:145,cost:17,...ACCEPTED_TIMING.sidekick,learnCost:95},
- {id:'lowkick',target:'leg',swayable:false,name:'ローキック',style:'ムエタイ',type:'kick',power:14,range:116,cost:10,windup:0.15,active:0.24,recovery:0.42,learnCost:60},
+ {id:'lowkick',target:'leg',swayable:false,name:'ローキック',style:'ムエタイ',type:'kick',power:12,range:116,cost:10,windup:0.15,active:0.24,recovery:0.42,learnCost:60},
  {id:'knee',target:'body',swayable:false,name:'膝蹴り',style:'ムエタイ',type:'kick',power:24,range:65,cost:17,...ACCEPTED_TIMING.knee,learnCost:95},
  {id:'highkick',target:'head',swayable:true,name:'上段蹴り',style:'テコンドー',type:'kick',power:25,range:85,cost:19,windup:.38,recovery:.52,learnCost:110},
  {id:'spinkick',target:'body',swayable:false,name:'後ろ回し蹴り',style:'テコンドー',type:'kick',power:27,range:152,cost:22,windup:SPIN_TIMING.windup,active:SPIN_TIMING.active,recovery:SPIN_TIMING.recovery,learnCost:130},
