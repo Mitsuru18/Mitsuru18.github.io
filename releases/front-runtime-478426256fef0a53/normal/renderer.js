@@ -647,7 +647,7 @@ const RESTYLE_INK='#293139';
 // Ink bands in frame pixels (outer to inner), approximating the approved
 // falloff alpha = clamp((2.35 - distance) * 0.9) of the reference look.
 const RESTYLE_INK_BANDS=[[2.35,.3],[1.24,1]];
-const RESTYLE_FX_SCALE=.5;
+const RESTYLE_FX_SCALE=.35;
 const approvedBodyOperations=sweepCommonOperations;
 const restyleSurfaces=[];
 function restyleSurface(w,h,clear=true){for(const s of restyleSurfaces){if(!s.used&&s.canvas.width>=w&&s.canvas.height>=h){s.used=true;const x=s.canvas.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;if(clear)x.clearRect(0,0,w,h);return s;}}const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const s={canvas,used:true};restyleSurfaces.push(s);return s;}
@@ -730,7 +730,7 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
    };
    const blitC=(x,src,crop)=>x.drawImage(src,crop[0],crop[1],crop[2],crop[3],crop[0],crop[1],crop[2],crop[3]);
    const wipeC=(x,crop)=>{setId(x);x.clearRect(crop[0],crop[1],crop[2],crop[3]);};
-   const erode=(src,dst,d,crop)=>{const x=dst.getContext('2d');wipeC(x,crop);blitC(x,src,crop);x.globalCompositeOperation='source-in';for(const[dx,dy]of[[d,0],[-d,0],[0,d],[0,-d]])x.drawImage(src,crop[0],crop[1],crop[2],crop[3],crop[0]+dx,crop[1]+dy,crop[2],crop[3]);x.globalCompositeOperation='source-over';};
+   const erode=(src,dst,d,crop)=>{const x=dst.getContext('2d');wipeC(x,crop);blitC(x,src,crop);x.globalCompositeOperation='source-in';for(const[dx,dy]of[[d*.7071,d*.7071],[-d*.7071,-d*.7071]])x.drawImage(src,crop[0],crop[1],crop[2],crop[3],crop[0]+dx,crop[1]+dy,crop[2],crop[3]);x.globalCompositeOperation='source-over';};
    for(let gi=groups.length-1;gi>=0;gi--){
     const g=groups[gi],crop=groupCrop(g);
     wipeC(wx,crop);setOpsQ(wx);for(const op of g.ops)restyleDrawShape(wx,op,'#fff');setId(wx);
@@ -762,7 +762,6 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
    // group's visible region, a subset of that union.
    setId(fxX);
    fxX.globalCompositeOperation='destination-out';blit(fxX,protC,LW,LH);
-   fxX.globalCompositeOperation='destination-in';blit(fxX,aboveC,LW,LH);
    fxX.globalCompositeOperation='source-over';
    // Composite directly onto the target canvas (no full-size body layer):
    // body ops and the profile head draw under the entry transform M, then
