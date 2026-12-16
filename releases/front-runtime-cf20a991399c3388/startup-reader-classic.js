@@ -8,8 +8,8 @@ const HOME_COUNTRIES={"jp":{"name":"日本","city":"京都","count":13},"th":{"n
 return Object.freeze({ROOT_ADAPTATION_REVISION,ROOT_ADAPTATION_CAP,HOME_COUNTRIES});})();
 M["normal/battle-runtime-catalog.js"]=(()=>{
 // Exact supported historical/public ID sets; not a plugin registry.
-const PUBLIC_MAIN_IDS=["jab","frontkick","cross","hook","roundkick","sidekick","lowkick","knee","highkick","spinkick","jumpkick","crouchpunch","crouchlowkick","crouch","jump","guard","sway","horizontalelbow","pushkick","dutchlow","elbow","bolopunch","spear","axekick","midguard","lowguard","bodyuppercut","uppercut"];
-const CUP_IDS=["jab","frontkick","cross","hook","roundkick","sidekick","lowkick","knee","highkick","spinkick","jumpkick","crouchpunch","crouchlowkick","crouch","jump","guard","sway","uppercut","backfist","hammerfist","backkick","flyingknee","horizontalelbow","pushkick","dutchlow","elbow","bolopunch","spear","axekick","midguard","lowguard","bodyuppercut"];
+const PUBLIC_MAIN_IDS=["jab","frontkick","cross","hook","roundkick","sidekick","lowkick","knee","highkick","spinkick","jumpkick","crouchpunch","crouchlowkick","crouch","jump","guard","sway","horizontalelbow","pushkick","dutchlow","elbow","bolopunch","spear","axekick","midguard","lowguard","bodyuppercut","uppercut","stepfrontkick","push"];
+const CUP_IDS=["jab","frontkick","cross","hook","roundkick","sidekick","lowkick","knee","highkick","spinkick","jumpkick","crouchpunch","crouchlowkick","crouch","jump","guard","sway","uppercut","backfist","hammerfist","backkick","flyingknee","horizontalelbow","pushkick","dutchlow","elbow","bolopunch","spear","axekick","midguard","lowguard","bodyuppercut","stepfrontkick","push"];
 
 return Object.freeze({PUBLIC_MAIN_IDS,CUP_IDS});})();
 M["normal/battle-runtime-contract.js"]=(()=>{
