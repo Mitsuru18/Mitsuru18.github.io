@@ -102,20 +102,76 @@ const TECH_BY_ID={...Object.fromEntries(TECHNIQUES.map(t=>[t.id,t])),frontkickLe
 // Only the presentation clock slows. Combat, HP, RNG and saved results stay frozen.
 // The native 1.10 s fall takes 2.75 s; the existing 0.70 s end hold stays real-time.
 export const FINISH_PLAYBACK_RATE=.4;
+// fixed25-decision: a time-up decision (both fighters still standing) has a
+// loser but no fall -- the loser stays on their feet and slumps instead of
+// playing the KO fall. Only a KO (someone at hp<=0) falls.
+const decisionFinish=b=>!!b?.done&&loserIndex(b)!==null&&Array.isArray(b.fighters)&&b.fighters.every(f=>f.hp>0);
+const fallLoserIndex=b=>decisionFinish(b)?null:loserIndex(b);
+// Decision-loser slump pose (display only). The fatigue breath only raises
+// the shoulders a few units and still reads as a fighting stance, so the
+// loser gets an explicit bowed pose instead: spine flexed forward, head
+// dropped and tilted down, guard hands lowered to hang by the thighs.
+// Offsets are [forward, down] in pose units, blended by weight 0..1.
+const DECISION_SLUMP_HEAD_TILT=.55;
+const DECISION_SLUMP_APPROVED={chest:[8,-6],head:[12,-12],near_shoulder:[8,-6],far_shoulder:[8,-6],near_elbow:[3,-9],far_elbow:[2,-9],near_wrist:[-10,-40],near_hand:[-10,-46],far_wrist:[4,-38],far_hand:[5,-44]};
+function decisionSlumpApproved(j,w){
+ if(!(w>0))return j;const out={...j};
+ for(const[k,[dx,dy]]of Object.entries(DECISION_SLUMP_APPROVED))if(j[k])out[k]=[j[k][0]+dx*w,j[k][1]+dy*w];
+ return out;
+}
+function decisionSlumpLegacy(o,w){
+ if(!(w>0))return o;const out={...o,decisionHeadTilt:DECISION_SLUMP_HEAD_TILT*w};
+ const move=(k,dx,dy)=>{out[k]=pt(o[k].x+dx*w,o[k].y+dy*w)};
+ move('chest',7,7);move('head',11,12);move('frontHand',-10,37);move('rearHand',8,38);
+ if(o.hookElbow)move('hookElbow',3,9);
+ return out;
+}
+function decisionSlumpRig(rig,w){
+ if(!(w>0)||!rig?.points)return rig;
+ const off={chest:[8,6],head:[12,12],neck:[11,11],leftShoulder:[8,6],rightShoulder:[8,6],leftElbow:[3,9],rightElbow:[2,9],leftWrist:[-10,40],leftHand:[-10,46],rightWrist:[4,38],rightHand:[5,44]};
+ const points={...rig.points};
+ for(const[k,[dx,dy]]of Object.entries(off))if(points[k])points[k]={...points[k],x:points[k].x+dx*w,y:points[k].y+dy*w};
+ const out={...rig,points,referenceHeadRoll:(rig.referenceHeadRoll||0)+DECISION_SLUMP_HEAD_TILT*w};
+ if(rig.chest)out.chest={...rig.chest,x:rig.chest.x+8*w,y:rig.chest.y+6*w};
+ if(rig.head)out.head={...rig.head,x:rig.head.x+12*w,y:rig.head.y+12*w};
+ return out;
+}
+// The approved painter draws the near hand as a broad light oval, which reads
+// as an outward-facing palm once the arm hangs. For the decision slump only,
+// narrow that oval, shade it from the light tone toward skin, and add a
+// finger groove so the hanging hand reads as the back of the hand.
+function decisionSlumpHandOps(ops,w,alt,appearance){
+ if(!(w>0))return ops;
+ const base=alt?{skin:'#aa7458',light:'#d69a76',shade:'#794f41',cloth:'#773e43',bright:'#a95b58'}:{skin:'#ce956b',light:'#f0bb81',shade:'#9c684c',cloth:'#255660',bright:'#3f7d83'};
+ const C=appearancePalette(appearance,base,alt?1:0);
+ const mixHex=(a,b)=>{const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);return '#'+[16,8,0].map(s=>Math.round(((pa>>s)&255)*(1-w)+((pb>>s)&255)*w).toString(16).padStart(2,'0')).join('')};
+ const out=[];
+ for(const op of ops){
+  if(op.contactPart==='nearArm'&&op[0]==='oval'&&Math.abs(op[2]-6.8)<.01&&Math.abs(op[3]-5.6)<.01){
+   const a=op.slice();a[3]=5.6-1.9*w;if(/^#[0-9a-f]{6}$/i.test(a[4])&&/^#[0-9a-f]{6}$/i.test(C.skin))a[4]=mixHex(a[4],C.skin);
+   Object.defineProperty(a,'contactPart',{value:'nearArm'});out.push(a);
+   const [hx,hy]=op[1],groove=['line',[hx,hy+1],[hx,hy+5.5*w],1,C.shade];
+   Object.defineProperty(groove,'contactPart',{value:'nearArm'});out.push(groove);
+   continue;
+  }
+  out.push(op);
+ }
+ return out;
+}
 export function resultPresentationWallDuration(battle){
- return resultPresentationDuration(battle)+(battle?.done&&loserIndex(battle)!==null?FINISH_PRESENTATION.fallSeconds*(1/FINISH_PLAYBACK_RATE-1):0);
+ return resultPresentationDuration(battle)+(battle?.done&&fallLoserIndex(battle)!==null?FINISH_PRESENTATION.fallSeconds*(1/FINISH_PLAYBACK_RATE-1):0);
 }
 export function advanceResultPresentation(battle,age,delta,hidden=false){
  const end=resultPresentationDuration(battle),current=Math.max(0,Math.min(end,Number(age)||0));
  if(!battle?.done||hidden)return current;
  const dt=Number.isFinite(delta)?Math.max(0,Math.min(.1,delta)):0;
- const slowEnd=loserIndex(battle)===null?0:FINISH_PRESENTATION.fallSeconds;
+ const slowEnd=fallLoserIndex(battle)===null?0:FINISH_PRESENTATION.fallSeconds;
  const slowWall=Math.min(dt,Math.max(0,slowEnd-current)/FINISH_PLAYBACK_RATE);
  return Math.min(end,current+slowWall*FINISH_PLAYBACK_RATE+(dt-slowWall));
 }
 function resultJumpTail(f,battle){
  const index=battle?.fighters?.indexOf(f),loser=loserIndex(battle);
- if(!battle?.done||loser===null||index<0||index===loser||f.hp<=0||!jumpKick(f.action?.technique))return null;
+ if(!battle?.done||loser===null||index<0||(index===loser&&!decisionFinish(battle))||f.hp<=0||!jumpKick(f.action?.technique))return null;
  const total=JUMP_TIMING.windup+JUMP_TIMING.active+JUMP_TIMING.recovery,rate=motionRate(f);
  return {total,rate,remaining:Math.max(0,total-f.action.elapsed),duration:Math.max(0,total-f.action.elapsed)/rate};
 }
@@ -125,29 +181,29 @@ export function resultPresentationDuration(battle){
   const t=TECH_BY_ID[f.action?.technique];if(threeCombat(t?.id)||bodyUppercut(t?.id)||chinUppercut(t?.id))return Math.max(0,t.windup+t.active+t.recovery-(f.action.elapsed||0))/motionRate(f);return t?.postureKind||(t?.id==='highkick'||(t?.id==='frontkick'||t?.id==='frontkickLegacy')||acceptedMove(t?.id))?Math.max(0,t.windup+(t.active??.12)+t.recovery-(f.action.elapsed||0)):0;
  }));
 }
-export function presentationFighter(f,battle,seconds=0){
+function presentationFighterCore(f,battle,seconds=0){
  const index=battle?.fighters?.indexOf(f);
- if(battle?.done&&index===loserIndex(battle)&&f.sweepKOEntry){const e=f.sweepKOEntry,face=e.facing,bounds={minX:face===1?8-(28+e.rootX*.41):(28+e.rootX*.41)-376,maxX:face===1?376-(28+e.rootX*.41):(28+e.rootX*.41)-8},p=sweepKOPose(e,seconds,{...bounds,appearance:f.appearance});return{...f,x:e.rootX,facing:face,action:null,pose:'down',finishFrozenRootX:e.rootX,finishFallJoints:p.joints,finishSweepKO:p};}
- if(battle?.done&&index!==loserIndex(battle)&&sweepActive(f)){const elapsed=Math.min(SWEEP_TIMING.total,f.action.elapsed+Math.max(0,seconds)*motionRate(f));return{...f,action:{...f.action,elapsed},pose:'idle'};}
- if(battle?.done&&index===loserIndex(battle)&&(jumpKick(f.action?.technique)||jumpKick(f.interruptedStrike?.action?.technique))){const p=jumpStateFor(f,battle.time),state=jumpKOPose(p,Math.max(0,seconds));return{...f,action:null,pose:'down',finishFallJoints:state.joints,jumpFallState:state};}
- if(ownsAxe(f)&&battle?.done&&index===loserIndex(battle))return{...f,action:null,pose:'down',axeFinish:directKO(axePrototypePose(f,battle.time),Math.max(0,seconds))};
- if(battle?.done&&index===loserIndex(battle)&&(threeCombat(f.action?.technique)||threeCombat(f.interruptedStrike?.action?.technique))){
+ if(battle?.done&&index===fallLoserIndex(battle)&&f.sweepKOEntry){const e=f.sweepKOEntry,face=e.facing,bounds={minX:face===1?8-(28+e.rootX*.41):(28+e.rootX*.41)-376,maxX:face===1?376-(28+e.rootX*.41):(28+e.rootX*.41)-8},p=sweepKOPose(e,seconds,{...bounds,appearance:f.appearance});return{...f,x:e.rootX,facing:face,action:null,pose:'down',finishFrozenRootX:e.rootX,finishFallJoints:p.joints,finishSweepKO:p};}
+ if(battle?.done&&index!==fallLoserIndex(battle)&&sweepActive(f)){const elapsed=Math.min(SWEEP_TIMING.total,f.action.elapsed+Math.max(0,seconds)*motionRate(f));return{...f,action:{...f.action,elapsed},pose:'idle'};}
+ if(battle?.done&&index===fallLoserIndex(battle)&&(jumpKick(f.action?.technique)||jumpKick(f.interruptedStrike?.action?.technique))){const p=jumpStateFor(f,battle.time),state=jumpKOPose(p,Math.max(0,seconds));return{...f,action:null,pose:'down',finishFallJoints:state.joints,jumpFallState:state};}
+ if(ownsAxe(f)&&battle?.done&&index===fallLoserIndex(battle))return{...f,action:null,pose:'down',axeFinish:directKO(axePrototypePose(f,battle.time),Math.max(0,seconds))};
+ if(battle?.done&&index===fallLoserIndex(battle)&&(threeCombat(f.action?.technique)||threeCombat(f.interruptedStrike?.action?.technique))){
   const s=f.interruptedStrike,id=s?.action?.technique??f.action.technique,elapsed=s?.action?.elapsed??f.action.elapsed,p=threePose(id,elapsed),initial=s?.joints?threeInterrupted(s,Math.max(0,battle.time-s.createdTime)):p.joints,age=Math.max(0,seconds),q=chinEase(age/.26),target=fallenPose(initial,age,{minX:-160,maxX:160});
   return {...f,action:null,pose:'down',finishFallJoints:threeBlend(initial,target,q),reviewedThreeFall:{id,elapsed,displayJoin:{feetA:threePaintGeometry(id,p).feet,a:inferredThreeDisplay(id,p),b:fallenPose(inferredThreeDisplay(id,p),1.1,{minX:-160,maxX:160}),q:chinEase(age/.55),fall:true},weight:p.customWeight*(s?1-chinEase((battle.time-s.createdTime)/(s.duration||.2)):1)*(1-q)}};
  }
 
- if(battle?.done&&index===loserIndex(battle)&&(chinUppercut(f.action?.technique)||chinUppercut(f.interruptedStrike?.action?.technique))){
+ if(battle?.done&&index===fallLoserIndex(battle)&&(chinUppercut(f.action?.technique)||chinUppercut(f.interruptedStrike?.action?.technique))){
   const snapshot=f.interruptedStrike,p=chinUppercutPose(snapshot?.action?.elapsed??f.action.elapsed),initial=snapshot?.joints?interruptedPose(snapshot,Math.max(0,battle.time-snapshot.createdTime)):p.joints,initialWeight=p.customWeight*(snapshot?1-chinEase((battle.time-snapshot.createdTime)/(snapshot.duration||.2)):1),age=Math.max(0,seconds),q=chinEase(age/.26),bounds={minX:(f.facing??(index?-1:1))===1?8-(28+f.x*.41):(28+f.x*.41)-376,maxX:(f.facing??(index?-1:1))===1?376-(28+f.x*.41):(28+f.x*.41)-8},target=fallenPose(initial,age,bounds);
   const joints=chinBlend(initial,target,q),weight=initialWeight*(1-q),headRotation=age===0?null:mix(chinHeadRotation(chinUppercutRow(initial,p.frameIndex,initialWeight)),fallHeadTilt(age),q),floorOffset=age===0?0:chinUppercutFloorBound({...chinUppercutRow(joints,p.frameIndex,weight),finishHeadTilt:headRotation}),grounded=floorOffset?Object.fromEntries(Object.entries(joints).map(([k,v])=>[k,[v[0],v[1]+floorOffset]])):joints;
   return{...f,action:null,pose:'down',finishHeadTilt:fallHeadTilt(age),finishFallJoints:grounded,chinUppercutFall:{frameIndex:p.frameIndex,weight,headRotation,floorOffset}};
  }
- if(battle?.done&&index===loserIndex(battle)&&(bodyUppercut(f.action?.technique)||bodyUppercut(f.interruptedStrike?.action?.technique))){
+ if(battle?.done&&index===fallLoserIndex(battle)&&(bodyUppercut(f.action?.technique)||bodyUppercut(f.interruptedStrike?.action?.technique))){
   const snapshot=f.interruptedStrike,p=bodyUppercutPose(snapshot?.action?.elapsed??f.action.elapsed),initial=snapshot?.joints?interruptedPose(snapshot,Math.max(0,battle.time-snapshot.createdTime)):p.joints,initialWeight=p.customWeight*(snapshot?1-bodyUppercutEase((battle.time-snapshot.createdTime)/(snapshot.duration||.2)):1),age=Math.max(0,seconds),q=bodyUppercutEase(age/.26),bounds={minX:(f.facing??(index?-1:1))===1?8-(28+f.x*.41):(28+f.x*.41)-376,maxX:(f.facing??(index?-1:1))===1?376-(28+f.x*.41):(28+f.x*.41)-8},target=fallenPose(initial,age,bounds);
   return{...f,action:null,pose:'down',finishHeadTilt:fallHeadTilt(age),finishFallJoints:bodyUppercutBlend(initial,target,q),bodyUppercutFall:{frameIndex:p.frameIndex,weight:initialWeight*(1-q)}};
  }
 // R9 scope: only an explicitly captured backfist-generated lethal entry.
- if(battle?.done&&index===loserIndex(battle)&&f.backfistKOEntry){const s=f.backfistKOEntry,elapsed=Math.max(0,seconds),face=s.facing,rootX=s.rootX,bounds={minX:face===1?8-(28+rootX*.41):(28+rootX*.41)-376,maxX:face===1?376-(28+rootX*.41):(28+rootX*.41)-8};const pose=backfistKOPose(s,elapsed,{...bounds,appearance:f.appearance});return {...f,x:rootX,facing:face,action:null,pose:'down',finishFrozenRootX:rootX,finishHeadTilt:pose.headTilt,finishFallJoints:pose.joints,finishBackfistKO:pose,backfistKOEntryScope:'fixed 3D full-body direction join; same geometry for paint, diagnostic receiving and floor'};}
-if(battle?.done&&index===loserIndex(battle)){const snapshot=makeFourKOSnapshot(battle,f,index),initial=snapshot?.joints||(f.interruptedStrike?.joints?interruptedPose(f.interruptedStrike,battle.time-f.interruptedStrike.createdTime):acceptedMove(f.action?.technique)?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:acceptedNeutral({...f,pose:'hit'},0)),elapsed=Math.max(0,seconds),rootX=snapshot?.rootX??f.x,face=snapshot?.facing??f.facing,fall=fallenPose(initial,elapsed,{...(snapshot?.bounds||{minX:face===1?8-(28+rootX*.41):(28+rootX*.41)-376,maxX:face===1?376-(28+rootX*.41):(28+rootX*.41)-8}),pushkickTrace:(f.interruptedStrike?.action?.technique??f.action?.technique)==='pushkick'});return{...f,x:rootX,facing:face,action:null,pose:'down',finishFrozenRootX:snapshot?rootX:undefined,finishHeadTilt:fallHeadTilt(elapsed),finishFallJoints:fall,...(snapshot&&(elapsed<.26||supportsFourKOSurface(snapshot))?{finishFourTraceEntry:supportsFourKOSurface(snapshot)?fourKOSurface(snapshot,fall,elapsed,fallHeadTilt(elapsed)):fourKOEntry(snapshot,elapsed)}:{})};}
+ if(battle?.done&&index===fallLoserIndex(battle)&&f.backfistKOEntry){const s=f.backfistKOEntry,elapsed=Math.max(0,seconds),face=s.facing,rootX=s.rootX,bounds={minX:face===1?8-(28+rootX*.41):(28+rootX*.41)-376,maxX:face===1?376-(28+rootX*.41):(28+rootX*.41)-8};const pose=backfistKOPose(s,elapsed,{...bounds,appearance:f.appearance});return {...f,x:rootX,facing:face,action:null,pose:'down',finishFrozenRootX:rootX,finishHeadTilt:pose.headTilt,finishFallJoints:pose.joints,finishBackfistKO:pose,backfistKOEntryScope:'fixed 3D full-body direction join; same geometry for paint, diagnostic receiving and floor'};}
+if(battle?.done&&index===fallLoserIndex(battle)){const snapshot=makeFourKOSnapshot(battle,f,index),initial=snapshot?.joints||(f.interruptedStrike?.joints?interruptedPose(f.interruptedStrike,battle.time-f.interruptedStrike.createdTime):acceptedMove(f.action?.technique)?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:acceptedNeutral({...f,pose:'hit'},0)),elapsed=Math.max(0,seconds),rootX=snapshot?.rootX??f.x,face=snapshot?.facing??f.facing,fall=fallenPose(initial,elapsed,{...(snapshot?.bounds||{minX:face===1?8-(28+rootX*.41):(28+rootX*.41)-376,maxX:face===1?376-(28+rootX*.41):(28+rootX*.41)-8}),pushkickTrace:(f.interruptedStrike?.action?.technique??f.action?.technique)==='pushkick'});return{...f,x:rootX,facing:face,action:null,pose:'down',finishFrozenRootX:snapshot?rootX:undefined,finishHeadTilt:fallHeadTilt(elapsed),finishFallJoints:fall,...(snapshot&&(elapsed<.26||supportsFourKOSurface(snapshot))?{finishFourTraceEntry:supportsFourKOSurface(snapshot)?fourKOSurface(snapshot,fall,elapsed,fallHeadTilt(elapsed)):fourKOEntry(snapshot,elapsed)}:{})};}
  const jump=resultJumpTail(f,battle);
  if(jump&&Number.isFinite(seconds)&&seconds>0){
   const sourceAdvance=Math.min(jump.remaining,seconds*jump.rate),elapsed=f.action.elapsed+sourceAdvance,p=jumpPose(elapsed,f.action.contactLimit),face=f.action.facing??f.facing;
@@ -163,6 +219,12 @@ if(battle?.done&&index===loserIndex(battle)){const snapshot=makeFourKOSnapshot(b
  const phase=elapsed<t.windup?'windup':elapsed<t.windup+(t.active??.12)?'active':'recovery';
  const phaseProgress=phase==='windup'?elapsed/t.windup:phase==='active'?(elapsed-t.windup)/(t.active??.12):(elapsed-t.windup-(t.active??.12))/t.recovery;
  return {...f,action:{...f.action,elapsed,phase,phaseProgress:clamp(phaseProgress)}};
+}
+export function presentationFighter(f,battle,seconds=0){
+ const shown=presentationFighterCore(f,battle,seconds);
+ if(decisionFinish(battle)&&battle.fighters.indexOf(f)===loserIndex(battle))
+  return {...shown,decisionSlump:smooth((Math.max(0,seconds)-.3)/.6)};
+ return shown;
 }
 function path(c,points,fill,stroke='#253039',width=.65){c.beginPath();points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}}
 function line(c,a,b,color,w){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.stroke();}
@@ -543,8 +605,13 @@ function paintOpsWithBattleHair(c,ops,flashes,hair){
  paintApprovedOperations(c,[['region','head'],...ops.slice(hi+1)],flashes);
  return true;
 }
-function paintApprovedBodyHair(c,j,face,alt,flashes,appearance,headTilt=0){
- if(profileGiA.has(c)&&appearance?.outfit==='gi')return paintRestyledBody(c,j,face,alt,flashes,appearance,headTilt);
+function paintApprovedBodyHair(c,j,face,alt,flashes,appearance,headTilt=0,slumpW=0){
+ if(profileGiA.has(c)&&appearance?.outfit==='gi')return paintRestyledBody(c,j,face,alt,flashes,appearance,headTilt,slumpW);
+ if(slumpW>0){
+  const ops=decisionSlumpHandOps(profileBattleArt.has(c)&&appearance?.outfit==='gi'?approvedBodyOperations(j,face,alt,appearance,headTilt,true):sweepCommonOperations(j,face,alt,appearance,headTilt),slumpW,alt,appearance);
+  if(!battleHairValid(appearance?.customHair)||!paintOpsWithBattleHair(c,ops,flashes,appearance.customHair))paintApprovedOperations(c,ops,flashes);
+  return;
+ }
  if(!battleHairValid(appearance?.customHair)){paintApprovedBody(c,j,face,alt,flashes,appearance,headTilt);return;}
  if(!paintOpsWithBattleHair(c,(profileBattleArt.has(c)&&appearance?.outfit==='gi'?approvedBodyOperations(j,face,alt,appearance,headTilt,true):sweepCommonOperations(j,face,alt,appearance,headTilt)),flashes,appearance.customHair))
   paintApprovedBody(c,j,face,alt,flashes,appearance,headTilt);
@@ -653,9 +720,9 @@ const restyleSurfaces=[];
 function restyleSurface(w,h,clear=true){for(const s of restyleSurfaces){if(!s.used&&s.canvas.width>=w&&s.canvas.height>=h){s.used=true;const x=s.canvas.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;if(clear)x.clearRect(0,0,w,h);return s;}}const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const s={canvas,used:true};restyleSurfaces.push(s);return s;}
 function restyleShapePath(x,op){x.beginPath();if(op[0]==='poly'){op[1].forEach(([px,py],k)=>k?x.lineTo(px,py):x.moveTo(px,py));x.closePath();}else if(op[0]==='oval'){x.ellipse(op[1][0],op[1][1],op[2],op[3],op[5]||0,0,Math.PI*2);}else if(op[0]==='line'){x.moveTo(op[1][0],op[1][1]);x.lineTo(op[2][0],op[2][1]);}}
 function restyleDrawShape(x,op,color){restyleShapePath(x,op);x.fillStyle=x.strokeStyle=color;if(op[0]==='line'){x.lineWidth=op[3];x.lineCap='round';x.stroke();}else x.fill();}
-function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headTilt=0){
+function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headTilt=0,slumpW=0){
  if(profileBattleArt.has(c)&&appearance?.outfit==='gi'){
-  const ops=approvedBodyOperations(j,face,alt,appearance,headTilt,true),start=ops.findIndex(o=>o[0]==='region'&&o[1]==='head'),end=ops.findIndex((o,k)=>k>start&&o[0]==='region');
+  const ops=decisionSlumpHandOps(approvedBodyOperations(j,face,alt,appearance,headTilt,true),slumpW,alt,appearance),start=ops.findIndex(o=>o[0]==='region'&&o[1]==='head'),end=ops.findIndex((o,k)=>k>start&&o[0]==='region');
   const P=appearancePalette(appearance,pal[alt?1:0],alt?1:0);P.customHair=appearance?.customHair??null;
   paintApprovedOperations(c,ops.slice(0,start),flashes);
   const prev=c.contactPart;c.contactPart='head';c.save();c.translate(j.head[0]*2,-j.head[1]*2);if(headTilt)c.rotate(headTilt);c.scale(2,2);paintOrdinaryProfile(c,damagePalette(c,P,flashes,'head'));c.restore();c.contactPart=prev;
@@ -664,7 +731,7 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
  try{
   const M=c.getTransform();
   if(!M||Math.abs(M.b)>1e-9||Math.abs(M.c)>1e-9||!M.a||!M.d)throw Error('restyle transform');
-  const ops=approvedBodyOperations(j,face,alt,appearance);
+  const ops=decisionSlumpHandOps(approvedBodyOperations(j,face,alt,appearance),slumpW,alt,appearance);
   const hStart=ops.findIndex(o=>o[0]==='region'&&o[1]==='head');
   const hEnd=ops.findIndex((o,k)=>k>hStart&&o[0]==='region');
   if(hStart<0||hEnd!==hStart+6)throw Error('restyle head contract');
@@ -779,7 +846,7 @@ function paintRestyledBody(c,j,face=1,alt=false,flashes=[],appearance=null,headT
  }catch(err){paintApprovedBody(c,j,face,alt,flashes,appearance);}
 }
 
-function sweepUntagged_head(c,h,s,P,turn,spinYaw=0,spinWeight=0,giFront=null){const oldHeadPart=c.contactPart;if(P.hookPreserveHair)c.contactPart='hookNeck';const lo=pt(s.x,s.y+1),hi=pt(h.x-1,h.y+5);segment(c,lo,hi,3.1,2.8,P.skin,P.light);if(giFront!==null&&P.outfit==='gi'&&profileBattleArt.has(c)){c.contactPart='body';paintGiRearNeckFabric(c,lo,hi,P,giFront);}c.contactPart=oldHeadPart;c.save();c.translate(h.x,h.y);if(P.hookPreserveHair){paintHookContinuousHead(c,h,s,P,spinWeight);c.restore();return;}if(spinWeight>.5&&Math.cos(spinYaw)<-.25){path(c,[pt(-5,-5),pt(0,-8),pt(5,-5),pt(6,2),pt(3,7),pt(-3,7),pt(-6,2)],P.skin);path(c,P.hookPreserveHair&&hairShape(P.hairStyle)?hairShape(P.hairStyle).map(p=>pt(...p)):[pt(-6,2),pt(-6,-3),pt(-3,-7),pt(2,-8),pt(6,-4),pt(6,3),pt(3,5),pt(0,3),pt(-3,5)],P.hair);line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();return;}if(spinWeight>.5?Math.sin(spinYaw)>.3:turn>1.4)c.scale(-1,1);c.rotate(Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25);paintOrdinaryProfile(c,P);c.restore();}
+function sweepUntagged_head(c,h,s,P,turn,spinYaw=0,spinWeight=0,giFront=null,headTilt=0){const oldHeadPart=c.contactPart;if(P.hookPreserveHair)c.contactPart='hookNeck';const lo=pt(s.x,s.y+1),hi=pt(h.x-1,h.y+5);segment(c,lo,hi,3.1,2.8,P.skin,P.light);if(giFront!==null&&P.outfit==='gi'&&profileBattleArt.has(c)){c.contactPart='body';paintGiRearNeckFabric(c,lo,hi,P,giFront);}c.contactPart=oldHeadPart;c.save();c.translate(h.x,h.y);if(P.hookPreserveHair){paintHookContinuousHead(c,h,s,P,spinWeight);c.restore();return;}if(spinWeight>.5&&Math.cos(spinYaw)<-.25){path(c,[pt(-5,-5),pt(0,-8),pt(5,-5),pt(6,2),pt(3,7),pt(-3,7),pt(-6,2)],P.skin);path(c,P.hookPreserveHair&&hairShape(P.hairStyle)?hairShape(P.hairStyle).map(p=>pt(...p)):[pt(-6,2),pt(-6,-3),pt(-3,-7),pt(2,-8),pt(6,-4),pt(6,3),pt(3,5),pt(0,3),pt(-3,5)],P.hair);line(c,pt(-3,6),pt(3,6),P.shade,.7);c.restore();return;}if(spinWeight>.5?Math.sin(spinYaw)>.3:turn>1.4)c.scale(-1,1);c.rotate(Math.atan2(s.x-h.x,Math.abs(s.y-h.y))*.25+headTilt);paintOrdinaryProfile(c,P);c.restore();}
 /** The original character, retargeted to measured projected segments. */
 function idleSpinRig(t){
  const o=poseFor({pose:'idle'},t),r=upperBodyRig(o),la=ik(r.nearShoulder,o.frontHand,18,17,1),ra=ik(r.farShoulder,o.rearHand,18,17,1),ll=ik(r.nearHip,o.frontFoot,26,25,-1),rl=ik(r.farHip,o.rearFoot,26,25,-1);
@@ -1039,7 +1106,7 @@ function fighterDraw(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryO
  if(f.finishFourTraceEntry?.singleSurface){paintFourTraceHair(c,f.finishFourTraceEntry.rig,P,flash);c.restore();return;}
  if(f.finishFourTraceEntry){const blend=smooth((Math.max(0,postResultSeconds)-.18)/.08),alpha=c.globalAlpha;c.save();c.globalAlpha=alpha*(1-blend);paintFourTraceHair(c,f.finishFourTraceEntry.rig,P,flash);c.restore();if(blend>0){c.save();c.globalAlpha=alpha*blend;c.scale(.5,.5);paintApprovedBodyHair(c,f.finishFourTraceEntry.joints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();}c.restore();return;}
  const sharedTrace=backfistTraceReceiverPaint(f,t,battle,i,postResultSeconds);
- if(sharedTrace){paintFourTraceHair(c,sharedTrace.rig,P,flash);c.restore();return;}
+ if(sharedTrace){paintFourTraceHair(c,sharedTrace.branch==='traceRestRig'?decisionSlumpRig(sharedTrace.rig,f.decisionSlump||0):sharedTrace.rig,P,flash);c.restore();return;}
  if(f.interruptedStrike?.fourTrace&&!f.finishFallJoints){const p=fourTraceInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime);if(restDisplay&&!geometryOnly&&f.interruptedStrike.action?.technique==='lowkick'){c.save();c.scale(.5,.5);paintRestyledBody(c,fourTraceJoints(p.rig),1,i%2!==0,flash,f.appearance);c.restore();}else paintFourTraceHair(c,p.rig,P,flash,f.interruptedStrike.action?.technique==='sidekick');c.restore();return;}
  if(isFourTrace(f.action?.technique)&&!f.finishFallJoints){const p=fourTracePose(f.action.technique,f.action.elapsed,f.action.contactLimit);if(restDisplay&&!geometryOnly&&f.action.technique==='lowkick'){c.save();c.scale(.5,.5);paintRestyledBody(c,fourTraceJoints(p.rig),1,i%2!==0,flash,f.appearance);c.restore();}else paintFourTraceHair(c,p.rig,P,flash,f.action.technique==='sidekick');c.restore();return;}
  if(f.interruptedStrike?.action?.technique==='dutchlow'&&!f.finishFallJoints){c.save();c.scale(.5,.5);paintDutchHair(c,dutchlowInterrupted(f.interruptedStrike,t-f.interruptedStrike.createdTime),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
@@ -1054,7 +1121,7 @@ function fighterDraw(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryO
  if(f.finishFallJoints){c.save();c.scale(.5,.5);paintApprovedBodyHair(c,f.finishFallJoints,1,i%2!==0,flash,f.appearance,f.finishHeadTilt);c.restore();c.restore();return;}
  if(f.action?.technique==='dutchlow'){c.save();c.scale(.5,.5);if(dutchPaintOperations){if(!paintOpsWithBattleHair(c,dutchPaintOperations,flash,f.appearance?.customHair))paintApprovedOperations(c,dutchPaintOperations,flash);}else paintDutchHair(c,dutchlowPose(f.action.elapsed,f.action.contactLimit),i%2!==0,flash,f.appearance,geometryOnly);c.restore();c.restore();return;}
  if(f.action?.technique==='spear'){const j=acceptedGamePose('spear',f.action.elapsed,f.action.contactLimit).joints;c.save();c.scale(.5,.5);paintSpearProfile(c,j,{face,alt:i%2!==0,appearance:f.appearance},flash);paintSpearBattleHair(c,j,{face,alt:i%2!==0,appearance:f.appearance});c.restore();c.restore();return;}
- if(acceptedMove(f.action?.technique)||(!f.action&&f.techniques?.some(acceptedIdleMove))){const j=f.action?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:fatigueApprovedPose(acceptedNeutral(f,t),breath);c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&(!f.action||f.action.technique==='knee'||f.action.technique==='push'))paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance);else paintApprovedBodyHair(c,j,1,i%2!==0,flash,f.appearance);c.restore();c.restore();return;}
+ if(acceptedMove(f.action?.technique)||(!f.action&&f.techniques?.some(acceptedIdleMove))){const slumpW=!f.action?(f.decisionSlump||0):0;let j=f.action?acceptedGamePose(f.action.technique,f.action.elapsed,f.action.contactLimit,f.action.contactKneeSign,f.action.kneeTheta).joints:slumpW>0?decisionSlumpApproved(acceptedNeutral(f,t),slumpW):fatigueApprovedPose(acceptedNeutral(f,t),breath);if(f.action?.technique==='push'&&battle?.fighters?.[1-i]){const cap=Math.abs(battle.fighters[1-i].x-f.x)*.82-6.5,excess=j.near_hand[0]-cap;if(excess>0){j={...j};const farExcess=Math.max(0,j.far_hand[0]-(cap-8));for(const [k,sh] of [['near_hand',excess],['near_wrist',excess],['far_hand',farExcess],['far_wrist',farExcess],['near_elbow',excess*.55],['far_elbow',farExcess*.55]])if(j[k])j[k]=[j[k][0]-sh,j[k][1]];}}c.save();c.scale(.5,.5);if(restDisplay&&!geometryOnly&&(!f.action||f.action.technique==='knee'||f.action.technique==='push'))paintRestyledBody(c,j,1,i%2!==0,flash,f.appearance,DECISION_SLUMP_HEAD_TILT*slumpW,slumpW);else paintApprovedBodyHair(c,j,1,i%2!==0,flash,f.appearance,DECISION_SLUMP_HEAD_TILT*slumpW,slumpW);c.restore();c.restore();return;}
  const other=battle?.fighters?.[1-i];let guardContact=null;
  const tracedSpin=f.action?.technique==='spinkick'&&f.pose!=='down';
  // Expanded range telemetry is consumed only by this update's four strikes.
@@ -1116,7 +1183,7 @@ function fighterDraw(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryO
  }
  if(f.action?.technique==='highkick'&&f.pose!=='hit'&&highElapsed(f.action)>0&&highElapsed(f.action)<1.02){const o=legacyHighPoseFor(f,t);c.save();c.translate(o.registration.x,o.registration.y);paintLegacyHigh(c,o,P,flash);c.restore();c.restore();return;}
  if(tracedSpin){paintHumanSpin(c,humanSpinPoseFor(f,t,spinTarget),P,flash);c.restore();return;}
- let o=(f.action?.technique==='hook'?hookPaintPose(f,t,battle):null)??legacyPaintPose(f,t,battle,i,{breath,postResultSeconds})?.pose??legacyBackfistReceiverPaintPose(f,t,battle,i)??fatigueLegacyPose(poseFor(f,t,guardContact,bodyAim),breath);
+ let o=(f.action?.technique==='hook'?hookPaintPose(f,t,battle):null)??legacyPaintPose(f,t,battle,i,{breath,postResultSeconds})?.pose??legacyBackfistReceiverPaintPose(f,t,battle,i)??((f.decisionSlump||0)>0&&!f.action?decisionSlumpLegacy(poseFor(f,t,guardContact,bodyAim),f.decisionSlump):fatigueLegacyPose(poseFor(f,t,guardContact,bodyAim),breath));
  // New-posture contacts show contact first, then ease into the existing recoil.
  // This never changes HP/position/action or any old-standing matchup artwork.
  if(f.pose==='hit'&&hitAge>=0&&hitAge<.12){const before=poseFor({...f,pose:'idle'},t,guardContact,bodyAim);o=Object.fromEntries(Object.keys(o).map(k=>[k,typeof o[k]==='number'?mix(before[k],o[k],hitEase):lerp(before[k],o[k],hitEase)]));}
@@ -1137,13 +1204,13 @@ function fighterDraw(c,f,i,t,flash,battle,response,postResultSeconds=0,geometryO
   arm(c,nearShoulder,o.frontHand,P,true,1);
   leg(c,farHip,o.rearFoot,P,false,0,o.rearPivot);torso(c,o,bodyP,P);
   if(sweepingForward)leg(c,nearHip,o.frontFoot,legP,false,o.footAngle,o.frontPivot,o.footPoint);
-  head(c,o.head,o.chest,headP,o.turn,o.spinYaw,o.spinWeight,giHeadFront(o));arm(c,farShoulder,o.rearHand,P,false,1);
+  head(c,o.head,o.chest,headP,o.turn,o.spinYaw,o.spinWeight,giHeadFront(o),o.decisionHeadTilt||0);arm(c,farShoulder,o.rearHand,P,false,1);
  }else{
   const crossFoot=Number.isFinite(o.hookTraceWeight)?(o.hookRearFootAngle||0):interruptedCross?(o.crossRearFootAngle||0):f.pose!=='hit'?(f.action?.technique==='cross'?observedCrossPose(f.action,o,o,o).rearFootAngle:['highkick','roundkick'].includes(f.action?.technique)?observedKickPose(f.action,o,o,o).rearFootAngle:0):0;
   if(hookRearLegForward)leg(c,nearHip,o.frontFoot,legP,true,o.footAngle,o.frontPivot,o.footPoint,measuredRig?.frontLeg);else leg(c,farHip,o.rearFoot,P,true,crossFoot,o.rearPivot,0,measuredRig?.rearLeg,['highkick','roundkick'].includes(f.action?.technique)&&f.pose!=='hit');
   // Rotation brings the rear straight in front, without hiding the fist.
   if(crossForward)arm(c,nearShoulder,o.frontHand,P,true,1,measuredRig?.frontArm);else if(f.action?.technique!=='hook'||!o.hookWeight)arm(c,farShoulder,o.rearHand,P,true,1,measuredRig?.rearArm);
-  if(hookRearLegForward)leg(c,farHip,o.rearFoot,P,false,crossFoot,o.rearPivot,0,measuredRig?.rearLeg);else leg(c,nearHip,o.frontFoot,legP,false,o.footAngle,o.frontPivot,o.footPoint,measuredRig?.frontLeg);torso(c,Number.isFinite(o.hookTraceWeight)?{...o,spinWeight:o.hookTraceWeight,spinYaw:o.hookTorsoYaw,hookTorsoNear:nearShoulder,hookTorsoFar:farShoulder}:o,bodyP,P,measuredRig?[measuredRig.rearLeg,measuredRig.frontLeg]:null);head(c,o.head,o.chest,Number.isFinite(o.hookTraceWeight)?{...headP,hookPreserveHair:true}:headP,o.turn,Number.isFinite(o.hookTraceWeight)?Math.PI:o.spinYaw,Number.isFinite(o.hookTraceWeight)?o.hookHeadBackWeight:o.spinWeight,giHeadFront(Number.isFinite(o.hookTraceWeight)?{...o,spinWeight:o.hookTraceWeight,spinYaw:o.hookTorsoYaw,hookTorsoNear:nearShoulder,hookTorsoFar:farShoulder}:o));
+  if(hookRearLegForward)leg(c,farHip,o.rearFoot,P,false,crossFoot,o.rearPivot,0,measuredRig?.rearLeg);else leg(c,nearHip,o.frontFoot,legP,false,o.footAngle,o.frontPivot,o.footPoint,measuredRig?.frontLeg);torso(c,Number.isFinite(o.hookTraceWeight)?{...o,spinWeight:o.hookTraceWeight,spinYaw:o.hookTorsoYaw,hookTorsoNear:nearShoulder,hookTorsoFar:farShoulder}:o,bodyP,P,measuredRig?[measuredRig.rearLeg,measuredRig.frontLeg]:null);head(c,o.head,o.chest,Number.isFinite(o.hookTraceWeight)?{...headP,hookPreserveHair:true}:headP,o.turn,Number.isFinite(o.hookTraceWeight)?Math.PI:o.spinYaw,Number.isFinite(o.hookTraceWeight)?o.hookHeadBackWeight:o.spinWeight,giHeadFront(Number.isFinite(o.hookTraceWeight)?{...o,spinWeight:o.hookTraceWeight,spinYaw:o.hookTorsoYaw,hookTorsoNear:nearShoulder,hookTorsoFar:farShoulder}:o),o.decisionHeadTilt||0);
   if(f.action?.technique==='hook'&&o.hookWeight)arm(c,farShoulder,o.rearHand,P,false,1);
   if(crossForward)arm(c,farShoulder,o.rearHand,P,false,1,measuredRig?.rearArm);else arm(c,nearShoulder,o.frontHand,P,false,1,f.action?.technique==='hook'&&o.hookWeight>0?{a:nearShoulder,b:o.hookElbow,c:o.frontHand}:measuredRig?.frontArm);
  }

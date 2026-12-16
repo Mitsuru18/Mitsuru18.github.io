@@ -66,4 +66,4 @@ TECHNIQUES.push({...TECHNIQUES.find(t=>t.id==='jumpkick'),id:'forwardjumpkick',n
 // it, it cannot be swayed), and it equips into the 'other' slot via
 // skillCategory. manualEquip like the other learned techniques. The motion
 // is the hand-authored draft registered in APPROVED_2D (approved-motion-data.js).
-TECHNIQUES.push({id:'push',target:'body',swayable:false,name:'押し出し',style:'相撲',type:'push',power:0,range:108,cost:8,windup:.16,active:.10,recovery:.28,learnCost:60,manualEquip:true,description:'両手で相手の胴体を押す。ダメージはないが、相手を後退させて間合いを作る。前蹴りや横蹴りなど距離の要る技への布石になる。中段ガードで受けると押し戻しが弱まる。'});
+TECHNIQUES.push({id:'push',target:'body',swayable:false,name:'押し出し',style:'相撲',type:'push',power:0,range:108,cost:8,windup:0.24,active:0.15,recovery:0.42,learnCost:60,manualEquip:true,description:'両手で相手の胴体を押す。ダメージはないが、相手を後退させて間合いを作る。前蹴りや横蹴りなど距離の要る技への布石になる。中段ガードで受けると押し戻しが弱まる。'});

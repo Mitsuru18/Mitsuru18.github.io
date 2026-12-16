@@ -431,9 +431,9 @@ export const MOTION_DATA={
       "power": 0,
       "cost": 8,
       "range": 108,
-      "windup": 0.16,
-      "active": 0.1,
-      "recovery": 0.28,
+      "windup": 0.24,
+      "active": 0.15,
+      "recovery": 0.42,
       "manualEquip": true,
       "available": true,
       "inactiveReason": null

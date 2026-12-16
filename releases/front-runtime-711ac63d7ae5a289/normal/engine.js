@@ -369,8 +369,8 @@ export function jumpHybridPlan(b,index,entryCapture=null){const f=b.fighters[ind
 //  - The shove cancels the receiver's in-progress strike (windup/active),
 //    clears its plan and imposes a .30s cooldown; the slide itself rides
 //    the existing recoil state (.22s).
-export const PUSH_KNOCKBACK=100,PUSH_KNOCKBACK_BLOCKED=40,PUSH_REPLAN_SECONDS=6,PUSH_MIN_PLAN_GAP=72;
-export const PUSH_FOLLOWUPS=Object.freeze({stepfrontkick:Object.freeze({min:150,max:195}),sidekick:Object.freeze({min:145,max:195})});
+export const PUSH_KNOCKBACK=140,PUSH_KNOCKBACK_BLOCKED=56,PUSH_REPLAN_SECONDS=6,PUSH_MIN_PLAN_GAP=72;
+export const PUSH_FOLLOWUPS=Object.freeze({stepfrontkick:Object.freeze({min:150,max:235}),sidekick:Object.freeze({min:145,max:235})});
 function pushFollowUpFor(f,enemy,gap){
  const dir=f.x<enemy.x?1:-1,room=Math.max(0,dir>0?740-enemy.x:enemy.x-60),after=gap+Math.min(PUSH_KNOCKBACK,room);
  for(const id of f.techniques){const band=PUSH_FOLLOWUPS[id];if(band&&after>=band.min&&after<=band.max)return id;}
@@ -395,7 +395,7 @@ function pushSetupPlan(b,f,enemy){
 }
 function applyShove(b,att,def,kb,cancel){
  const dir=att.x<def.x?1:-1,targetX=Math.max(60,Math.min(740,def.x+dir*kb));
- def.recoil={startX:def.x,targetX,elapsed:0,seconds:.22};
+ def.recoil={startX:def.x,targetX,elapsed:0,seconds:.31};
  if(cancel&&def.action&&isStrike(INDEX[def.action.technique])&&def.action.phase!=='recovery'){
   const canceled={...def.action};
   def.interruptedStrike={action:canceled,createdTime:b.time,createdTick:b.tick,duration:.2,facing:def.facing,legacyStart:visibleLegacyPose(def,b.time),legacyEnd:visibleLegacyPose({...def,action:null,pose:'hit'},b.time)};
