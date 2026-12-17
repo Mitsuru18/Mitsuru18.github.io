@@ -94,6 +94,21 @@ export const ACTIVE_SWEEP_FRACTIONS=Object.freeze([.25,.5,.75,.999999]);
 // Shared CPU subdivision rule for execution and observed-trajectory prediction.
 export function motionMicrostepParts(...rates){return Math.max(1,Math.min(128,Math.ceil(Math.max(...rates)/1.1)));}
 function pendingReply(b,f){return f.strategy==='counter'&&f.counterReplyUntil>=b.time;}
+// Consecutive same-technique cap (rig77 candidate): after three consecutive
+// attack starts of one technique, that technique leaves the selection
+// candidates until a different attack starts. Reply starts count, guard and
+// movement do not reset, and both fighters are capped. The only relaxation
+// is a loadout with a single equipped attack technique (no alternative
+// exists); momentary availability never relaxes the cap, so the planner
+// approaches into another technique's band instead of repeating. Counting
+// uses the public skill id, so キック/前蹴り stay distinct.
+export const CONSECUTIVE_TECHNIQUE_LIMIT=3;
+function publicTechniqueId(t){return t?.publicSkillId??(t?.id==='frontkickLegacy'?'frontkick':t?.id);}
+function cappedTechnique(f){
+ if(!(f.consecCount>=CONSECUTIVE_TECHNIQUE_LIMIT)||!f.consecTech)return null;
+ const attacks=(f.techniques||[]).filter(id=>INDEX[id]&&!isReactive(INDEX[id])&&!RETIRED_SKILLS.includes(id));
+ return attacks.length<=1?null:f.consecTech;
+}
 function defenseSucceeded(b,f){delete f.counterStuckApproach;delete f.counterStuckStarts;delete f.counterStuckSince;delete f.counterStuckOppAttacks;f.counterPending=true;if(f.strategy==='counter'){f.counterReplyUntil=b.time+COUNTER_RULES.replySeconds;f.stats.replyEarned=(f.stats.replyEarned||0)+1;}}
 function updateCounterStalemate(b,delta){
  if(!b.fighters.some(f=>f.strategy==='counter'))return;
@@ -458,7 +473,7 @@ function startAction(b,f,tech,entryCapture=null){
  f.stamina=Math.max(0,f.stamina-tech.cost);
  if(tech.id==='push')f.pushBanUntil=b.time+PUSH_REPLAN_SECONDS;
  if(isReactive(tech)){f.stats.defenses++;f.stats[tech.id+'Uses']=(f.stats[tech.id+'Uses']||0)+1;f.defenseCooldown=tech.defenseCooldown*(f.strategy==='counter'?COUNTER_RULES.defenseCooldownScale:1);}
- else {if(f.strategy==='counter'&&f.counterPending)f.stats.counterAttacks++;if(pendingReply(b,f)){f.action.counterReplyPower=COUNTER_RULES.replyPower;f.stats.replyStarts=(f.stats.replyStarts||0)+1;}delete f.counterReplyUntil;f.counterPending=false;if(f.strategy==='counter'){f.counterApproach=false;delete f.counterStuckSince;delete f.counterStuckOppAttacks;if(f.counterStuckApproach&&(f.counterStuckStarts=(f.counterStuckStarts||0)+1)>=3){delete f.counterStuckApproach;delete f.counterStuckStarts;}}if(f.comboNext===tech.id){f.stats.comboFollows=(f.stats.comboFollows||0)+1;f.comboNext=null;}f.plan=null;f.stats.attacks++;}
+ else {const consecId=stepPublic?.id??publicTechniqueId(tech);if(f.consecTech===consecId)f.consecCount=(f.consecCount||0)+1;else{f.consecTech=consecId;f.consecCount=1;}if(f.strategy==='counter'&&f.counterPending)f.stats.counterAttacks++;if(pendingReply(b,f)){f.action.counterReplyPower=COUNTER_RULES.replyPower;f.stats.replyStarts=(f.stats.replyStarts||0)+1;}delete f.counterReplyUntil;f.counterPending=false;if(f.strategy==='counter'){f.counterApproach=false;delete f.counterStuckSince;delete f.counterStuckOppAttacks;if(f.counterStuckApproach&&(f.counterStuckStarts=(f.counterStuckStarts||0)+1)>=3){delete f.counterStuckApproach;delete f.counterStuckStarts;}}if(f.comboNext===tech.id){f.stats.comboFollows=(f.stats.comboFollows||0)+1;f.comboNext=null;}f.plan=null;f.stats.attacks++;}
  if(b.fighters.indexOf(f)===1&&!b.observed.includes(stepPublic?.id??tech.publicSkillId??tech.skillId??tech.id)){b.observed.push(stepPublic?.id??tech.publicSkillId??tech.skillId??tech.id);log(b,`相手の技：${(stepPublic??tech).name}`);}
  return true;
 }
@@ -700,7 +715,7 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
  refreshEntryObservation(b,'before-decisions',{actor:i});
  // A pending reply takes the first legal launch; chance and a new guard cannot steal it.
  if(pendingReply(b,f)&&!f.action&&f.cooldown<=0){
-  const legal=f.techniques.map(id=>contextualTechnique(b,f,id)).filter(t=>isStrike(t)&&t.cost+STAMINA_RULES.attackReserve<=f.stamina&&aiDistanceWithin(targetDistance(f,enemy,t),frontPlannedRange(b,f,t))&&reviewedLaunchReady(f,enemy,t,b.time,b)&&(!solidContactMove(t.id)||(f.pose==='idle'&&f.poseTimer===0)));
+  const legal=f.techniques.map(id=>contextualTechnique(b,f,id)).filter(t=>isStrike(t)&&publicTechniqueId(t)!==cappedTechnique(f)&&t.cost+STAMINA_RULES.attackReserve<=f.stamina&&aiDistanceWithin(targetDistance(f,enemy,t),frontPlannedRange(b,f,t))&&reviewedLaunchReady(f,enemy,t,b.time,b)&&(!solidContactMove(t.id)||(f.pose==='idle'&&f.poseTimer===0)));
   const reply=legal.find(t=>t.id===f.plan)||legal[0];if(reply&&entryLaunchSafe(b,f,reply))startAction(b,f,reply);
  }
  tryDefense(b,f,enemy);
@@ -742,7 +757,7 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   if(f.disengage){const q=f.disengage,old=f.x;q.elapsed+=delta;f.x=Math.max(60,Math.min(740,f.x-f.facing*LOCOMOTION_RULES.backward*moveRate*delta));f.pose=f.x===old?'idle':'walk';f.stats.retreatDistance+=Math.abs(f.x-old);if(q.elapsed===delta)f.stats.disengagements++;if(Math.abs(f.x-enemy.x)>=q.goal||q.elapsed>=1.4||f.x===old)delete f.disengage;if(enemy.hp<=0||f.hp<=0){end(b);return;}continue;}
   const usable=f.techniques.map(id=>contextualTechnique(b,f,id)).filter(isStrike);
   if(f.counterStuckApproach)f.counterApproach=true;
-  const affordableNow=()=>usable.filter(t=>t.cost<=f.stamina-STAMINA_RULES.attackReserve&&(t.id!=='lowkick'||targetDistance(f,enemy,t)>=LOWKICK_MIN_GAP)&&(t.id!=='stepfrontkick'||targetDistance(f,enemy,t)>=STEPFRONTKICK_MIN_GAP)&&(t.id==='horizontalelbow'||f.strategy!=='counter'||f.counterApproach||aiDistanceWithin(targetDistance(f,enemy,t),frontPlannedRange(b,f,t))&&reviewedLaunchReady(f,enemy,t,b.time,b))&&entryCandidateAllowed(b,f,enemy,t));
+  const affordableNow=()=>usable.filter(t=>publicTechniqueId(t)!==cappedTechnique(f)&&t.cost<=f.stamina-STAMINA_RULES.attackReserve&&(t.id!=='lowkick'||targetDistance(f,enemy,t)>=LOWKICK_MIN_GAP)&&(t.id!=='stepfrontkick'||targetDistance(f,enemy,t)>=STEPFRONTKICK_MIN_GAP)&&(t.id==='horizontalelbow'||f.strategy!=='counter'||f.counterApproach||aiDistanceWithin(targetDistance(f,enemy,t),frontPlannedRange(b,f,t))&&reviewedLaunchReady(f,enemy,t,b.time,b))&&entryCandidateAllowed(b,f,enemy,t));
   let affordable=affordableNow();
   // Counter stuck-break: a counter fighter with no in-range plan and no
   // earned reply (e.g. its equipped defenses cannot answer the incoming
@@ -775,12 +790,20 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   // Commit to an approach for a move. Choosing only from the current range
   // made short punches and knees disappear after learning a long kick.
   if(!f.plan||!(affordable.some(t=>t.id===f.plan)||(f.plan==='push'&&b.time-(f.pushPlanAt??-1e9)<=4))){
-   const pushFu=pushSetupPlan(b,f,enemy);
+   const pushFu=cappedTechnique(f)==='push'?null:pushSetupPlan(b,f,enemy);
    if(pushFu){f.plan='push';f.pushFollowUp=pushFu;f.pushPlanAt=b.time;}
-   else{
+   else if(choices.length){
    const weights=choices.map(t=>Math.sqrt(t.power)*curriculumWeight(f,t)*(t.id==='jab'?.8:1)*(aiDistanceWithin(dist,t.range+5)?1.15:1));
    let pick=random(b)*weights.reduce((a,v)=>a+v,0);
    f.plan=choices.find((t,n)=>(pick-=weights[n])<=0)?.id??null;
+   }else{
+   // Cap fallback: no affordable candidate (the capped technique was the
+   // only one in band / affordable). Plan the best alternative anyway so
+   // movement steers into its band instead of freezing; the launch gate
+   // below still checks range, readiness and cost at start time.
+   random(b); // preserve the pre-cap RNG stream when no candidate is affordable
+   const capped=cappedTechnique(f),alts=capped?usable.filter(t=>publicTechniqueId(t)!==capped):[];
+   f.plan=alts.length?alts.reduce((best,t)=>(Math.sqrt(t.power)*curriculumWeight(f,t)>(Math.sqrt(best.power)*curriculumWeight(f,best))?t:best)).id:null;
    }
   }
   if(pendingReply(b,f)){
@@ -829,7 +852,7 @@ function tickCore(b,delta=STEP,frame=b.tick+1,at=frame*STEP,nativeJournal=null){
   let openingAllowed=aiDistanceWithin(dist,f.openingSpacing?.attack??Infinity),entryAllowed=true;
   if(b.entryPolicy?.enabled&&ordinaryLaunch){if(!openingAllowed&&constrainedForward&&aiDistanceWithin(targetDistance(f,enemy,planned),planned.range-f.attackMargin)){const proof=evaluateEntry(b,i,planned,ENTRY_CONTEXT);openingAllowed=!!proof.feasible&&!proof.pending;}if(hasEntrySpaceCheck(planned)||f.entrySpaceHistory?.[planned.id]){const proof=evaluateEntry(b,i,planned,ENTRY_CONTEXT);entryAllowed=proof.pending||proof.spaceSafe;if(!proof.pending&&!proof.spaceSafe){rememberEntryFailure(b,f,planned.id,'preflight-space');f.plan=null;}}}
   const chance=s.aggression*(f.strategy==='counter'&&(f.counterPending||enemy.action?.phase==='recovery')?2.4:1);
-  if(f.cooldown<=0&&planned&&openingAllowed&&entryAllowed&&aiDistanceWithin(targetDistance(f,enemy,planned),frontPlannedRange(b,f,planned,jumpEntryCapture))&&reviewedLaunchReady(f,enemy,planned,b.time,b)&&(!solidContactMove(planned.id)||(f.pose==='idle'&&f.poseTimer===0))&&(pendingReply(b,f)||f.counterApproach||random(b)<(f.decisionProbability??chance*motionStep*5))){
+  if(f.cooldown<=0&&planned&&publicTechniqueId(planned)!==cappedTechnique(f)&&openingAllowed&&entryAllowed&&aiDistanceWithin(targetDistance(f,enemy,planned),frontPlannedRange(b,f,planned,jumpEntryCapture))&&reviewedLaunchReady(f,enemy,planned,b.time,b)&&(!solidContactMove(planned.id)||(f.pose==='idle'&&f.poseTimer===0))&&(pendingReply(b,f)||f.counterApproach||random(b)<(f.decisionProbability??chance*motionStep*5))){
    if(entryChargeSafe(b,f,planned))startAction(b,f,planned,jumpEntryCapture);
   }
  }
