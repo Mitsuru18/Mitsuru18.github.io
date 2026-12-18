@@ -11,7 +11,13 @@ export const TONE_OPTIONS=Object.freeze([{id:'team',name:'従来色',cloth:null}
 export const HAIR_OPTIONS=Object.freeze([{id:'short',name:'短髪'},{id:'buzz',name:'坊主'},{id:'swept',name:'立ち上げ'},{id:'tied',name:'長め・結び髪'}]);
 export const DEFAULT_APPEARANCE=Object.freeze({skin:'original',outfit:'shorts',tone:'team',hair:'short'});
 export function normalizeAppearance(value){const v=value&&typeof value==='object'?value:{};return Object.fromEntries([['skin',SKIN_OPTIONS],['outfit',OUTFIT_OPTIONS],['tone',TONE_OPTIONS],['hair',HAIR_OPTIONS]].map(([k,options])=>[k,options.some(o=>o.id===v[k])?v[k]:DEFAULT_APPEARANCE[k]]));}
-export function opponentAppearance(id){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return{skin:SKIN_OPTIONS[1+(h%5)].id,outfit:OUTFIT_OPTIONS[Math.floor(h/7)%4].id,tone:TONE_OPTIONS[Math.floor(h/31)%4].id,hair:HAIR_OPTIONS[Math.floor(h/127)%4].id};}
-export function appearancePalette(value,base,role=0){if(!value)return base;const a=normalizeAppearance(value),skin=SKIN_OPTIONS.find(o=>o.id===a.skin),tone=TONE_OPTIONS.find(o=>o.id===a.tone);return{...base,...(skin.skin?{skin:skin.skin,light:skin.light,shade:skin.shade}:{}),...(tone.cloth?{cloth:tone.cloth,bright:tone.bright}:{}),outfit:a.outfit,hairStyle:a.hair,accent:role%2?'#e78378':'#7bbfdc'};}
+// Single source of opponent identity: the profile portrait
+// (customization/custom-studio.js opponentProfile) reads skin/outfit/tone
+// and customHair from this object, and the battle renderer paints the same
+// fields, so profile and battle always show the same person. Face parts
+// (eyes/brows/nose/mouth) remain portrait-only by design.
+export const OPPONENT_HAIR_COLORS=Object.freeze(['original','brown','chestnut','blond','silver','blueblack']);
+export function opponentAppearance(id){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return{skin:SKIN_OPTIONS[1+(h%5)].id,outfit:OUTFIT_OPTIONS[Math.floor(h/7)%4].id,tone:TONE_OPTIONS[1+(Math.floor(h/31)%3)].id,hair:HAIR_OPTIONS[Math.floor(h/127)%4].id,customHair:{id:'H'+String(1+(h%50)).padStart(2,'0'),color:OPPONENT_HAIR_COLORS[Math.floor(h/1000)%6]}};}
+export function appearancePalette(value,base,role=0){if(!value)return base;const a=normalizeAppearance(value),skin=SKIN_OPTIONS.find(o=>o.id===a.skin),tone=TONE_OPTIONS.find(o=>o.id===a.tone);return{...base,...(skin.skin?{skin:skin.skin,light:skin.light,shade:skin.shade}:{}),...(tone.cloth?{cloth:tone.cloth,bright:tone.bright}:{}),outfit:a.outfit,hairStyle:a.hair,customHair:value.customHair??null,accent:role%2?'#e78378':'#7bbfdc'};}
 // Local head coordinates; attached to the same rigid head transform in both rigs.
 export function hairShape(style){return style==='buzz'?[[-5,0],[-6,-3],[-4,-6],[1,-7],[5,-4],[5,-2],[0,-4],[-3,-3]]:style==='swept'?[[-5,2],[-6,-3],[-5,-7],[-1,-10],[0,-7],[5,-9],[5,-4],[1,-3],[-3,-2],[-3,2]]:style==='tied'?[[-5,4],[-6,-3],[-4,-7],[1,-8],[5,-5],[4,-3],[-1,-4],[-3,0],[-4,5],[-7,9],[-9,8],[-8,3]]:null;}

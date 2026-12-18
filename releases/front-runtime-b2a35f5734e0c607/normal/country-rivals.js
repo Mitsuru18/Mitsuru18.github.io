@@ -1,5 +1,6 @@
 import{abilityStats}from'./attributes.js';
 import{opponentAppearance}from'./appearance.js';
+import{OPPONENT_NAMES}from'./opponent-names.js';
 import{COUNTRY_TACTICS}from'./world-countries.js';
 import{availableIn2D,limitLoadout,TECHNIQUES}from'./engine.js';
 // Stable country/ordinal identity; never read player level, money or world wins.
@@ -28,12 +29,25 @@ export const APPROVED_ADVANCED_2D=Object.freeze(['bodyuppercut','horizontalelbow
 export function lessonTechniqueAvailable(id,{techniques=TECHNIQUES,approvedAdvanced2D=APPROVED_ADVANCED_2D}={}){return techniques.some(t=>t.id===id)&&availableIn2D(id)&&(BASE_LESSON_TECHNIQUE_IDS.includes(id)||approvedAdvanced2D.includes(id));}
 export const TECHNIQUE_LEVEL_BANDS=Object.freeze([{from:1,to:50},{from:51,to:100},{from:101,to:200},{from:201,to:300}].map(Object.freeze));
 export function rivalLessons(country,level,lessons=ADVANCED_LESSONS){return lessons.filter(x=>x.country===country&&Number.isSafeInteger(x.minLevel)&&x.minLevel>=1&&x.minLevel<=level&&lessonTechniqueAvailable(x.skill)).map(x=>x.skill);}
+// Rival names recombine the country's course-name parts (same naming
+// style per country), deterministically by ordinal. The pair index keeps
+// first/last from different course entries, so no rival duplicates a
+// course opponent's name and rivals within a country are all distinct
+// (144 combinations, at most ~60 rivals per country).
+export function rivalName(countryId,ordinal){
+ const names=OPPONENT_NAMES[countryId]||[];
+ if(names.length<2)return null;
+ const parts=names.map(n=>{const i=n.search(/[・ ]/);return i<0?[n,'']:[n.slice(0,i),n.slice(i+1),n[i]];});
+ const n=ordinal-1,first=n%parts.length,last=(Math.floor(n/parts.length)+first+1)%parts.length;
+ const sep=parts[first][2]||'・';
+ return parts[first][0]+sep+parts[last][1];
+}
 export function createCountryRival(country,ordinal,base){
  base=historicalRivalBase(base);
  if(!parseRival(rivalId(country.id,ordinal)))return null;
  const level=rivalLevel(base,ordinal),total=level+9,type=(ordinal+base.length)%3,major=Math.ceil(total*.45),second=Math.ceil((total-major)/2),third=total-major-second;
  const values=[major,second,third],abilityPoints=Object.fromEntries(['power','speed','stamina'].map((k,i)=>[k,values[(i+type)%3]])),stats=abilityStats(abilityPoints),p=COUNTRY_TACTICS[country.id],id=rivalId(country.id,ordinal),rewardMoves=rivalLessons(country.id,level),strategy=['balanced','pressure','counter','outside'][ordinal%4];
- const rival={id,level,ordinal,index:base.length+ordinal-1,tier:base.length+ordinal-1,name:`${country.city}の拳士 ${ordinal}`,place:`${country.city}・巡回稽古 第${ordinal}戦`,appearance:opponentAppearance(id),abilityType:['強打型','速攻型','持久型'][type],abilityPoints,hp:stats.maxHp,maxHp:stats.maxHp,power:stats.power,defense:1,speed:stats.speed,maxStamina:stats.maxStamina,initialStamina:stats.maxStamina,strategy,curriculum:true,combatTheme:p.theme,tacticalLabel:p.label,tacticalHint:p.hint,techniques:limitLoadout([...rewardMoves,...p.kit].filter(availableIn2D)),role:'country-rival',venueKind:'street',practice:true,rank:0,rankName:'巡回稽古',rewardMove:rewardMoves[0]??null,rewardMoves,reward:20+Math.floor(level/10)};
+ const rival={id,level,ordinal,index:base.length+ordinal-1,tier:base.length+ordinal-1,name:rivalName(country.id,ordinal),place:`${country.city}・巡回稽古 第${ordinal}戦`,appearance:opponentAppearance(id),abilityType:['強打型','速攻型','持久型'][type],abilityPoints,hp:stats.maxHp,maxHp:stats.maxHp,power:stats.power,defense:1,speed:stats.speed,maxStamina:stats.maxStamina,initialStamina:stats.maxStamina,strategy,curriculum:true,combatTheme:p.theme,tacticalLabel:p.label,tacticalHint:p.hint,techniques:limitLoadout([...rewardMoves,...p.kit].filter(availableIn2D)),role:'country-rival',venueKind:'street',practice:true,rank:0,rankName:'巡回稽古',rewardMove:rewardMoves[0]??null,rewardMoves,reward:20+Math.floor(level/10)};
  // rig32 teacher tuning (this one rival only): the midguard lesson fight at
  // Lv.12 measured far harder than the redesign's other teacher fights, so
  // jp-rival-1 alone trades 2 speed points (no compensation) and fights
