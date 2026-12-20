@@ -10,7 +10,12 @@ export function parseRival(id){const m=typeof id==='string'&&id.match(/^([a-z]{2
 export const opponentLevel=o=>o.level??Math.max(1,Object.values(o.abilityPoints).reduce((a,b)=>a+b,0)-9);
 // New optional US lesson must not rebase historical generated rival IDs/stats.
 const historicalRivalBase=base=>base.filter(o=>o.id!=='us-stage-12');
-export const rivalAnchor=base=>Math.max(...historicalRivalBase(base).map(opponentLevel));
+// D curve: the 0.8x shape puts the course maximum at median+3, so anchoring
+// rivals on the maximum would start them 1 level lower than the D design
+// (rival 1 = median+9, as today when max = median+4) and push every patrol
+// lesson one rival later. Anchor on median+4 instead: rival 1 = median+9
+// (jp 12, th 19, in 89, nz 229) and lesson ordinals are preserved.
+export const rivalAnchor=base=>{const levels=historicalRivalBase(base).map(opponentLevel).sort((a,b)=>a-b);return levels[Math.floor(levels.length/2)]+4;};
 export const rivalsThrough300=base=>Math.ceil((300-rivalAnchor(base))/5);
 export function rivalLevel(base,ordinal){const end=rivalsThrough300(base);return ordinal>=end?300+(ordinal-end)*5:rivalAnchor(base)+ordinal*5;}
 // Approved content can be appended here without changing IDs or any old lesson.
@@ -21,7 +26,7 @@ export function rivalLevel(base,ordinal){const end=rivalsThrough300(base);return
 // teachers (see PACING_REWARDS in progression.js), midguard moved from the
 // China rival lesson to the Japan rival lesson, and the sway/crouchpunch/
 // crouchlowkick anchors were lowered per the revised final plan.
-export const ADVANCED_LESSONS=Object.freeze([Object.freeze({country:'jp',minLevel:8,skill:'midguard'}),Object.freeze({country:'th',minLevel:12,skill:'lowguard'}),Object.freeze({country:'mm',minLevel:60,skill:'crouchpunch'}),Object.freeze({country:'ng',minLevel:75,skill:'crouchlowkick'}),Object.freeze({country:'ph',minLevel:65,skill:'push'})]);
+export const ADVANCED_LESSONS=Object.freeze([Object.freeze({country:'jp',minLevel:12,skill:'midguard'}),Object.freeze({country:'th',minLevel:19,skill:'lowguard'}),Object.freeze({country:'mm',minLevel:84,skill:'crouchpunch'}),Object.freeze({country:'ng',minLevel:102,skill:'crouchlowkick'}),Object.freeze({country:'ph',minLevel:90,skill:'push'})]);
 // Existing canonical techniques retain their historical 2D eligibility. New IDs
 // need separate, reviewed motion acceptance, even if availableIn2D defaults true.
 export const BASE_LESSON_TECHNIQUE_IDS=Object.freeze(["jab","frontkick","cross","hook","roundkick","sidekick","lowkick","knee","highkick","spinkick","jumpkick","crouchpunch","crouchlowkick","crouch","jump","guard","sway","pushkick","dutchlow","elbow","bolopunch","spear","axekick","midguard","lowguard"]);

@@ -325,6 +325,38 @@ const DESIGN35={
 'nz-stage-10':[['sidekick','axekick','cross','jab','guard','midguard','jump','crouch'],'counter','持久型',83,83,141],
 'nz-stage-11':[['forwardjumpkick','axekick','jumpkick','cross','guard','sway','jump','crouch'],'counter','強打型',155,77,77],
 };
+// Country level relief D (candidate, unpublished): course opponent levels are
+// re-spread so the country median rises smoothly (jp 3 -> ng 73 -> in 80 ->
+// nz 220) instead of jumping ng 44 -> in 101. Within a country the current
+// shape is kept at 0.8x around the new median (simulate.mjs levelsFor).
+// Ability-point ratios, techniques, strategy and type are untouched; only the
+// point total (= level + 9) is rescaled, stamina absorbing the rounding
+// remainder exactly as in the D battle simulation. The first eleven countries
+// keep the current journey-relative strength (the starting country is the
+// gentlest, position 0; public new journeys always start in jp, so position
+// equals country order there); India onward stays absolute by country, as
+// DESIGN35 is today. Rival levels derive from the same base (country-rivals).
+const LEVEL_MEDIANS=[3,10,17,25,32,39,46,53,60,66,73,80,87,93,100,106,113,119,126,132,138,144,150,157,163,169,175,180,186,192,198,203,209,214,220];
+const LEVEL_MEDIANS_BEFORE=[3,3,3,3,3,3,3,3,3,3,3,101,109,117,126,134,143,151,160,168,177,185,194,202,210,219,227,236,244,253,261,270,278,287,295];
+const EARLY_LEVEL_OFFSETS=[-2,-2,0,-1,-1,1,0,0,2,1,1,3,3];
+function targetOpponentLevel(s,c,index,currentLevel){
+ const order=COUNTRIES.findIndex(x=>x.id===c.id);
+ if(order>=11)return Math.max(1,LEVEL_MEDIANS[order]+Math.round((currentLevel-LEVEL_MEDIANS_BEFORE[order])*.8));
+ const early=COUNTRIES.slice(0,11).map(x=>x.id),start=s.journeyStart??s.visited?.[0]??s.country;
+ const journey=early.includes(start)?[start,...early.filter(id=>id!==start)]:early;
+ return Math.max(1,LEVEL_MEDIANS[journey.indexOf(c.id)]+EARLY_LEVEL_OFFSETS[index]);
+}
+function scaleOpponentToLevel(o,target){
+ const keys=['power','speed','stamina'],oldTotal=keys.reduce((n,k)=>n+o.abilityPoints[k],0),newTotal=target+9;
+ if(oldTotal===newTotal)return o;
+ const points={};let sum=0;
+ for(const k of keys){points[k]=Math.max(1,Math.round(o.abilityPoints[k]*newTotal/oldTotal));sum+=points[k];}
+ points.stamina+=newTotal-sum;
+ const stats=abilityStats(points),basePower=abilityStats(o.abilityPoints).power,powerFactor=basePower>0?o.power/basePower:1;
+ o.abilityPoints=points;o.hp=stats.maxHp;o.maxHp=stats.maxHp;o.power=stats.power*powerFactor;
+ o.speed=stats.speed;o.maxStamina=stats.maxStamina;o.initialStamina=stats.maxStamina;
+ return o;
+}
 import{ACTIVE_SAVE_KEY}from'./save-profile.js';
 export const SAVE_KEY=ACTIVE_SAVE_KEY;
 export const GROWTH_RULES=Object.freeze({hpPerFirstWin:0,powerPerFirstWin:0,defensePerFirstWin:0,speedPerFirstWin:0});
@@ -475,7 +507,7 @@ export function baseOpponents(s){
  // so the id is exempted explicitly below (its effective power is unchanged).
  const c=COUNTRIES.find(c=>c.id===s.country),utility=DEFENSE_REWARD[c.id]??EXTRA_DEFENSE[c.id];const sets=[['jab','frontkick'],['jab','frontkick'],['jab','frontkick',c.moves[0],'guard'],['cross','jab'],['lowkick','frontkick'],['cross','frontkick',utility],['cross','frontkick','guard'],['sidekick','frontkick'],['jab','frontkick',c.moves[1],'guard','sway'],['jab','cross','sway'],['cross','lowkick','jumpkick'],[c.moves[2],c.moves[0],c.moves[1],'jab','guard','sway','jump','crouch'],[EXTRA_LESSONS[c.id]?.skill,'jab','frontkick',c.moves[0],'guard']];
  const names=['夕暮れの路地','広場の挑戦者','','橋のたもと','市場の腕試し','','石畳の通り','街角の間合い','','駅前の手数','広場の総仕上げ',''];
- return [...COURSE_ROLES,...(EXTRA_LESSONS[c.id]?['extra-defense-or-strike']:[])].map((role,index)=>{const id=courseId(c.id,index),rewardMoves=rewardsForDojo(id),lesson=LESSON_INDICES.indexOf(index),kind=venueKind(index),place=index===12?EXTRA_LESSONS[c.id].place:kind==='dojo'?(lesson===0?c.places[0].replace(/ジム$/,'道場'):lesson===1?`${c.city}・守りの道場`:lesson===2?c.places[1].replace(/ジム$/,'道場'):c.places[2].replace(/ジム$/,'道場')):`${c.city}・${names[index]}`;const countryIndex=[s.journeyStart??s.visited?.[0]??s.country,...COUNTRIES.map(x=>x.id).filter(id=>id!==(s.journeyStart??s.visited?.[0]??s.country))].indexOf(c.id),allocation=enemyAbilities(index,countryIndex),points=WORLD35_POINTS[c.id]?.[index]??dojoAbilityPoints(allocation.points,index,countryIndex),a=abilityStats(points);const o={appearance:opponentAppearance(id),abilityType:WORLD35_TYPES[c.id]?.[index]??allocation.label,abilityPoints:points,id,name:index===12?EXTRA_LESSONS[c.id].name:opponentName(id),place,tier:index,index,rank:0,rankName:RANKS[0],role,venueKind:kind,practice:kind==='street',rewardMove:rewardMoves[0]??null,rewardMoves,hp:a.maxHp,maxHp:a.maxHp,power:a.power*(index===0&&(!rewardMoves.length||id==='nl-dojo-0')?FIRST_DOJO.power:1),defense:index===0&&(!rewardMoves.length||id==='nl-dojo-0')?FIRST_DOJO.defense:1,speed:a.speed,maxStamina:a.maxStamina,initialStamina:a.maxStamina,openingLesson:index===0,strategy:index===0?'pressure':index%4===0?'counter':index%4===1?'pressure':index%4===2?'outside':'balanced',...(c.theme?{martialArt:c.martialArt,combatTheme:c.theme}:{}),...countryTacticalProfile(c,index,kind),techniques:limitLoadout(countryTacticalKit(c,index,countryKit(c,index,sets[index]),rewardMoves).filter(availableIn2D)),reward:kind==='dojo'?35:20};const d35=DESIGN35[id];if(d35){const dp={power:d35[3],speed:d35[4],stamina:d35[5]},da=abilityStats(dp);o.abilityPoints=dp;o.abilityType=d35[2];o.hp=da.maxHp;o.maxHp=da.maxHp;o.power=da.power*(index===0&&!rewardMoves.length?FIRST_DOJO.power:1);o.defense=index===0&&!rewardMoves.length?FIRST_DOJO.defense:1;o.speed=da.speed;o.maxStamina=da.maxStamina;o.initialStamina=da.maxStamina;o.techniques=[...d35[0]];o.strategy=d35[1];}const ke=PACING_KIT_EDITS[id];if(ke)o.techniques=[...o.techniques.filter(t=>t!==ke),ke];return o;});
+ return [...COURSE_ROLES,...(EXTRA_LESSONS[c.id]?['extra-defense-or-strike']:[])].map((role,index)=>{const id=courseId(c.id,index),rewardMoves=rewardsForDojo(id),lesson=LESSON_INDICES.indexOf(index),kind=venueKind(index),place=index===12?EXTRA_LESSONS[c.id].place:kind==='dojo'?(lesson===0?c.places[0].replace(/ジム$/,'道場'):lesson===1?`${c.city}・守りの道場`:lesson===2?c.places[1].replace(/ジム$/,'道場'):c.places[2].replace(/ジム$/,'道場')):`${c.city}・${names[index]}`;const countryIndex=[s.journeyStart??s.visited?.[0]??s.country,...COUNTRIES.map(x=>x.id).filter(id=>id!==(s.journeyStart??s.visited?.[0]??s.country))].indexOf(c.id),allocation=enemyAbilities(index,countryIndex),points=WORLD35_POINTS[c.id]?.[index]??dojoAbilityPoints(allocation.points,index,countryIndex),a=abilityStats(points);const o={appearance:opponentAppearance(id),abilityType:WORLD35_TYPES[c.id]?.[index]??allocation.label,abilityPoints:points,id,name:index===12?EXTRA_LESSONS[c.id].name:opponentName(id),place,tier:index,index,rank:0,rankName:RANKS[0],role,venueKind:kind,practice:kind==='street',rewardMove:rewardMoves[0]??null,rewardMoves,hp:a.maxHp,maxHp:a.maxHp,power:a.power*(index===0&&(!rewardMoves.length||id==='nl-dojo-0')?FIRST_DOJO.power:1),defense:index===0&&(!rewardMoves.length||id==='nl-dojo-0')?FIRST_DOJO.defense:1,speed:a.speed,maxStamina:a.maxStamina,initialStamina:a.maxStamina,openingLesson:index===0,strategy:index===0?'pressure':index%4===0?'counter':index%4===1?'pressure':index%4===2?'outside':'balanced',...(c.theme?{martialArt:c.martialArt,combatTheme:c.theme}:{}),...countryTacticalProfile(c,index,kind),techniques:limitLoadout(countryTacticalKit(c,index,countryKit(c,index,sets[index]),rewardMoves).filter(availableIn2D)),reward:kind==='dojo'?35:20};const d35=DESIGN35[id];if(d35){const dp={power:d35[3],speed:d35[4],stamina:d35[5]},da=abilityStats(dp);o.abilityPoints=dp;o.abilityType=d35[2];o.hp=da.maxHp;o.maxHp=da.maxHp;o.power=da.power*(index===0&&!rewardMoves.length?FIRST_DOJO.power:1);o.defense=index===0&&!rewardMoves.length?FIRST_DOJO.defense:1;o.speed=da.speed;o.maxStamina=da.maxStamina;o.initialStamina=da.maxStamina;o.techniques=[...d35[0]];o.strategy=d35[1];}const ke=PACING_KIT_EDITS[id];if(ke)o.techniques=[...o.techniques.filter(t=>t!==ke),ke];scaleOpponentToLevel(o,targetOpponentLevel(s,c,index,Object.values(o.abilityPoints).reduce((a,b)=>a+b,0)-9));return o;});
 }
 export function opponents(s){const base=baseOpponents(s),country=COUNTRIES.find(c=>c.id===s.country);return [...base.map(o=>({...o,level:opponentLevel(o)})),...tutorialOpponents(s).map(o=>({...o,level:opponentLevel(o)})),...countryRivals(s,country,baseOpponents({country:s.country,journeyStart:'jp',wins:[]}))];}
 export function player(s){
