@@ -80,7 +80,16 @@ const CUP_CATALOG={...TOURNAMENT_CATALOG,...CUP_EXTRA,grand:{...TOURNAMENT_CATAL
 const cupTargets=mode=>CUP_CATALOG[mode]?.levels??CUP_LEVELS[mode]??null;
 const cupMinLevel=mode=>CUP_CATALOG[mode]?.minLevel??(cupTargets(mode)?.[0]??1);
 let _cupRoster=null;
-function cupRoster(){if(_cupRoster)return _cupRoster;const out=[];for(const c of COUNTRIES){let base=[];try{base=baseOpponents({country:c.id,journeyStart:'jp',wins:[]})}catch{continue}for(const o of base){out.push({id:o.id,name:o.name,cid:c.id,from:c.name,level:opponentLevel(o),points:{...o.abilityPoints},equipped:[...(o.techniques??[])],style:o.strategy??'balanced',appearance:o.appearance??opponentAppearance(o.id)});}}_cupRoster=out;return out;}
+function cupRoster(){if(_cupRoster)return _cupRoster;const out=[],bases=[];for(const c of COUNTRIES){let base=[];try{base=baseOpponents({country:c.id,journeyStart:'jp',wins:[]})}catch{continue}bases.push([c,base]);for(const o of base){out.push({id:o.id,name:o.name,cid:c.id,from:c.name,level:opponentLevel(o),points:{...o.abilityPoints},equipped:[...(o.techniques??[])],style:o.strategy??'balanced',appearance:o.appearance??opponentAppearance(o.id)});}}
+ // rig89: the rig88 course curve tops out at Lv224, below the 天下一武道会
+ // Lv250+ band and the 覇者杯/頂点杯 targets, so those cups could no longer
+ // fill their fields from course opponents alone. Add the 巡回稽古 rivals
+ // above the course maximum (they run to Lv300 in every country) to the cup
+ // draw pool; bands the course already covers keep drawing course opponents
+ // exactly as before.
+ const courseMax=Math.max(...out.map(e=>e.level));
+ for(const [c,base] of bases){let rivals=[];try{rivals=countryRivals({wins:[]},c,base)}catch{continue}for(const o of rivals){if(opponentLevel(o)<=courseMax)continue;out.push({id:o.id,name:o.name,cid:c.id,from:c.name,level:opponentLevel(o),points:{...o.abilityPoints},equipped:[...(o.techniques??[])],style:o.strategy??'balanced',appearance:o.appearance??opponentAppearance(o.id)});}}
+ _cupRoster=out;return out;}
 function cupRosterPick(mode,seed){const targets=cupTargets(mode)??[3,9,15],pool=cupRoster(),used=new Set(),picks=[];targets.forEach((t,i)=>{const cands=pool.filter(e=>!used.has(e.id)).sort((a,b)=>Math.abs(a.level-t)-Math.abs(b.level-t)||(a.id<b.id?-1:1)).slice(0,6);const pick=cands[Math.abs(seed+i*7)%cands.length];used.add(pick.id);picks.push(pick);});return picks;}
 function cupChampions(n){const byCountry=new Map();for(const e of cupRoster()){const cur=byCountry.get(e.cid);if(!cur||e.level>cur.level)byCountry.set(e.cid,e);}return [...byCountry.values()].sort((a,b)=>b.level-a.level).slice(0,n);}
 function cupLegalKit(ids,mode){const ban=CUP_CATALOG[mode]?.ban;const a=(ids||[]).filter(id=>{const t=tech(id);return t&&availableIn2D(id)&&!(ban==='kick'&&t.type==='kick')&&!(ban==='elbow-knee'&&CUP_ELBOW_KNEE.has(id));});if(!a.some(id=>skillCategory(id)==='strike'))a.unshift('jab');return a;}
