@@ -410,7 +410,7 @@ export function jumpHybridPlan(b,index,entryCapture=null){const f=b.fighters[ind
 //    clears its plan and imposes a .30s cooldown; the slide itself rides
 //    the existing recoil state (.22s).
 export const PUSH_KNOCKBACK=140,PUSH_KNOCKBACK_BLOCKED=56,PUSH_REPLAN_SECONDS=6,PUSH_MIN_PLAN_GAP=72;
-export const PUSH_FOLLOWUPS=Object.freeze({stepfrontkick:Object.freeze({min:150,max:235}),sidekick:Object.freeze({min:145,max:235})});
+export const PUSH_FOLLOWUPS=Object.freeze({stepfrontkick:Object.freeze({min:150,max:235}),sidekick:Object.freeze({min:145,max:235}),lowkick:Object.freeze({min:115,max:235}),frontkick:Object.freeze({min:100,max:235})});
 function pushFollowUpFor(f,enemy,gap){
  const dir=f.x<enemy.x?1:-1,room=Math.max(0,dir>0?740-enemy.x:enemy.x-60),after=gap+Math.min(PUSH_KNOCKBACK,room);
  for(const id of f.techniques){const band=PUSH_FOLLOWUPS[id];if(band&&after>=band.min&&after<=band.max)return id;}
@@ -422,7 +422,7 @@ function pushFollowUpFor(f,enemy,gap){
 // counter does not spend a pending reply on it.
 function pushSetupPlan(b,f,enemy){
  const t=INDEX.push;if(!t||!f.techniques.includes('push'))return null;
- if(f.strategy==='pressure'||pendingReply(b,f))return null;
+ if(pendingReply(b,f))return null;
   // Measured refinement: do not shove a distance fighter who is already set up to
   // exploit the created gap (outside strategy + a known band follow-up). In the
   // ph-rival-7 pool this feeding behaviour cost the pusher wins (2/12 vs 6/12 base).
