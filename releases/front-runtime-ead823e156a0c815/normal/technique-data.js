@@ -31,7 +31,7 @@ export const TECHNIQUES = [
 ];
 
 TECHNIQUES.push(...Object.entries(WORLD_STRIKES).map(([id,m])=>({... (id==='horizontalelbow'?HORIZONTAL_ELBOW_METADATA:{}),id,name:m.name,target:m.target,type:['pushkick','dutchlow','axekick'].includes(id)?'kick':'punch',style:id==='horizontalelbow'?HORIZONTAL_ELBOW_METADATA.style:({pushkick:'散打',dutchlow:'ダッチキックボクシング',elbow:'ラウェイ',bolopunch:'ヤウヤン',spear:'ダンベ',axekick:'テコンドー'})[id],power:id==='horizontalelbow'?HORIZONTAL_ELBOW_METADATA.power:({pushkick:18,dutchlow:15,elbow:18,bolopunch:17,spear:19,axekick:25})[id],range:id==='horizontalelbow'?HORIZONTAL_ELBOW_METADATA.range:({pushkick:150,dutchlow:100,elbow:60,bolopunch:96,spear:94,axekick:80})[id],cost:id==='horizontalelbow'?HORIZONTAL_ELBOW_METADATA.cost:({pushkick:14,dutchlow:12,elbow:14,bolopunch:13,spear:15,axekick:20})[id],windup:m.windup,active:m.active,recovery:m.recovery,swayable:m.target==='head'&&id!=='axekick',manualEquip:true,description:id==='horizontalelbow'?HORIZONTAL_ELBOW_METADATA.description:({pushkick:'膝を畳んで足裏で胴体を押す。散打の打撃部分を横視点用に表現。投げは行わない。',dutchlow:'小さく踏み込んで脚部を蹴る。パンチ・ストレートと装備すると拳からローへつなぐ選択が増える。各技の消費・間合いは通常通り。',elbow:'腕を折り、肘を上から頭部へ振り下ろす近距離打撃。掴みや拘束は行わない。',bolopunch:'腕を下から斜めに振り上げる。ヤウヤンの角度のある腕技を横視点向けに簡略化したゲーム用表現。',spear:'後ろの主攻撃手を突き出し、反対手を前に残す。盾手は見た目の構えで、追加の自動防御はない。',axekick:'脚を高く上げ、踵を頭部へ上から落とす。上段ガードとしゃがみが有効。'})[id]})));
-for(const t of TECHNIQUES)if(t.id==='sidekick')t.range=178;else if(t.id==='knee')t.range=175;
+for(const t of TECHNIQUES)if(t.id==='sidekick')t.range=178;else if(t.id==='knee')t.range=110;
 
 TECHNIQUES.push(
 {id:'midguard',name:'中段ガード',style:'守備',type:'defense',power:0,range:0,cost:0,windup:.10,active:.42,recovery:.22,defenseCooldown:1.2,manualEquip:true,description:'両腕を胴体に寄せ、中段打撃のダメージを約7割軽減。頭部・脚部は守れない。'},
