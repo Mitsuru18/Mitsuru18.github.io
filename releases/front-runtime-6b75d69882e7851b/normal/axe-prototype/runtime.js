@@ -16,7 +16,22 @@ export function blendRig(a,b,q,hint=null){q=clamp(q);if(q===0)return clone(a);if
 // Physical source R = rear/strike; names are not exchanged during handoffs.
 export function physicalCommon(j){const r={center:j.center,chest:j.chest,head:j.head};for(const[a,b]of[['strike','support'],['support','strike']])for(const k of['hip','knee','ankle','heel','toe'])r[a+'_'+k]=j[b+'_'+k];for(const[a,b]of[['near','far'],['far','near']])for(const k of['shoulder','elbow','wrist','hand'])r[a+'_'+k]=j[b+'_'+k];return r;}
 const REG=-CORE[0].joints.center[0]-2;
-export function corePose(elapsed){const t=Math.max(0,Math.min(AXE_TOTAL,elapsed));let idx=0;while(idx<CORE.length-2&&CORE[idx+1].gameTime<=t)idx++;const a=CORE[idx],b=CORE[Math.min(CORE.length-1,idx+1)],span=(b.gameTime-a.gameTime)||1,q=Math.max(0,Math.min(1,(t-a.gameTime)/span));const joints=shift(blendRig(a.joints,b.joints,q),REG);return{joints,frameIndex:idx,sourceIndex:a.sourceIndex,sourceElapsed:a.videoTime+(b.videoTime-a.videoTime)*q-CORE[0].videoTime,sourceRate:AXE_SOURCE_RATE,total:AXE_TOTAL,stage:'APPROVED_3D_CORE'};}
+// Entry-drag fix (candidate, 2026-12-26): in the traced entry the strike
+// foot's toe stays on the floor while it is carried forward ~56 units
+// (elapsed 0-0.20) before rising. Lift the strike foot on a smooth arc
+// over elapsed 0-0.22 (peak 9 units) so it steps/swings through the air
+// instead of dragging; knee re-solved by IK with the same bend sign, so
+// segment lengths (thigh 26 / shin 25) and proportions are unchanged.
+// Poses at elapsed >= 0.22 (rise, contact, recovery) are untouched, as
+// are timing and combat values.
+function entryLift(j,t){
+ if(t<=0||t>=0.22)return;
+ const lift=9*Math.pow(Math.sin(Math.PI*t/0.22),0.55);
+ for(const k of['strike_ankle','strike_heel','strike_toe'])j[k]=[j[k][0],j[k][1]+lift];
+ const h=j.strike_hip,a=j.strike_ankle,v=sub(a,h),d=len(v),u=v.map(x=>x/d),old=sub(j.strike_knee,h),sign=Math.sign(v[0]*old[1]-v[1]*old[0])||1,along=(26*26-25*25+d*d)/(2*d),height=Math.sqrt(Math.max(0,26*26-along*along));
+ j.strike_knee=add(h,[u[0]*along-u[1]*height*sign,u[1]*along+u[0]*height*sign]);
+}
+export function corePose(elapsed){const t=Math.max(0,Math.min(AXE_TOTAL,elapsed));let idx=0;while(idx<CORE.length-2&&CORE[idx+1].gameTime<=t)idx++;const a=CORE[idx],b=CORE[Math.min(CORE.length-1,idx+1)],span=(b.gameTime-a.gameTime)||1,q=Math.max(0,Math.min(1,(t-a.gameTime)/span));const joints=shift(blendRig(a.joints,b.joints,q),REG);entryLift(joints,t);return{joints,frameIndex:idx,sourceIndex:a.sourceIndex,sourceElapsed:a.videoTime+(b.videoTime-a.videoTime)*q-CORE[0].videoTime,sourceRate:AXE_SOURCE_RATE,total:AXE_TOTAL,stage:'APPROVED_3D_CORE'};}
 // R32B typed, candidate-only receive registration. A snapshot without this
 // marker keeps the historical path. The allowance is measured on the actual
 // registered display pose at capture, not inferred from an older save.
